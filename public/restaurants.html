@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>🎡 思思 & 俊俊 搵食・睇戲・出街 三合一轉盤</title>
+<style>
+  :root { --bg:#fdf8f4; --surface:#fff; --sunken:#f5ede6; --ink:#241e1a; --muted:#766960; --line:#eadfd5; --accent:#e05a47; --accent-soft:#ffece9; --gold:#c98a12; --gold-soft:#fff6df; --ok:#227a3b; --ok-soft:#e4f4e8; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Noto Sans TC","Microsoft JhengHei",sans-serif; font-size:15px; line-height:1.5; padding-bottom:calc(82px + env(safe-area-inset-bottom)); }
+  header { position:sticky; top:0; z-index:20; background:rgba(253,248,244,0.94); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); padding:calc(12px + env(safe-area-inset-top)) 16px 10px; }
+  .head-row { max-width:680px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .back-btn { text-decoration:none; font-size:13px; font-weight:700; padding:5px 9px; border-radius:9px; background:var(--sunken); color:var(--ink); }
+  h1 { margin:0; font-size:16.5px; font-weight:800; }
+  .mode-bar { max-width:680px; margin:10px auto 0; display:flex; gap:6px; background:var(--sunken); padding:4px; border-radius:12px; }
+  .mode-bar button { flex:1; border:0; background:transparent; padding:8px 4px; border-radius:9px; font-weight:800; font-size:13.5px; color:var(--muted); cursor:pointer; }
+  .mode-bar button.active { background:#fff; color:var(--accent); box-shadow:0 1px 4px rgba(0,0,0,0.08); }
+  main { max-width:680px; margin:0 auto; padding:14px 16px; }
+  .panel { display:none; }
+  .panel.active { display:block; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:15px; margin-bottom:12px; box-shadow:0 2px 10px rgba(80,40,20,0.05); }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:5px; border:0; border-radius:12px; padding:10px 14px; font-size:14px; font-weight:700; cursor:pointer; }
+  .btn-primary { background:var(--accent); color:#fff; }
+  .btn-soft { background:var(--sunken); color:var(--ink); }
+  .btn-sm { padding:6px 10px; font-size:12.5px; border-radius:9px; }
+  input, select, textarea { width:100%; border:1px solid var(--line); border-radius:11px; padding:10px 12px; font:inherit; background:#fff; color:var(--ink); }
+  .row { display:flex; gap:8px; align-items:center; }
+  .row > * { flex:1; }
+  .row > .fit { flex:0 0 auto; }
+  .wheel-wrap { display:flex; flex-direction:column; align-items:center; padding:10px 0; }
+  .pointer { width:0; height:0; border-left:12px solid transparent; border-right:12px solid transparent; border-top:22px solid var(--accent); margin-bottom:-8px; z-index:5; }
+  canvas#wheel { width:min(290px, 78vw); height:min(290px, 78vw); border-radius:50%; box-shadow:0 6px 20px rgba(0,0,0,0.12); }
+  .result-banner { margin-top:14px; width:100%; background:var(--gold-soft); border:1px solid #f0d48a; border-radius:14px; padding:14px; text-align:center; display:none; }
+  .result-banner.show { display:block; }
+  .rest-card { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:13px; margin-bottom:10px; }
+  .rest-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .rest-name { font-weight:800; font-size:16px; }
+  .tags { display:flex; flex-wrap:wrap; gap:5px; margin:7px 0; }
+  .tag { font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:99px; background:var(--sunken); color:var(--muted); }
+  .tag.want { background:#e8f1ff; color:#2457a6; }
+  .tag.love { background:var(--ok-soft); color:var(--ok); }
+  .tag.avoid { background:#fde8e8; color:#b91c1c; }
+  .note-box { background:var(--bg); border-radius:10px; padding:8px 10px; font-size:13px; margin-top:6px; }
+  nav.bottom { position:fixed; left:0; right:0; bottom:0; z-index:30; background:rgba(255,255,255,0.96); backdrop-filter:blur(12px); border-top:1px solid var(--line); display:flex; padding:6px 8px calc(6px + env(safe-area-inset-bottom)); }
+  nav.bottom button { flex:1; border:0; background:none; padding:6px; border-radius:12px; display:flex; flex-direction:column; align-items:center; gap:2px; color:var(--muted); font-size:11.5px; font-weight:700; cursor:pointer; }
+  nav.bottom button .ico { font-size:20px; }
+  nav.bottom button.active { color:var(--accent); background:var(--accent-soft); }
+  .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:50; display:none; align-items:flex-end; justify-content:center; }
+  .modal-bg.open { display:flex; }
+  .modal { background:#fff; width:100%; max-width:640px; max-height:92vh; overflow-y:auto; border-radius:20px 20px 0 0; padding:18px 16px calc(22px + env(safe-area-inset-bottom)); }
+  .field { margin-bottom:10px; }
+  .field label { display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:4px; }
+  .toast { position:fixed; bottom:calc(80px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); background:#241e1a; color:#fff; padding:9px 16px; border-radius:99px; font-size:13px; font-weight:600; opacity:0; pointer-events:none; transition:opacity .2s; z-index:60; }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<header>
+  <div class="head-row">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <a class="back-btn" href="/?tab=tools">← 獅子仔</a>
+      <h1>🎡 搵食・睇戲・出街</h1>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="openForm()">➕ 新增</button>
+  </div>
+  <div class="mode-bar">
+    <button class="active" data-kind="food" onclick="setKind('food', this)">🍽️ 搵食</button>
+    <button data-kind="movie" onclick="setKind('movie', this)">🎬 睇戲</button>
+    <button data-kind="outing" onclick="setKind('outing', this)">🗺️ 出街</button>
+  </div>
+</header>
+
+<main>
+  <section id="tab-wheel" class="panel active">
+    <div class="card">
+      <div class="row" style="margin-bottom:8px;">
+        <select id="fCol1" onchange="drawWheel()"></select>
+        <select id="fCol2" onchange="drawWheel()"></select>
+      </div>
+      <div class="row">
+        <select id="fStatus" onchange="drawWheel()">
+          <option value="playable">全部（排除避雷）</option>
+          <option value="want">淨係抽「未試／未睇」</option>
+          <option value="love">淨係抽「❤️ 必再去／重睇」</option>
+        </select>
+        <select id="fBudget" onchange="drawWheel()">
+          <option value="">任何預算</option><option value="$">$</option><option value="$$">$$</option><option value="$$$">$$$</option><option value="$$$$">$$$$</option>
+        </select>
+      </div>
+      <div class="wheel-wrap">
+        <div class="pointer"></div>
+        <canvas id="wheel" width="600" height="600"></canvas>
+        <button class="btn btn-primary" style="margin-top:14px;padding:12px 26px;font-size:16px;border-radius:99px;" id="spinBtn" onclick="spinWheel()">🦁 交俾獅子仔抽！</button>
+        <div class="result-banner" id="resultBanner"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-list" class="panel">
+    <div class="card">
+      <div class="row">
+        <input id="searchBox" placeholder="搜尋名稱、地區/平台、類型、評語…" oninput="renderList()">
+        <select id="listStatusFilter" class="fit" style="width:110px;" onchange="renderList()">
+          <option value="all">全部</option><option value="want">想去/想睇</option><option value="love">必再去</option><option value="ok">OK</option><option value="avoid">避雷</option>
+        </select>
+      </div>
+    </div>
+    <div id="restList"></div>
+  </section>
+</main>
+
+<nav class="bottom">
+  <button class="active" onclick="switchTab('wheel', this)"><span class="ico">🎡</span>獅子仔轉盤</button>
+  <button onclick="switchTab('list', this)"><span class="ico">📖</span>收藏清單</button>
+</nav>
+
+<!-- ADD / EDIT MODAL WITH ZERO-AI AUTO CLASSIFIER -->
+<div class="modal-bg" id="formModal"><div class="modal">
+  <h3 id="formTitle" style="margin:0 0 10px;">➕ 新增項目</h3>
+  <input type="hidden" id="editId">
+
+  <div class="card" style="background:var(--accent-soft);border-color:#f4c5bd;padding:10px;margin-bottom:10px;">
+    <div style="font-size:12px;font-weight:800;color:var(--accent);margin-bottom:5px;">⚡ 貼上連結或文字，一貼即自動分類兼填晒下面所有格！（零 AI）</div>
+    <textarea id="quickAutoInput" rows="3" placeholder="直接貼 Google Maps / OpenRice / Netflix / YouTube / Klook 連結，或成段分享文字…" style="margin-bottom:7px;font-size:13.5px;" onpaste="setTimeout(() => autoClassifyInput(), 120)"></textarea>
+    <div class="row">
+      <button type="button" id="autoFillBtn" class="btn btn-primary btn-sm" onclick="autoClassifyInput()">⚡ 自動抓資料填欄</button>
+      <button type="button" class="btn btn-soft btn-sm fit" onclick="document.getElementById('quickAutoInput').value=''">清空</button>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>類別</label>
+    <div class="mode-bar" style="margin:0;">
+      <button type="button" id="mFood" class="active" onclick="setFormKind('food')">🍽️ 搵食</button>
+      <button type="button" id="mMovie" onclick="setFormKind('movie')">🎬 睇戲</button>
+      <button type="button" id="mOuting" onclick="setFormKind('outing')">🗺️ 出街</button>
+    </div>
+  </div>
+
+  <div class="field">
+    <label id="lblName">餐廳名稱</label>
+    <input id="rName" oninput="checkDupName()">
+    <div id="dupWarn" style="display:none;margin-top:6px;padding:8px 10px;border-radius:10px;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;font-size:12.5px;font-weight:700;"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label id="lblCol1">地區</label><input id="rCol1" placeholder="大埔 / 沙田 / 旺角…"></div>
+    <div class="field"><label id="lblCol2">菜式</label><input id="rCol2" placeholder="日本菜 / 港式 / 西餐…"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label>預算</label><select id="rBudget"><option value="$">$ (免費/抵)</option><option value="$$" selected>$$ (中等)</option><option value="$$$">$$$ (偏貴)</option><option value="$$$$">$$$$ (慶祝級)</option></select></div>
+    <div class="field"><label>狀態</label><select id="rStatus"><option value="want">📌 未試／想睇</option><option value="love">❤️ 必再去／超正</option><option value="ok">👍 OK</option><option value="avoid">💣 避雷</option></select></div>
+  </div>
+  <div class="field"><label>連結（OpenRice / Maps / Netflix / IG，可選）</label><input id="rUrl" placeholder="https://..."></div>
+  <div class="field"><label>💬 備註 / 評語</label><textarea id="rNote" rows="2"></textarea></div>
+  <div class="row" style="margin-top:10px;"><button class="btn btn-soft" onclick="closeModals()">取消</button><button class="btn btn-primary" onclick="saveRest()">💾 儲存</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'life_restaurants_v1';
+const STATUS_MAP = { want:'📌 想試/想睇', love:'❤️ 超正必推', ok:'👍 OK', avoid:'💣 避雷' };
+const COLORS = ['#f28b82','#fbbc04','#a7ffeb','#cbf0f8','#d7aefb','#fdcfe8','#ccff90','#ffd6a5'];
+const KIND_META = {
+  food:   { btn:'🦁 交俾獅子仔抽食咩！', name:'餐廳名稱', col1:'地區', col2:'菜式', p1:'大埔 / 沙田 / 旺角', p2:'日本菜 / 港式 / Cafe', all1:'全部地區', all2:'全部菜式' },
+  movie:  { btn:'🎬 交俾獅子仔抽睇咩戲！', name:'電影 / 劇集名', col1:'平台 / 戲院', col2:'片種', p1:'Netflix / Disney+ / 戲院', p2:'愛情 / 懸疑 / 動畫 / 韓劇', all1:'全部平台', all2:'全部片種' },
+  outing: { btn:'🗺️ 交俾獅子仔抽去邊玩！', name:'地點 / 活動名', col1:'地區', col2:'活動類型', p1:'西九 / 長洲 / 港島', p2:'行山 / 展覽 / 工作坊 / 離島', all1:'全部地區', all2:'全部類型' }
+};
+
+let list = loadList();
+let curKind = 'food';
+let formKind = 'food';
+let angle = 0, spinning = false;
+let cloudSynced = false;
+
+function mapCloudLocal(r) {
+  return {
+    id: r.id, kind: r.kind || 'food', name: r.name,
+    district: r.area || '—', cuisine: r.category || '其他',
+    budget: r.budget || '$$', status: r.status || 'want',
+    url: (Array.isArray(r.links) && r.links[0]) ? r.links[0] : '',
+    note: r.note || '', visits: Number(r.visits) || 0
+  };
+}
+
+async function syncLocalSpots() {
+  try {
+    const res = await fetch('/api/spots?scope=local', { cache: 'no-store' });
+    if (!res.ok) return;
+    const d = await res.json();
+    if (d.ok && Array.isArray(d.items)) {
+      if (d.items.length > 0) {
+        list = d.items.map(mapCloudLocal);
+        saveList();
+      }
+      cloudSynced = true;
+      drawWheel(); renderList();
+    }
+  } catch (e) {}
+}
+
+function loadList() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (Array.isArray(raw) && raw.length) {
+      // Backwards-compatible migration for older food-only records
+      return raw.map(x => ({ kind: x.kind || 'food', ...x }));
+    }
+  } catch(e){}
+  return [
+    { id:1, kind:'food', name:'（範例）大埔手打烏冬', district:'大埔', cuisine:'拉麵/烏冬', budget:'$', status:'want', url:'', note:'可編輯或新增自己嘅餐廳！', visits:0 },
+    { id:2, kind:'movie', name:'（範例）黑白大廚', district:'Netflix', cuisine:'綜藝', budget:'$', status:'want', url:'', note:'週末買外賣一齊睇！', visits:0 },
+    { id:3, kind:'outing', name:'（範例）西九文化區睇日落', district:'西九', cuisine:'散步/展覽', budget:'$', status:'want', url:'', note:'黃昏去吹海風影相。', visits:0 }
+  ];
+}
+function saveList() { localStorage.setItem(KEY, JSON.stringify(list)); }
+function toast(m) { const el = document.getElementById('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(window._t); window._t = setTimeout(() => el.classList.remove('show'), 2200); }
+
+function setKind(k, btn) {
+  curKind = k;
+  document.querySelectorAll('header .mode-bar button').forEach(b => b.classList.toggle('active', b === btn));
+  document.getElementById('spinBtn').textContent = KIND_META[k].btn;
+  resultBanner.classList.remove('show');
+  drawWheel();
+  renderList();
+}
+
+function setFormKind(k) {
+  formKind = k;
+  const m = KIND_META[k];
+  ['Food','Movie','Outing'].forEach(x => document.getElementById('m'+x).classList.toggle('active', x.toLowerCase() === k));
+  lblName.textContent = m.name; lblCol1.textContent = m.col1; lblCol2.textContent = m.col2;
+  rCol1.placeholder = m.p1; rCol2.placeholder = m.p2;
+}
+
+// Pure Rule-Based Link Fetcher + Auto Field Filler (ZERO AI!)
+const HK_DISTRICTS = [
+  ['大埔',['大埔','tai po']], ['沙田',['沙田','sha tin','shatin']], ['大圍',['大圍','tai wai']], ['馬鞍山',['馬鞍山','ma on shan']],
+  ['粉嶺',['粉嶺','fanling']], ['上水',['上水','sheung shui']], ['旺角',['旺角','mong kok','mongkok']], ['太子',['太子','prince edward']],
+  ['油麻地',['油麻地','yau ma tei']], ['尖沙咀',['尖沙咀','tsim sha tsui','tst']], ['佐敦',['佐敦','jordan']], ['紅磡',['紅磡','hung hom']],
+  ['九龍城',['九龍城','kowloon city']], ['啟德',['啟德','kai tak']], ['九龍灣',['九龍灣','kowloon bay']], ['觀塘',['觀塘','kwun tong']],
+  ['深水埗',['深水埗','sham shui po']], ['長沙灣',['長沙灣','cheung sha wan']], ['荔枝角',['荔枝角','lai chi kok']],
+  ['荃灣',['荃灣','tsuen wan']], ['葵芳',['葵芳','kwai fong']], ['青衣',['青衣','tsing yi']],
+  ['屯門',['屯門','tuen mun']], ['元朗',['元朗','yuen long']], ['天水圍',['天水圍','tin shui wai']],
+  ['將軍澳',['將軍澳','tseung kwan o','坑口','康城']], ['西貢',['西貢','sai kung']],
+  ['中環',['中環','central']], ['上環',['上環','sheung wan']], ['西環',['西環','堅尼地城','kennedy town','sai ying pun','西營盤']],
+  ['金鐘',['金鐘','admiralty']], ['灣仔',['灣仔','wan chai','wanchai']], ['銅鑼灣',['銅鑼灣','causeway bay','cwb']],
+  ['天后',['天后','tin hau']], ['北角',['北角','north point']], ['鰂魚涌',['鰂魚涌','太古','quarry bay','taikoo']],
+  ['赤柱',['赤柱','stanley']], ['西九',['西九','west kowloon','故宮','m+']], ['長洲',['長洲','cheung chau']],
+  ['南丫島',['南丫島','lamma']], ['大嶼山',['大嶼山','東涌','梅窩','愉景灣','lantau','tung chung','discovery bay']]
+];
+
+const FOOD_TYPES = [
+  ['燒肉/烤肉',['燒肉','焼肉','烤肉','韓燒','和牛','牛舌','yakiniku','bbq']],
+  ['拉麵/烏冬',['拉麵','拉面','烏冬','沾麵','蕎麥','ramen','udon','soba']],
+  ['壽司/日本菜',['壽司','刺身','omakase','日本菜','日料','魚生','海鮮丼','鰻魚','天婦羅','居酒屋','串燒','sushi','japanese']],
+  ['打邊爐/火鍋',['打邊爐','火鍋','雞煲','壽喜燒','涮涮鍋','hotpot','shabu']],
+  ['Cafe/甜品',['cafe','coffee','咖啡','甜品','蛋糕','雪糕','pancake','鬆餅','bakery','麵包','糖水','抹茶','brunch']],
+  ['點心/酒樓',['點心','飲茶','酒樓','茶樓','粵菜','燒味','dim sum']],
+  ['茶餐廳/冰室',['茶餐廳','冰室','茶記','大排檔','大牌檔','港式']],
+  ['粉麵/米線',['米線','譚仔','車仔麵','雲吞麵','牛腩','粉麵']],
+  ['韓國菜',['韓國菜','韓式','炸雞','泡菜','部隊鍋','korean']],
+  ['泰國菜',['泰國菜','泰式','船麵','冬蔭功','thai']],
+  ['越南菜',['越南','越式','河粉','pho','banh mi']],
+  ['台灣菜',['台灣','台式','滷肉飯','牛肉麵','台飲']],
+  ['西餐/意粉',['西餐','意粉','意大利','牛扒','漢堡','pizza','pasta','steak','burger','bistro','法國菜','french','italian']],
+  ['川菜/中菜',['川菜','酸菜魚','片皮鴨','上海菜','京菜','中菜']],
+  ['放題/自助餐',['放題','自助餐','buffet','任食']]
+];
+
+const MOVIE_TYPES = [
+  ['韓劇',['韓劇','k-drama','korean drama','韓國']], ['日劇',['日劇','j-drama']], ['美劇',['美劇','series','season','影集']],
+  ['動畫/動漫',['動畫','動漫','anime','番','吉卜力','pixar']], ['綜藝',['綜藝','真人騷','reality','黑白大廚']],
+  ['紀錄片',['紀錄片','documentary']], ['愛情',['愛情','浪漫','romance']], ['懸疑/驚悚',['懸疑','驚悚','犯罪','恐怖','thriller','mystery','horror']],
+  ['喜劇',['喜劇','搞笑','comedy']], ['動作/科幻',['動作','科幻','英雄','action','sci-fi']]
+];
+
+const OUTING_TYPES = [
+  ['行山/郊遊',['行山','郊遊','遠足','行山徑','hike','hiking','trail','郊野公園']],
+  ['展覽/博物館',['展覽','博物館','美術館','故宮','m+','exhibition','museum','gallery']],
+  ['離島',['離島','長洲','南丫島','坪洲','梅窩','東平洲','橋咀']],
+  ['工作坊',['工作坊','陶瓷','整蛋糕','tufting','workshop','diy','畫畫']],
+  ['海灘/睇日落',['海灘','沙灘','日落','海濱','beach','sunset','promenade']],
+  ['主題樂園',['迪士尼','海洋公園','水上樂園','disneyland','ocean park']],
+  ['市集/打卡',['市集','打卡','公園','market','park']],
+  ['室內玩樂',['唱k','保齡','溜冰','密室','board game','夾公仔','按摩','spa']],
+  ['露營/Staycation',['露營','glamping','camping','staycation','酒店']]
+];
+
+function cleanSiteTitle(rawTitle) {
+  if (!rawTitle) return '';
+  let t = rawTitle
+    .replace(/\s*[-–—|·•]\s*(Google\s*(Maps|地圖)|OpenRice.*|香港開飯喇.*|YouTube|Netflix.*|Disney\+.*|IMDb.*|Klook.*|KKday.*|Instagram.*|Threads.*|Tabelog.*|食べログ.*|HKMovie6.*|WMOOV.*)$/i, '')
+    .replace(/^(Watch\s+|觀看\s*)/i, '')
+    .replace(/\s*\|\s*Netflix\s*Official\s*Site$/i, '')
+    .trim();
+  // OpenRice title pattern often: "餐廳名 - 地區 菜式 ..."
+  if (/ - /.test(t) && t.split(' - ')[0].length >= 2) {
+    t = t.split(' - ')[0].trim();
+  }
+  return t;
+}
+
+function detectBudget(text) {
+  if (/免費|free|\$50以下|50以下/i.test(text)) return '$';
+  const m = text.match(/(?:HK\$|\$|人均\s*\$?)\s*(\d{2,4})(?:\s*[-–~]\s*\$?(\d{2,4}))?/i);
+  if (m) {
+    const v = m[2] ? (Number(m[1]) + Number(m[2])) / 2 : Number(m[1]);
+    if (v <= 80) return '$';
+    if (v <= 200) return '$$';
+    if (v <= 450) return '$$$';
+    return '$$$$';
+  }
+  if (/omakase|米芝蓮|michelin|fine dining|staycation/i.test(text)) return '$$$$';
+  return '';
+}
+
+async function autoClassifyInput() {
+  const raw = document.getElementById('quickAutoInput').value.trim();
+  if (!raw) { toast('請先貼上連結或文字'); return; }
+
+  const btn = document.getElementById('autoFillBtn');
+  const urlMatch = raw.match(/https?:\/\/[^\s"'<>）]+/i);
+  let pastedUrl = urlMatch ? urlMatch[0].replace(/[.,;，。]+$/, '') : '';
+  while (pastedUrl.endsWith(')') && (pastedUrl.match(/\)/g)||[]).length > (pastedUrl.match(/\(/g)||[]).length) pastedUrl = pastedUrl.slice(0, -1);
+  pastedUrl = pastedUrl.replace(/^(https?:\/\/maps\.app\.goo\.gl\/[A-Za-z0-9_-]+)\?.*$/i, '$1');
+  const cleanLines = raw.split(/\r?\n/).map(l => l.replace(/https?:\/\/[^\s"'<>）]+/gi, '').trim()).filter(l => l.length >= 2 && /[a-zA-Z0-9\u4e00-\u9fff]/.test(l));
+
+  let meta = null;
+  if (pastedUrl) {
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ 讀取緊連結資料…'; }
+    try {
+      const res = await fetch('/api/parse-link', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: pastedUrl })
+      });
+      const d = await res.json();
+      if (d && d.ok) meta = d;
+    } catch (e) {}
+    if (btn) { btn.disabled = false; btn.textContent = '⚡ 自動抓資料填欄'; }
+  }
+
+  const finalUrl = (meta && meta.finalUrl) || pastedUrl;
+  const fetchedTitle = (meta && meta.title) || '';
+  const fetchedDesc = (meta && meta.description) || '';
+  const combined = [raw, finalUrl, fetchedTitle, fetchedDesc, meta?.mapPlace || ''].join(' ');
+  const lower = combined.toLowerCase();
+
+  // 1. Detect Kind (domain hints first, then keyword match)
+  const movieDomains = /(netflix\.com|disneyplus\.com|imdb\.com|hkmovie6|wmoov|mclcinema|cinema\.com\.hk|emperorcinemas|goldenscene|viu\.tv|hbomax|max\.com|tv\.apple\.com)/i;
+  const foodDomains = /(openrice\.com|tabelog\.com|deliveroo|foodpanda|inline\.app|tablecheck|chope\.co)/i;
+  const outingDomains = /(westkowloon\.hk|mplus\.org\.hk|hkpm\.org\.hk|oceanpark\.com\.hk|hongkongdisneyland|klook\.com|kkday\.com|timable|eventbrite)/i;
+
+  const movieKeys = ['netflix','disney+','disney','hbo','imdb','mcl','broadway','戲院','電影','劇集','韓劇','日劇','美劇','動畫','動漫','番','綜藝','紀錄片','season','movie','film','series','上映','影評'];
+  const outingKeys = ['行山','郊遊','離島','長洲','南丫島','西貢','赤柱','西九','故宮','m+','展覽','博物館','美術館','公園','海灘','沙灘','露營','camping','glamping','陶瓷','工作坊','workshop','唱k','保齡','溜冰','海洋公園','迪士尼','單車','市集','staycation','打卡點','景點'];
+  const foodKeys = ['openrice','tabelog','餐廳','食肆','燒肉','拉麵','烏冬','壽司','打邊爐','火鍋','烤肉','茶餐廳','冰室','點心','酒樓','cafe','coffee','咖啡','甜品','米線','串燒','泰國菜','日本菜','韓國菜','西餐','飯','麵','魚生','放題','bakery','restaurant','bistro','ramen','sushi','izakaya'];
+
+  let detected = 'food';
+  if (movieDomains.test(finalUrl)) detected = 'movie';
+  else if (foodDomains.test(finalUrl)) detected = 'food';
+  else if (outingDomains.test(finalUrl)) detected = 'outing';
+  else if (movieKeys.some(k => lower.includes(k))) detected = 'movie';
+  else if (outingKeys.some(k => lower.includes(k))) detected = 'outing';
+  else if (foodKeys.some(k => lower.includes(k))) detected = 'food';
+  else if (/youtube\.com|youtu\.be/i.test(finalUrl)) detected = 'movie';
+
+  setFormKind(detected);
+
+  // 2. Fill Name (prefer user text line, else Google Maps clean place name, else fetched title)
+  let name = '';
+  let mapAddr = '';
+  if (meta?.mapPlace) {
+    const mpParts = meta.mapPlace.split(/[,，]/).map(x => x.trim()).filter(Boolean);
+    let head = mpParts[0] || '';
+    const fm = head.match(/^((?:\d+樓|地下|地庫|閣樓|[BG]\d?\/F|\d+\/F|Shop\s*[A-Za-z0-9-]+)\s+)(.+)$/i);
+    let fl = '';
+    if (fm && fm[2].length >= 2) { fl = fm[1].trim(); head = fm[2].trim(); }
+    if (mpParts.length > 1) mapAddr = (fl ? fl + ', ' : '') + mpParts.slice(1).join(', ');
+    if (head) name = head;
+  }
+  if (cleanLines.length && cleanLines[0].length <= 60) {
+    name = cleanLines[0].split(/[,，]/)[0].trim();
+  }
+  if (!name && fetchedTitle) name = cleanSiteTitle(fetchedTitle);
+  if (name) rName.value = name;
+
+  // 3. Fill URL
+  if (pastedUrl) rUrl.value = pastedUrl;
+
+  // 4. Fill Col1 (Platform for movie, HK District for food/outing)
+  let col1 = '';
+  if (detected === 'movie') {
+    if (lower.includes('netflix')) col1 = 'Netflix';
+    else if (lower.includes('disney')) col1 = 'Disney+';
+    else if (lower.includes('youtube') || lower.includes('youtu.be')) col1 = 'YouTube';
+    else if (lower.includes('apple tv') || lower.includes('tv.apple')) col1 = 'Apple TV+';
+    else if (lower.includes('hbo') || lower.includes('max.com')) col1 = 'HBO Max';
+    else if (lower.includes('viu')) col1 = 'Viu';
+    else if (lower.includes('mcl')) col1 = 'MCL 戲院';
+    else if (lower.includes('broadway') || lower.includes('百老匯')) col1 = '百老匯戲院';
+    else if (lower.includes('emperor') || lower.includes('英皇')) col1 = '英皇戲院';
+    else if (lower.includes('戲院') || lower.includes('cinema') || lower.includes('hkmovie6') || lower.includes('wmoov')) col1 = '戲院';
+  } else {
+    for (const [dName, keys] of HK_DISTRICTS) {
+      if (keys.some(k => lower.includes(k))) { col1 = dName; break; }
+    }
+  }
+  if (col1) rCol1.value = col1;
+
+  // 5. Fill Col2 (Cuisine / Genre / Activity Type)
+  const typeTable = detected === 'movie' ? MOVIE_TYPES : detected === 'outing' ? OUTING_TYPES : FOOD_TYPES;
+  let col2 = '';
+  for (const [tName, keys] of typeTable) {
+    if (keys.some(k => lower.includes(k))) { col2 = tName; break; }
+  }
+  if (col2) rCol2.value = col2;
+
+  // 6. Fill Budget if detectable
+  const bdg = detectBudget(combined);
+  if (bdg) rBudget.value = bdg;
+
+  // 7. Fill Note (extra pasted lines + address + fetched description)
+  const noteParts = [];
+  if (cleanLines.length > 1) noteParts.push(cleanLines.slice(1).join(' / '));
+  if (mapAddr) noteParts.push('📍 ' + mapAddr);
+  if (fetchedDesc && !/find local businesses, view maps/i.test(fetchedDesc)) {
+    const cleanDesc = fetchedDesc.replace(/\s+/g, ' ').trim();
+    if (cleanDesc && cleanDesc !== name && cleanDesc.length > 4) {
+      noteParts.push(cleanDesc.length > 140 ? cleanDesc.slice(0, 140) + '…' : cleanDesc);
+    }
+  }
+  if (noteParts.length) rNote.value = noteParts.join('\n');
+
+  const labels = { food:'🍽️ 搵食', movie:'🎬 睇戲', outing:'🗺️ 出街' };
+  const filledCount = [name, col1, col2, pastedUrl, noteParts.length ? '1' : ''].filter(Boolean).length;
+  checkDupName();
+  if (pastedUrl && !meta?.ok && !cleanLines.length) {
+    toast(`已分做 ${labels[detected]}（呢條連結有防爬／登入牆，請補返名稱）`);
+  } else {
+    toast(`已分類為 ${labels[detected]} 並自動填好 ${filledCount} 欄 ✅`);
+  }
+}
+
+function normName(s) {
+  return String(s || '').toLowerCase().replace(/[\s\-_·•()（）\[\]【】,，.。'"!！?？]/g, '');
+}
+
+function checkDupName() {
+  const box = document.getElementById('dupWarn');
+  if (!box) return;
+  const val = (rName.value || '').trim();
+  const nv = normName(val);
+  if (!nv || nv.length < 2) { box.style.display = 'none'; return; }
+  const curId = String(editId.value || '');
+  const hits = list.filter(x => {
+    if (curId && String(x.id) === curId) return false;
+    const nx = normName(x.name);
+    if (!nx) return false;
+    return nx === nv || (nv.length >= 3 && (nx.includes(nv) || nv.includes(nx)));
+  });
+  if (!hits.length) { box.style.display = 'none'; return; }
+  const top = hits[0];
+  const stLbl = STATUS_MAP[top.status] || top.status;
+  box.innerHTML = `⚠️ 收藏庫已經有類似項目：<b>「${esc(top.name)}」</b>（${stLbl}${top.district && top.district !== '—' ? '・' + esc(top.district) : ''}）${top.note ? `<br><span style="font-weight:500;">舊備註：${esc(top.note.slice(0, 60))}</span>` : ''}`;
+  box.style.display = 'block';
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  document.querySelectorAll('nav.bottom button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if (id === 'wheel') drawWheel(); else renderList();
+}
+
+function itemsOfKind() { return list.filter(x => (x.kind || 'food') === curKind); }
+
+function populateFilters() {
+  const m = KIND_META[curKind];
+  const sub = itemsOfKind();
+  const c1s = [...new Set(sub.map(x=>x.district).filter(Boolean))].sort();
+  const c2s = [...new Set(sub.map(x=>x.cuisine).filter(Boolean))].sort();
+  const p1 = fCol1.value, p2 = fCol2.value;
+  fCol1.innerHTML = `<option value="">${m.all1}</option>` + c1s.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
+  fCol2.innerHTML = `<option value="">${m.all2}</option>` + c2s.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  fCol1.value = c1s.includes(p1) ? p1 : '';
+  fCol2.value = c2s.includes(p2) ? p2 : '';
+}
+
+function getPool() {
+  const d = fCol1.value, c = fCol2.value, s = fStatus.value, b = fBudget.value;
+  return itemsOfKind().filter(x => (!d||x.district===d)&&(!c||x.cuisine===c)&&(!b||x.budget===b)&&(s==='playable'?x.status!=='avoid':x.status===s));
+}
+
+function drawWheel() {
+  populateFilters();
+  const pool = getPool(), ctx = wheel.getContext('2d'), cx=300, cy=300, r=290;
+  ctx.clearRect(0,0,600,600);
+  if (!pool.length) {
+    ctx.fillStyle='#eee'; ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#666'; ctx.font='bold 24px sans-serif'; ctx.textAlign='center'; ctx.fillText('暫時冇項目，右上角新增！',cx,cy+8);
+    return;
+  }
+  const slice = Math.PI*2/pool.length;
+  pool.forEach((it,i)=>{
+    const st = angle+i*slice, en = st+slice;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,st,en); ctx.closePath();
+    ctx.fillStyle=COLORS[i%COLORS.length]; ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.stroke();
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(st+slice/2); ctx.textAlign='right'; ctx.fillStyle='#241e1a'; ctx.font='bold 22px sans-serif';
+    ctx.fillText(it.name.length>10?it.name.slice(0,10)+'…':it.name, r-24, 8); ctx.restore();
+  });
+  ctx.beginPath(); ctx.arc(cx,cy,34,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill(); ctx.font='32px sans-serif'; ctx.textAlign='center';
+  ctx.fillText(curKind==='movie'?'🎬':curKind==='outing'?'🗺️':'🦁', cx, cy+12);
+}
+
+function spinWheel() {
+  const pool = getPool(); if (!pool.length||spinning) return;
+  spinning = true; resultBanner.classList.remove('show');
+  const sa = angle, ex = Math.PI*2*(5+Math.random()*4)+Math.random()*Math.PI*2, dur=2900, t0=performance.now();
+  function frame(now){
+    const p = Math.min(1,(now-t0)/dur); angle = sa + ex*(1-Math.pow(1-p,3)); drawWheel();
+    if(p<1) requestAnimationFrame(frame);
+    else { spinning=false; const norm=((-Math.PI/2-angle)%(Math.PI*2)+Math.PI*2)%(Math.PI*2); showWinner(pool[Math.floor(norm/(Math.PI*2/pool.length))%pool.length]); }
+  }
+  requestAnimationFrame(frame);
+}
+
+function showWinner(it) {
+  const fallbackUrl = it.kind === 'movie'
+    ? `https://www.google.com/search?q=${encodeURIComponent(it.name)}`
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.name+' '+(it.district||'')+' Hong Kong')}`;
+  const linkUrl = it.url || fallbackUrl;
+  const verb = it.kind === 'movie' ? '就睇呢套！' : it.kind === 'outing' ? '就去呢度！' : '就食呢間！';
+  resultBanner.innerHTML = `<div style="font-size:12px;font-weight:700;color:var(--gold);">🎉 獅子仔決定：</div><div style="font-size:20px;font-weight:800;margin:4px 0;">${esc(it.name)}</div><div style="font-size:13px;color:var(--muted);">${esc(it.district)}・${esc(it.cuisine)}・${it.budget}</div>${it.note?`<div class="note-box">${esc(it.note)}</div>`:''}<div class="row" style="margin-top:10px;"><a class="btn btn-soft btn-sm" href="${linkUrl}" target="_blank" style="text-decoration:none;">🔗 連結/搜尋</a><button class="btn btn-primary btn-sm" onclick="markVisited(${it.id})">✅ ${verb}</button></div>`;
+  resultBanner.classList.add('show');
+}
+
+async function markVisited(id) {
+  try {
+    const res = await fetch('/api/spots', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ op: 'visit', scope: 'local', id })
+    });
+    const d = await res.json();
+    if (res.ok && d.ok) { list = d.items.map(mapCloudLocal); saveList(); drawWheel(); renderList(); toast('打卡並跨機同步 ✅'); return; }
+  } catch(e){}
+  const it=list.find(x=>x.id===id); if(!it)return; it.visits=(it.visits||0)+1; if(it.status==='want')it.status='ok'; saveList(); toast(`打卡成功：${it.name}`); renderList();
+}
+
+function renderList() {
+  const q=(searchBox.value||'').toLowerCase(), st=listStatusFilter.value;
+  const f = itemsOfKind().filter(x=>(st==='all'||x.status===st)&&(!q||(x.name+x.district+x.cuisine+x.note).toLowerCase().includes(q)));
+  restList.innerHTML = f.map(it=>{
+    const linkUrl = it.url || (it.kind==='movie' ? `https://www.google.com/search?q=${encodeURIComponent(it.name)}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.name+' '+(it.district||'')+' Hong Kong')}`);
+    return `<div class="rest-card"><div class="rest-head"><div class="rest-name">${esc(it.name)}</div><span class="tag ${it.status}">${STATUS_MAP[it.status]||it.status}</span></div><div class="tags"><span class="tag">${it.kind==='movie'?'📺':'📍'} ${esc(it.district||'未填')}</span><span class="tag">🏷️ ${esc(it.cuisine||'未填')}</span><span class="tag">${it.budget}</span></div>${it.note?`<div class="note-box">💬 ${esc(it.note)}</div>`:''}<div class="row" style="margin-top:9px;"><a class="btn btn-soft btn-sm" href="${linkUrl}" target="_blank" style="text-decoration:none;">🔗 開啟</a><button class="btn btn-soft btn-sm" onclick="openForm(${it.id})">✏️ 改</button><button class="btn btn-soft btn-sm" onclick="delRest(${it.id})">🗑️</button></div></div>`;
+  }).join('') || '<div style="text-align:center;color:var(--muted);padding:26px;">呢個分類暫時冇收藏～撳右上角新增！</div>';
+}
+
+function openForm(id) {
+  const it = id ? list.find(x=>x.id===id) : null;
+  formTitle.textContent = it ? '✏️ 編輯項目' : '➕ 新增（支援貼上自動分類）';
+  editId.value = it ? it.id : '';
+  quickAutoInput.value = '';
+  setFormKind(it ? (it.kind || 'food') : curKind);
+  rName.value = it?it.name:''; rCol1.value = it?(it.district||''):''; rCol2.value = it?(it.cuisine||''):'';
+  rBudget.value = it?it.budget:'$$'; rStatus.value = it?it.status:'want'; rUrl.value = it?(it.url||''):''; rNote.value = it?(it.note||''):'';
+  checkDupName();
+  formModal.classList.add('open');
+}
+
+async function saveRest() {
+  const name = rName.value.trim(); if(!name) { toast('請填名稱'); return; }
+  const p = { kind:formKind, name, district:rCol1.value.trim()||'—', cuisine:rCol2.value.trim()||'其他', budget:rBudget.value, status:rStatus.value, url:rUrl.value.trim(), note:rNote.value.trim() };
+  if (editId.value) p.id = Number(editId.value);
+  try {
+    const res = await fetch('/api/spots', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ op: 'upsert', scope: 'local', item: p })
+    });
+    const d = await res.json();
+    if (res.ok && d.ok) {
+      list = d.items.map(mapCloudLocal);
+      saveList(); closeModals();
+      if (formKind !== curKind) setKind(formKind, document.querySelector(`header .mode-bar button[data-kind="${formKind}"]`));
+      else { drawWheel(); renderList(); }
+      toast('已儲存並跨機同步 ✅');
+      return;
+    }
+  } catch(e){}
+  if(editId.value) { const it=list.find(x=>String(x.id)===String(editId.value)); if(it) Object.assign(it,p); }
+  else list.unshift({ id:Date.now(), visits:0, ...p });
+  saveList(); closeModals();
+  if (formKind !== curKind) setKind(formKind, document.querySelector(`header .mode-bar button[data-kind="${formKind}"]`));
+  else { drawWheel(); renderList(); }
+  toast('已儲存 ✅');
+}
+
+async function delRest(id) {
+  if(!confirm('確定刪除？')) return;
+  try {
+    const res = await fetch('/api/spots', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ op: 'delete', scope: 'local', id })
+    });
+    const d = await res.json();
+    if (res.ok && d.ok) { list = d.items.map(mapCloudLocal); saveList(); drawWheel(); renderList(); toast('已跨機刪除'); return; }
+  } catch(e){}
+  list=list.filter(x=>x.id!==id); saveList(); drawWheel(); renderList();
+}
+function closeModals() { formModal.classList.remove('open'); }
+function esc(s) { return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+drawWheel(); renderList(); syncLocalSpots();
+
+// iPhone Share Sheet / Shortcut deep-link: ?share=... or ?url=... or ?text=...
+(function handleShareParam() {
+  try {
+    const sp = new URLSearchParams(location.search);
+    const shared = [sp.get('share'), sp.get('text'), sp.get('url')].filter(Boolean).join('\n').trim();
+    if (shared) {
+      history.replaceState({}, '', location.pathname);
+      openForm();
+      document.getElementById('quickAutoInput').value = shared;
+      setTimeout(() => autoClassifyInput(), 150);
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

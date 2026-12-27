@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>🛒 買餸 ＋ 🍱 雪櫃糧食 ＋ 🍳 煮咩好</title>
+<style>
+  :root {
+    --bg:#f6f5f1; --surface:#ffffff; --sunken:#eeece6; --ink:#1e1d1b; --muted:#6c6861; --line:#e2dfd7;
+    --accent:#d97724; --accent-soft:#fff2e4; --ok:#227a3b; --ok-soft:#e4f4e8; --warn:#b45309; --warn-soft:#fef3c7; --bad:#c0262d; --bad-soft:#fde8e8;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Noto Sans TC","Microsoft JhengHei",sans-serif; font-size:15px; line-height:1.5; padding-bottom:calc(88px + env(safe-area-inset-bottom)); }
+  header { position:sticky; top:0; z-index:20; background:rgba(246,245,241,0.94); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); padding:calc(12px + env(safe-area-inset-top)) 16px 12px; }
+  .head-row { max-width:680px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .back-btn { text-decoration:none; font-size:13px; font-weight:700; padding:5px 9px; border-radius:9px; background:var(--sunken); color:var(--ink); }
+  h1 { margin:0; font-size:16.5px; font-weight:800; }
+  .pill-badge { font-size:11px; padding:3px 8px; border-radius:99px; background:var(--ok-soft); color:var(--ok); font-weight:700; white-space:nowrap; }
+  main { max-width:680px; margin:0 auto; padding:14px 16px; }
+  .panel { display:none; }
+  .panel.active { display:block; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:12px; box-shadow:0 2px 10px rgba(0,0,0,0.05); }
+  .section-title { font-size:13px; font-weight:700; color:var(--muted); margin:12px 2px 8px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:5px; border:0; border-radius:12px; padding:10px 14px; font-size:14px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .btn:disabled { opacity:0.5; cursor:not-allowed; }
+  .btn-primary { background:var(--accent); color:#fff; }
+  .btn-ok { background:var(--ok); color:#fff; }
+  .btn-soft { background:var(--sunken); color:var(--ink); }
+  .btn-sm { padding:6px 10px; font-size:12.5px; border-radius:9px; }
+  .btn-full { width:100%; }
+  .chips { display:flex; flex-wrap:wrap; gap:7px; }
+  .chip { background:var(--sunken); border:1px solid var(--line); color:var(--ink); border-radius:99px; padding:6px 11px; font-size:13px; cursor:pointer; font-weight:600; font-family:inherit; }
+  .chip.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+  input, select { width:100%; border:1px solid var(--line); border-radius:11px; padding:10px 11px; font:inherit; font-size:14.5px; background:#fff; color:var(--ink); }
+  .row { display:flex; gap:8px; align-items:center; }
+  .row > * { flex:1; min-width:0; }
+  .row > .fit { flex:0 0 auto; }
+  .field { margin-bottom:9px; }
+  .field label { display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:4px; }
+  .small-hint { font-size:12px; color:var(--muted); margin-top:5px; }
+
+  /* 雪櫃糧食列（✓ 食咗 / ✗ 棄咗） */
+  .food { display:flex; align-items:center; gap:9px; padding:11px 9px; margin:0 -9px; border-bottom:1px solid var(--line); border-left:4px solid transparent; transition:opacity .2s; }
+  .food:last-child { border-bottom:none; }
+  .food.soon { border-left-color:#f5a623; }
+  .food.expired { border-left-color:#e5484d; background:#fff5f5; }
+  .food.busy { opacity:.4; pointer-events:none; }
+  .f-emoji { font-size:26px; width:32px; text-align:center; flex:none; }
+  .f-main { flex:1; min-width:0; }
+  .f-name { font-weight:700; font-size:15px; }
+  .f-qty { color:var(--muted); font-weight:600; }
+  .f-meta { font-size:12px; color:var(--muted); margin-top:2px; }
+  .f-when { font-weight:700; color:var(--ok); }
+  .soon .f-when { color:#b45309; }
+  .expired .f-when { color:var(--bad); }
+  .f-btn { flex:none; width:38px; height:38px; padding:0; border-radius:50%; border:0; font-size:17px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+  .f-edit { background:var(--sunken); color:var(--muted); font-size:14px; width:34px; height:34px; }
+  .f-toss { background:var(--sunken); color:#666; }
+  .f-eat { background:var(--ok); color:#fff; }
+  .log-row { font-size:13px; padding:6px 0; color:var(--muted); border-bottom:1px solid #f0ede6; }
+  .log-row:last-child { border-bottom:none; }
+  .log-row .over { color:var(--bad); font-weight:700; }
+  summary.fold-head { cursor:pointer; list-style:none; font-weight:800; font-size:15px; display:flex; justify-content:space-between; align-items:center; }
+  summary.fold-head::-webkit-details-marker { display:none; }
+  details[open] summary.fold-head { margin-bottom:11px; }
+  .edit-banner { background:var(--warn-soft); color:var(--warn); padding:8px 11px; border-radius:10px; font-size:13px; font-weight:700; margin-bottom:10px; display:none; }
+  .edit-banner.show { display:block; }
+
+  /* 買餸清單 ＋ 貨架分區 ＋ 懶人包 */
+  .shop-row { display:flex; align-items:center; gap:10px; padding:11px 12px; background:var(--surface); border:1px solid var(--line); border-radius:12px; margin-bottom:7px; }
+  .shop-row.checked { opacity:0.62; background:var(--sunken); }
+  .shop-row.checked .shop-name { text-decoration:line-through; }
+  .shop-check { width:22px; height:22px; accent-color:var(--ok); flex:none; }
+  .shop-name { flex:1; font-weight:600; min-width:0; }
+  .store-tag {
+    border:1px solid var(--line); background:var(--sunken); color:var(--ink);
+    border-radius:99px; padding:3px 8px; font-size:11.5px; font-weight:700;
+    cursor:pointer; font-family:inherit; flex:none; white-space:nowrap;
+  }
+  .store-tag.s-超市 { background:#e8f3ff; border-color:#bedbff; color:#1d4ed8; }
+  .store-tag.s-街市 { background:#e4f4e8; border-color:#b7e3c2; color:#166534; }
+  .store-tag.s-Donki { background:#fef3c7; border-color:#f6d575; color:#92400e; }
+  .store-tag.s-網購 { background:#f3e8ff; border-color:#dcc2ff; color:#6b21a8; }
+  .aisle-head { font-size:12.5px; font-weight:800; color:var(--accent); margin:12px 2px 6px; display:flex; align-items:center; gap:5px; }
+  .aisle-head:first-child { margin-top:2px; }
+  .bundle-grid { display:flex; flex-wrap:wrap; gap:7px; margin-top:8px; }
+  .bundle-btn {
+    border:1.5px solid #f0cba4; background:var(--accent-soft); color:#8a3d06;
+    border-radius:12px; padding:7px 11px; font-size:13px; font-weight:800;
+    cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; gap:5px;
+  }
+  .bundle-btn:active { transform:scale(0.97); }
+  .bundle-edit-row { background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:10px; margin-bottom:8px; }
+  .bundle-edit-row textarea { width:100%; border:1px solid var(--line); border-radius:9px; padding:8px; font:inherit; font-size:13.5px; background:#fff; margin-top:6px; resize:vertical; }
+
+  /* 食譜卡 */
+  .recipe-card { background:var(--surface); border:1px solid var(--line); border-radius:15px; padding:14px; margin-bottom:11px; }
+  .recipe-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .recipe-title { font-size:16px; font-weight:800; }
+  .recipe-score { font-size:12px; font-weight:700; padding:3px 9px; border-radius:99px; background:var(--accent-soft); color:var(--accent); white-space:nowrap; }
+  .ing-list { display:flex; flex-wrap:wrap; gap:6px; margin:9px 0; }
+  .ing { font-size:12px; padding:3px 8px; border-radius:8px; font-weight:600; }
+  .ing.urgent { background:var(--bad-soft); color:var(--bad); }
+  .ing.have { background:var(--ok-soft); color:var(--ok); }
+  .ing.miss { background:var(--sunken); color:var(--muted); }
+
+  /* Bottom 3 Tabs */
+  nav.bottom { position:fixed; left:0; right:0; bottom:0; z-index:30; background:rgba(255,255,255,0.96); backdrop-filter:blur(12px); border-top:1px solid var(--line); display:flex; padding:6px 8px calc(6px + env(safe-area-inset-bottom)); }
+  nav.bottom button { flex:1; border:0; background:none; padding:6px 4px; border-radius:12px; display:flex; flex-direction:column; align-items:center; gap:2px; color:var(--muted); font-size:11.5px; font-weight:700; cursor:pointer; font-family:inherit; position:relative; }
+  nav.bottom button .ico { font-size:20px; }
+  nav.bottom button.active { color:var(--accent); background:var(--accent-soft); }
+  .nav-badge { position:absolute; top:3px; right:20%; min-width:17px; height:17px; padding:0 4px; border-radius:99px; background:#e5484d; color:#fff; font-size:10.5px; font-weight:800; display:none; align-items:center; justify-content:center; }
+  .nav-badge.show { display:inline-flex; }
+
+  /* Toast with optional Undo button */
+  .toast { position:fixed; bottom:calc(82px + env(safe-area-inset-bottom)); left:16px; right:16px; max-width:460px; margin:0 auto; background:#1e1d1b; color:#fff; padding:10px 14px; border-radius:14px; font-size:13.5px; font-weight:600; display:none; align-items:center; gap:10px; box-shadow:0 6px 20px rgba(0,0,0,0.25); z-index:60; }
+  .toast.show { display:flex; }
+  .toast span { flex:1; }
+  .toast button { border:0; background:#F5A623; color:#1e1d1b; font-weight:800; padding:6px 11px; border-radius:8px; cursor:pointer; font-family:inherit; }
+  .empty { text-align:center; padding:22px 12px; color:var(--muted); font-size:14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="head-row">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <a class="back-btn" href="/?tab=tools">← 獅子仔</a>
+      <h1>🛒 買餸 ＋ 🍱 雪櫃</h1>
+    </div>
+    <span class="pill-badge" id="syncTag">載入中…</span>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: 🍱 雪櫃糧食（入貨 ＋ ✓ 食咗 / ✗ 棄咗 ＋ 紀錄） -->
+  <section id="tab-fridge" class="panel active">
+    <details class="card" id="restockBox">
+      <summary class="fold-head">
+        <span id="restockTitle">➕ 買完返屋企入貨</span>
+        <span class="small-hint" style="margin:0;">展開 ▾</span>
+      </summary>
+      <div id="foodEditBanner" class="edit-banner"></div>
+      <div class="field">
+        <label>從糧食資料庫快速揀（會自動填預設保質日數）</label>
+        <select id="fCatalog" onchange="onCatalogChange()"></select>
+      </div>
+      <div class="row" style="margin-bottom:9px;">
+        <div style="flex:0 0 64px;"><label style="display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;">Emoji</label><input id="fEmoji" value="🍽️" style="text-align:center;"></div>
+        <div><label style="display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;">食物名</label><input id="fName" placeholder="例如：菜心、鮮奶、雞蛋"></div>
+      </div>
+      <div class="row" style="margin-bottom:9px;">
+        <div><label style="display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;">數量</label><input id="fQty" type="number" inputmode="numeric" min="1" value="1"></div>
+        <div><label style="display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;">放邊度</label><select id="fStorage"><option>雪櫃</option><option>冰格</option><option>室溫</option></select></div>
+      </div>
+      <div class="row" style="margin-bottom:6px;">
+        <div><label style="display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;">買咗日期</label><input id="fBought" type="date" onchange="updateExpiryHint()"></div>
+        <div><label style="display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;">過期日</label><input id="fExpires" type="date" onchange="expiresTouched=true;updateExpiryHint()"></div>
+      </div>
+      <div class="chips" style="margin-bottom:8px;">
+        <button type="button" class="chip" onclick="quickExpire(2)">+2日</button>
+        <button type="button" class="chip" onclick="quickExpire(4)">+4日</button>
+        <button type="button" class="chip" onclick="quickExpire(7)">+7日</button>
+        <button type="button" class="chip" onclick="quickExpire(14)">+14日</button>
+        <button type="button" class="chip" onclick="quickExpire(30)">+30日</button>
+      </div>
+      <div id="fHint" class="small-hint" style="margin-bottom:8px;"></div>
+      <div class="field"><label>備註（可選）</label><input id="fNote" placeholder="例如：思思話要煮湯"></div>
+      <div class="row">
+        <button class="btn btn-primary" id="fSaveBtn" onclick="saveFoodItem()">💾 入貨並同步雪櫃</button>
+        <button class="btn btn-soft fit" id="fCancelBtn" style="display:none;" onclick="cancelFoodEdit()">取消</button>
+      </div>
+    </details>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div style="font-weight:800;font-size:15.5px;">🍱 屋企有咩食</div>
+        <div class="small-hint" style="margin:0;">✓ 食咗　✗ 棄咗</div>
+      </div>
+      <div id="foodList"><div class="empty">載入緊…</div></div>
+      <div class="small-hint" style="margin-top:8px;">✨ 最後一件食晒／棄晒時，會自動幫你加去跨機「🛒 買餸清單」補貨！</div>
+    </div>
+
+    <details class="card">
+      <summary class="fold-head"><span>🧾 最近食咗／棄咗紀錄</span><span class="small-hint" style="margin:0;">展開 ▾</span></summary>
+      <div id="foodLog"></div>
+    </details>
+  </section>
+
+  <!-- TAB 2: 🛒 買餸清單（懶人包 ＋ 超市貨架分區 ＋ 買完一鍵入雪櫃！） -->
+  <section id="tab-shop" class="panel">
+    <div class="card">
+      <div class="row">
+        <input id="shopInput" placeholder="想買咩？（菜心、鮮奶、廁紙…）" onkeydown="if(event.key==='Enter')addShopItem()">
+        <select id="shopAddStore" style="flex:0 0 88px;padding:10px 6px;font-size:13px;">
+          <option value="">自動分店</option>
+          <option value="超市">🏪 超市</option>
+          <option value="街市">🥬 街市</option>
+          <option value="Donki">🐧 Donki</option>
+          <option value="網購">📦 網購</option>
+        </select>
+        <button class="btn btn-primary fit" onclick="addShopItem()">加入</button>
+      </div>
+      <div class="small-hint">常用快加：</div>
+      <div class="chips" id="shopQuickChips" style="margin-top:6px;"></div>
+    </div>
+
+    <!-- 懶人包快加（可由用戶直接編輯內容，跨機同步！） -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div style="font-weight:800;font-size:14.5px;">🧺 買餸懶人包（一撳加齊晒）</div>
+        <button class="btn btn-soft btn-sm" id="toggleBundleEditBtn" onclick="toggleBundleEditor()">✏️ 編輯懶人包</button>
+      </div>
+      <div class="bundle-grid" id="bundleButtons"></div>
+
+      <div id="bundleEditor" style="display:none;margin-top:12px;border-top:1.5px dashed var(--line);padding-top:11px;">
+        <div class="small-hint" style="margin-top:0;margin-bottom:8px;">直接改任何懶人包嘅名稱或食材（用逗號「,」或「、」分隔），撳儲存即刻同步思思同俊俊兩部手機！</div>
+        <div id="bundleEditList"></div>
+        <div class="row" style="margin-top:8px;">
+          <button class="btn btn-soft btn-sm" onclick="addNewBundleDraft()">➕ 新增懶人包</button>
+          <button class="btn btn-primary btn-sm" id="saveBundlesBtn" onclick="saveBundles()">💾 儲存並同步</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span id="shopSectionTitle">待買清單（思思 & 俊俊跨機同步）</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-soft btn-sm" id="aisleToggleBtn" onclick="toggleAisleView()">🏷️ 貨架分區：開</button>
+        <button class="btn btn-ok btn-sm" id="moveFridgeBtn" style="display:none;" onclick="moveCheckedToFridge()">📥 已買入雪櫃</button>
+        <button class="btn btn-soft btn-sm" onclick="copyShopText()">📋 複製</button>
+        <button class="btn btn-soft btn-sm" onclick="clearCheckedShop()">清除已買</button>
+      </div>
+    </div>
+    <div class="chips" id="storeFilterChips" style="margin-bottom:10px;">
+      <button class="chip active" data-sf="ALL" onclick="setStoreFilter('ALL', this)">全部店鋪</button>
+      <button class="chip" data-sf="超市" onclick="setStoreFilter('超市', this)">🏪 超市</button>
+      <button class="chip" data-sf="街市" onclick="setStoreFilter('街市', this)">🥬 街市</button>
+      <button class="chip" data-sf="Donki" onclick="setStoreFilter('Donki', this)">🐧 Donki</button>
+      <button class="chip" data-sf="網購" onclick="setStoreFilter('網購', this)">📦 網購</button>
+    </div>
+    <div id="shopList"></div>
+  </section>
+
+  <!-- TAB 3: 🍳 清雪櫃煮咩好 -->
+  <section id="tab-cook" class="panel">
+    <div class="card" style="background:var(--accent-soft);border-color:#f4cfa9;">
+      <div style="font-weight:800;font-size:15px;color:#9a4408;">🍳 清雪櫃煮咩好（即時連動雪櫃存貨）</div>
+      <div class="small-hint" style="color:#7c3a0a;" id="fridgeSyncInfo">載入緊雪櫃存貨…</div>
+      <div class="chips" style="margin-top:9px;">
+        <button class="chip active" onclick="setCookFilter('all', this)">全部菜式</button>
+        <button class="chip" onclick="setCookFilter('urgent', this)">🔥 急清過期貨</button>
+        <button class="chip" onclick="setCookFilter('quick', this)">⏱️ 15分鐘快手</button>
+        <button class="chip" onclick="setCookFilter('soup', this)">🍲 湯/粉麵</button>
+      </div>
+    </div>
+    <div id="recipeList"></div>
+  </section>
+</main>
+
+<nav class="bottom">
+  <button class="active" data-tab="fridge" onclick="switchTab('fridge')">
+    <span class="ico">🍱</span>雪櫃糧食
+    <span class="nav-badge" id="fridgeBadge">0</span>
+  </button>
+  <button data-tab="shop" onclick="switchTab('shop')">
+    <span class="ico">🛒</span>買餸清單
+    <span class="nav-badge" id="shopBadge" style="background:var(--accent);">0</span>
+  </button>
+  <button data-tab="cook" onclick="switchTab('cook')">
+    <span class="ico">🍳</span>煮咩好
+  </button>
+</nav>
+
+<div class="toast" id="toast"><span id="toastText"></span><button id="toastUndo" style="display:none;">復原</button></div>
+
+<script>
+const SHOP_KEY = 'lion_shop_list_v1';
+const SHOP_QUICK = ['菜心','鮮奶','雞蛋','番茄','豆腐','雞翼','豬肉','麵包','香蕉','菇類','腸仔','廁紙','紙巾','洗潔精'];
+const KEYS_MAP = {
+  '葉菜':['菜心','白菜','菠菜','生菜','芥蘭','通菜','西蘭花','葉菜','菜'],
+  '沙律菜':['沙律'], '菇類':['金針菇','冬菇','秀珍菇','杏鮑菇','蘑菇','菇'],
+  '蔥':['蔥','芫荽'], '青瓜':['青瓜','節瓜','翠玉瓜','冬瓜','苦瓜'],
+  '番茄':['番茄','蕃茄'], '紅蘿蔔':['紅蘿蔔','甘筍','蘿蔔'], '薯仔':['薯仔','番薯'],
+  '洋蔥':['洋蔥','洋葱','蒜頭','蒜'], '香蕉':['香蕉','蕉'], '蘋果':['蘋果','啤梨','梨'],
+  '免治肉':['免治','肉碎'], '海鮮':['三文魚','魚','蝦','蜆','帶子','海鮮'],
+  '雞':['雞'], '豬牛':['豬','牛','肥牛','排骨'], '急凍':['急凍','餃子','雲吞'],
+  '火腿':['火腿','煙肉','午餐肉'], '香腸':['腸','魚蛋','丸'],
+  '鮮奶':['鮮奶','牛奶','奶'], '乳酪':['乳酪','yogurt'], '芝士':['芝士','忌廉'],
+  '雞蛋':['蛋'], '牛油':['牛油'], '豆腐':['豆腐','豆卜'], '豆漿':['豆漿'],
+  '熟食':['白飯','剩餸','飯'], '麵包':['麵包','方包','多士'], '意粉':['意粉','烏冬','即食麵','麵']
+};
+const RECIPES = [
+  { name:'番茄炒蛋', time:10, tag:'quick', ings:[['番茄','番茄'],['雞蛋','雞蛋'],['蔥','蔥']], tip:'加少少茄汁同糖，撈飯一流！' },
+  { name:'蒜蓉炒菜心 / 時菜', time:8, tag:'quick', ings:[['葉菜','葉菜'],['洋蔥','蒜頭']], tip:'落少少米酒或糖炒會更翠綠。' },
+  { name:'金針菇肥牛卷 / 炒肥牛', time:15, tag:'quick', ings:[['菇類','菇類'],['豬牛','肥牛/牛肉'],['洋蔥','洋蔥']], tip:'用日式燒汁或者豉油＋味醂收汁。' },
+  { name:'洋蔥豬扒', time:20, tag:'main', ings:[['豬牛','豬扒'],['洋蔥','洋蔥'],['番茄','番茄']], tip:'洋蔥炒軟加茄汁＋喼汁＋糖就係港式經典。' },
+  { name:'肉碎蒸豆腐 / 麻婆豆腐', time:15, tag:'quick', ings:[['豆腐','豆腐'],['免治肉','免治肉'],['蔥','蔥']], tip:'急清免治肉同豆腐首選！' },
+  { name:'滑蛋蝦仁 / 滑蛋牛肉', time:12, tag:'quick', ings:[['雞蛋','雞蛋'],['海鮮','蝦仁'],['蔥','蔥']], tip:'蛋液加少少生粉水，熄火靠餘溫炒最滑。' },
+  { name:'滑蛋雞扒親子丼', time:15, tag:'quick', ings:[['雞','雞肉'],['雞蛋','雞蛋'],['洋蔥','洋蔥']], tip:'一鍋搞掂，配白飯超滿足。' },
+  { name:'可樂 / 瑞士雞翼', time:25, tag:'main', ings:[['雞','雞翼'],['洋蔥','洋蔥']], tip:'煎香雞翼再加豉油、冰糖燜 15 分鐘。' },
+  { name:'番茄薯仔牛肉 / 豬肉湯', time:35, tag:'soup', ings:[['番茄','番茄'],['薯仔','薯仔'],['紅蘿蔔','紅蘿蔔'],['豬牛','牛肉/瘦肉']], tip:'一次過清晒番茄、薯仔、紅蘿蔔！' },
+  { name:'番茄豆腐魚湯', time:25, tag:'soup', ings:[['番茄','番茄'],['豆腐','豆腐'],['海鮮','生魚/魚柳']], tip:'魚先煎香沖滾水即刻奶白！' },
+  { name:'翠玉瓜 / 節瓜炒肉片', time:12, tag:'quick', ings:[['青瓜','翠玉瓜/節瓜'],['豬牛','豬肉'],['洋蔥','蒜頭']], tip:'清甜爽口，加菇類更豐富。' },
+  { name:'冬菇蒸雞', time:25, tag:'main', ings:[['雞','雞件'],['菇類','菇類'],['蔥','蔥']], tip:'落電飯煲跟白飯一齊蒸最慳工夫。' },
+  { name:'照燒三文魚 / 煎魚柳', time:12, tag:'quick', ings:[['海鮮','三文魚/魚柳'],['葉菜','青菜']], tip:'生魚最易過期，買返嚟 1 日內必食！' },
+  { name:'日式咖喱薯仔雞 / 牛', time:30, tag:'main', ings:[['薯仔','薯仔'],['紅蘿蔔','紅蘿蔔'],['洋蔥','洋蔥'],['雞','雞肉']], tip:'清根莖類蔬菜大法，仲可以帶飯。' },
+  { name:'火腿芝士奄列 / 炒蛋多士', time:10, tag:'quick', ings:[['雞蛋','雞蛋'],['火腿','火腿/煙肉'],['芝士','芝士'],['麵包','麵包']], tip:'10 分鐘搞掂早餐或懶人晚餐。' },
+  { name:'鮮奶焦糖法式西多士', time:10, tag:'quick', ings:[['麵包','麵包'],['雞蛋','雞蛋'],['鮮奶','鮮奶'],['牛油','牛油']], tip:'清就快過期嘅方包同鮮奶！' },
+  { name:'香蕉乳酪 Smoothie / 隔夜燕麥', time:5, tag:'quick', ings:[['香蕉','香蕉'],['鮮奶','鮮奶'],['乳酪','乳酪']], tip:'熟過頭嘅香蕉＋鮮奶＋乳酪一次清。' },
+  { name:'蒜蓉牛油炒雜菇', time:10, tag:'quick', ings:[['菇類','雜菇'],['牛油','牛油'],['洋蔥','蒜頭']], tip:'黑椒＋牛油＋菇，快手香口。' },
+  { name:'香腸洋蔥番茄意粉', time:18, tag:'soup', ings:[['香腸','腸仔'],['番茄','番茄'],['洋蔥','洋蔥'],['意粉','意粉']], tip:'開咗嘅腸仔同番茄一次清。' },
+  { name:'滾湯時菜肉片湯烏冬', time:12, tag:'soup', ings:[['葉菜','葉菜'],['豬牛','肉片'],['意粉','烏冬/麵']], tip:'12 分鐘有熱湯有菜有肉。' },
+  { name:'急凍餃子菜湯麵', time:10, tag:'soup', ings:[['急凍','急凍餃子'],['葉菜','青菜'],['蔥','蔥']], tip:'放工攰到唔想切嘢首選。' },
+  { name:'剩餸蛋炒飯', time:10, tag:'quick', ings:[['熟食','白飯/剩餸'],['雞蛋','雞蛋'],['火腿','火腿'],['蔥','蔥']], tip:'清剩飯、火腿、雞蛋三寶！' },
+  { name:'豆漿味噌雜菜鍋', time:15, tag:'soup', ings:[['豆漿','豆漿'],['豆腐','豆腐'],['葉菜','葉菜'],['菇類','菇類']], tip:'開咗嘅豆漿飲唔晒，打一人鍋超香滑！' },
+  { name:'蘋果雪梨瘦肉潤肺湯', time:45, tag:'soup', ings:[['蘋果','蘋果/啤梨'],['紅蘿蔔','紅蘿蔔'],['豬牛','瘦肉']], tip:'幫思思保護聲帶最潤喉！' }
+];
+
+let todayStr = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+let lionItems = [];
+let foodLogs = [];
+let foodCatalog = [];
+let foodBusy = false;
+let editingFoodId = null;
+let expiresTouched = false;
+let cookFilter = 'all';
+let shop = JSON.parse(localStorage.getItem(SHOP_KEY) || '[]');
+let shopSynced = false;
+let shopGroupByAisle = localStorage.getItem('lion_shop_aisle') !== 'off';
+let shopStoreFilter = 'ALL';
+const STORE_LIST = ['超市', '街市', 'Donki', '網購'];
+const STORE_EMOJI = { '超市': '🏪', '街市': '🥬', 'Donki': '🐧', '網購': '📦' };
+function inferStoreLocal(name) {
+  const s = String(name || '').toLowerCase();
+  if (['肥牛','牛五花','豚肉','響鈴','烏冬','燒肉醬','湯底','三文魚','刺生','壽司','芝士腸'].some(k => s.includes(k))) return 'Donki';
+  if (['廁紙','紙巾','廚房紙','洗潔精','洗衣','垃圾袋','沐浴露','洗頭水'].some(k => s.includes(k))) return '網購';
+  if (['菜心','白菜','生菜','娃娃菜','排骨','瘦肉','豬肉','雞件','魚','蝦','蜆','番茄','蕃茄','蘋果','雪梨','蔥','芫荽'].some(k => s.includes(k))) return '街市';
+  return '超市';
+}
+let shopBundles = [
+  { id: 'hotpot', emoji: '🍲', name: '打邊爐懶人包', items: ['肥牛','豬肉片','響鈴','芝士腸','魚蛋','金針菇','娃娃菜','生菜','烏冬','湯底'] },
+  { id: 'bbq', emoji: '🥩', name: '燒肉懶人包', items: ['牛五花','豚肉片','雞翼','杏鮑菇','翠玉瓜','生菜','蒜頭','燒肉醬'] },
+  { id: 'breakfast', emoji: '🍳', name: '早餐補貨包', items: ['鮮奶','雞蛋','方包','火腿','芝士','香蕉','乳酪'] },
+  { id: 'daily', emoji: '🧻', name: '日用品補貨包', items: ['廁紙','盒裝紙巾','廚房紙','洗潔精','垃圾袋'] },
+  { id: 'soup', emoji: '🍐', name: '思思潤喉湯水包', items: ['蘋果','雪梨','紅蘿蔔','粟米','瘦肉','南北杏'] },
+];
+let draftBundles = [];
+const AISLE_RULES = [
+  ['🥬 蔬果菇菌', ['菜','生菜','白菜','娃娃菜','菠菜','芥蘭','西蘭花','瓜','番茄','蕃茄','蘿蔔','薯仔','粟米','洋蔥','蒜','蔥','芫荽','菇','蘋果','雪梨','香蕉','橙','生果','提子','士多啤梨','奇異果','檸檬','牛油果']],
+  ['🥩 肉類海鮮火鍋', ['牛','肥牛','牛五花','豬','豚','瘦肉','排骨','肉','雞','鴨','魚','蝦','蜆','蟹','三文魚','海鮮','魚蛋','丸','腸','芝士腸','火腿','煙肉','午餐肉','餃子','雲吞','響鈴','腐皮']],
+  ['🥛 奶蛋豆品雪櫃', ['奶','鮮奶','牛奶','豆漿','蛋','雞蛋','豆腐','豆卜','乳酪','yogurt','芝士','牛油','忌廉','益力多']],
+  ['🍜 粉麵麵包乾貨醬料', ['麵','烏冬','意粉','米','飯','麵包','方包','多士','湯底','醬','油','豉油','鹽','糖','南北杏','杏仁','零食','薯片','咖啡','茶']],
+  ['🧻 日用品清潔', ['廁紙','紙巾','廚房紙','洗潔精','洗衣','柔順劑','沐浴露','洗頭水','牙膏','牙刷','垃圾袋','保鮮紙','錫紙','清潔']],
+];
+function classifyAisle(name) {
+  const s = String(name || '').toLowerCase();
+  for (const [aisle, keys] of AISLE_RULES) {
+    if (keys.some(k => s.includes(k))) return aisle;
+  }
+  return '🛒 其他';
+}
+const myName = localStorage.getItem('notice_name') === 'Harry' ? '俊俊' : (localStorage.getItem('notice_name') || '');
+
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function addDaysYmd(ymd, n) { const d = new Date(ymd + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function mdLabel(ymd) { const [, m, d] = ymd.split('-'); return `${Number(m)}月${Number(d)}日`; }
+function whenLabel(d) { return d < 0 ? `過咗期 ${-d} 日` : d === 0 ? '今日到期' : d === 1 ? '聽日到期' : `仲有 ${d} 日`; }
+function saveShopLocal() { localStorage.setItem(SHOP_KEY, JSON.stringify(shop)); }
+
+let toastTimer = null;
+function toast(msg, undoLogId, autoShopId) {
+  const el = document.getElementById('toast');
+  const undoBtn = document.getElementById('toastUndo');
+  document.getElementById('toastText').textContent = msg;
+  undoBtn.style.display = undoLogId ? 'inline-block' : 'none';
+  undoBtn.onclick = undoLogId ? () => undoFood(undoLogId, autoShopId) : null;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), undoLogId ? 6500 : 2800);
+}
+
+function switchTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  document.querySelectorAll('nav.bottom button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+  if (id === 'cook') renderRecipes();
+}
+
+function setCookFilter(f, btn) {
+  cookFilter = f;
+  btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderRecipes();
+}
+
+async function fetchLionFridge() {
+  try {
+    const res = await fetch('/api/food', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    applyFoodState(await res.json());
+  } catch (e) {
+    document.getElementById('syncTag').textContent = '離線模式';
+    document.getElementById('fridgeSyncInfo').textContent = '離線模式：可瀏覽家常食譜及管理買餸清單。';
+    document.getElementById('foodList').innerHTML = '<div class="empty">暫時連唔到雪櫃資料庫</div>';
+  }
+}
+
+function applyFoodState(data) {
+  todayStr = data.today || todayStr;
+  lionItems = data.items || [];
+  foodLogs = data.logs || [];
+  if (Array.isArray(data.catalog)) {
+    foodCatalog = data.catalog;
+    renderCatalogSelect();
+  }
+  if (data.shopSynced) {
+    shopSynced = true;
+    shop = data.shop || [];
+    saveShopLocal();
+    document.getElementById('shopSectionTitle').textContent = '待買清單（跨機即時同步 ✓）';
+  }
+  if (Array.isArray(data.bundles) && data.bundles.length) {
+    shopBundles = data.bundles;
+  }
+  if (!document.getElementById('fBought').value) document.getElementById('fBought').value = todayStr;
+
+  const urgent = lionItems.filter(x => x.days_left <= 2).length;
+  document.getElementById('syncTag').textContent = `雪櫃 ${lionItems.length} 樣`;
+  const badge = document.getElementById('fridgeBadge');
+  badge.textContent = urgent;
+  badge.classList.toggle('show', urgent > 0);
+  document.getElementById('fridgeSyncInfo').textContent = `已即時連動雪櫃：現有 ${lionItems.length} 樣食物（其中 ${urgent} 樣 ≤2 日到期／已過期），優先推薦清貨菜式！`;
+
+  renderFridgeList();
+  renderShop();
+  renderRecipes();
+}
+
+function renderCatalogSelect() {
+  const sel = document.getElementById('fCatalog');
+  const cur = sel.value;
+  const groups = {};
+  for (const c of foodCatalog) (groups[c.category || '其他'] = groups[c.category || '其他'] || []).push(c);
+  sel.innerHTML = '<option value="">（揀常用食材，或直接喺下面自己打）</option>' +
+    Object.entries(groups).map(([g, arr]) =>
+      `<optgroup label="${esc(g)}">${arr.map(c => `<option value="${c.id}">${esc(c.emoji)} ${esc(c.name)}${c.default_days ? `（${esc(c.storage)} ${c.default_days}日）` : '（跟包裝日）'}</option>`).join('')}</optgroup>`
+    ).join('');
+  sel.value = cur;
+}
+
+function catById(id) { return foodCatalog.find(c => String(c.id) === String(id)) || null; }
+
+function onCatalogChange() {
+  const c = catById(document.getElementById('fCatalog').value);
+  expiresTouched = false;
+  if (c) {
+    document.getElementById('fEmoji').value = c.emoji || '🍽️';
+    document.getElementById('fName').value = c.name || '';
+    document.getElementById('fStorage').value = c.storage || '雪櫃';
+    if (!c.default_days) document.getElementById('fExpires').value = '';
+  }
+  updateExpiryHint();
+}
+
+function quickExpire(days) {
+  const bought = document.getElementById('fBought').value || todayStr;
+  document.getElementById('fExpires').value = addDaysYmd(bought, days);
+  expiresTouched = true;
+  updateExpiryHint();
+}
+
+function updateExpiryHint() {
+  const c = catById(document.getElementById('fCatalog').value);
+  const bought = document.getElementById('fBought').value || todayStr;
+  const hint = document.getElementById('fHint');
+  if (!c) { hint.textContent = '可撳上面 +2/+4/+7/+14日 快速填過期日。'; return; }
+  if (!c.default_days) { hint.textContent = '呢樣跟包裝日期，請揀過期日或撳快速日數掣。'; return; }
+  const sug = addDaysYmd(bought, c.default_days);
+  if (!expiresTouched) document.getElementById('fExpires').value = sug;
+  hint.textContent = `建議：${c.storage}放 ${c.default_days} 日 → ${mdLabel(sug)}`;
+}
+
+function startFoodEdit(id) {
+  const it = lionItems.find(x => x.id === id);
+  if (!it) return;
+  editingFoodId = id;
+  expiresTouched = true;
+  document.getElementById('restockBox').open = true;
+  document.getElementById('restockTitle').textContent = `✏️ 編輯：${it.emoji} ${it.name}`;
+  const b = document.getElementById('foodEditBanner');
+  b.textContent = `編輯緊「${it.name}」— 改完撳儲存即跨機同步`;
+  b.classList.add('show');
+  document.getElementById('fCatalog').value = it.catalog_id || '';
+  document.getElementById('fEmoji').value = it.emoji || '🍽️';
+  document.getElementById('fName').value = it.name || '';
+  document.getElementById('fQty').value = it.qty;
+  document.getElementById('fStorage').value = it.storage || '雪櫃';
+  document.getElementById('fBought').value = it.bought_on || todayStr;
+  document.getElementById('fExpires').value = it.expires_on || '';
+  document.getElementById('fNote').value = it.note || '';
+  document.getElementById('fSaveBtn').textContent = '💾 儲存修改';
+  document.getElementById('fCancelBtn').style.display = 'inline-flex';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function cancelFoodEdit() {
+  editingFoodId = null;
+  expiresTouched = false;
+  document.getElementById('restockTitle').textContent = '➕ 買完返屋企入貨';
+  document.getElementById('foodEditBanner').classList.remove('show');
+  document.getElementById('fCatalog').value = '';
+  document.getElementById('fEmoji').value = '🍽️';
+  document.getElementById('fName').value = '';
+  document.getElementById('fQty').value = '1';
+  document.getElementById('fStorage').value = '雪櫃';
+  document.getElementById('fBought').value = todayStr;
+  document.getElementById('fExpires').value = '';
+  document.getElementById('fNote').value = '';
+  document.getElementById('fHint').textContent = '';
+  document.getElementById('fSaveBtn').textContent = '💾 入貨並同步雪櫃';
+  document.getElementById('fCancelBtn').style.display = 'none';
+}
+
+async function foodPost(body) {
+  const res = await fetch('/api/food-action', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
+  return data;
+}
+
+async function saveFoodItem() {
+  const c = catById(document.getElementById('fCatalog').value);
+  const item = {
+    id: editingFoodId || undefined,
+    name: document.getElementById('fName').value.trim(),
+    emoji: document.getElementById('fEmoji').value.trim() || '🍽️',
+    category: c ? c.category : '其他',
+    storage: document.getElementById('fStorage').value,
+    catalog_id: c ? c.id : null,
+    qty: Number(document.getElementById('fQty').value) || 1,
+    bought_on: document.getElementById('fBought').value || todayStr,
+    expires_on: document.getElementById('fExpires').value,
+    note: document.getElementById('fNote').value.trim(),
+  };
+  if (!item.name) return toast('先填食物名呀！');
+  if (!item.expires_on) return toast('請揀過期日（或撳 +4日 / +7日）');
+  const btn = document.getElementById('fSaveBtn');
+  btn.disabled = true;
+  try {
+    const r = await foodPost({ op: 'save_item', item });
+    applyFoodState(r.state);
+    const wasEdit = Boolean(editingFoodId);
+    cancelFoodEdit();
+    document.getElementById('restockBox').open = false;
+    toast(wasEdit ? '已儲存修改 ✅' : `已入雪櫃：${item.emoji} ${item.name} ✅`);
+  } catch (e) {
+    toast('入貨失敗：' + e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function renderFridgeList() {
+  const list = document.getElementById('foodList');
+  list.innerHTML = lionItems.length
+    ? lionItems.map(it => {
+        const cls = it.days_left < 0 ? 'expired' : it.days_left <= 2 ? 'soon' : '';
+        return `<div class="food ${cls}" data-id="${it.id}">
+          <div class="f-emoji">${esc(it.emoji)}</div>
+          <div class="f-main">
+            <div class="f-name">${esc(it.name)}${it.qty > 1 ? ` <span class="f-qty">×${it.qty}</span>` : ''}</div>
+            <div class="f-meta"><span class="f-when">${whenLabel(it.days_left)}</span> · ${mdLabel(it.expires_on)}${it.storage ? ' · ' + esc(it.storage) : ''}${it.note ? ' · ' + esc(it.note) : ''}</div>
+          </div>
+          <button class="f-btn f-edit" onclick="startFoodEdit(${it.id})" title="編輯">✏️</button>
+          <button class="f-btn f-toss" data-act="discarded" title="棄咗">✗</button>
+          <button class="f-btn f-eat" data-act="eaten" title="食咗">✓</button>
+        </div>`;
+      }).join('')
+    : '<div class="empty">🎉 雪櫃暫時冇嘢要趕住食，撳上面「➕ 買完返屋企入貨」加入！</div>';
+
+  document.getElementById('foodLog').innerHTML = foodLogs.length
+    ? foodLogs.map(l => {
+        const over = l.days_over > 0 ? ` · <span class="over">過期 ${l.days_over} 日</span>` : '';
+        return `<div class="log-row">${mdLabel(l.on_date)} ${esc(l.by_name || '')} ${l.action === 'eaten' ? '✓ 食咗' : '✗ 棄咗'} ${esc(l.emoji || '')} ${esc(l.name)}${over}</div>`;
+      }).join('')
+    : '<div class="empty">未有紀錄</div>';
+}
+
+document.getElementById('foodList').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-act]');
+  if (!btn || foodBusy) return;
+  const row = btn.closest('.food');
+  const it = lionItems.find(x => String(x.id) === row.dataset.id);
+  if (!it) return;
+  foodBusy = true;
+  row.classList.add('busy');
+  try {
+    const r = await foodPost({ op: btn.dataset.act, id: it.id, by: myName });
+    applyFoodState(r.state);
+    const verb = btn.dataset.act === 'eaten' ? '✓ 食咗' : '✗ 棄咗';
+    const over = r.log.days_over > 0 ? `（過期 ${r.log.days_over} 日）` : '';
+    const tail = r.left > 0
+      ? ` · 仲剩 ${r.left}`
+      : r.autoAddedShop
+      ? ' · 用晒已自動加去買餸單 🛒'
+      : ' · 已用晒';
+    toast(`${verb} ${it.name}${over}${tail}`, r.log.id, r.autoShopId);
+  } catch (err) {
+    row.classList.remove('busy');
+    toast('出錯：' + err.message);
+  } finally {
+    foodBusy = false;
+  }
+});
+
+async function undoFood(logId, autoShopId) {
+  if (foodBusy) return;
+  foodBusy = true;
+  document.getElementById('toast').classList.remove('show');
+  try {
+    const r = await foodPost({ op: 'undo', logId, autoShopId });
+    applyFoodState(r.state);
+    toast(autoShopId ? '已復原食物並撤回自動補貨 ✓' : '已復原 ✓');
+  } catch (e) {
+    toast('復原唔到：' + e.message);
+  } finally {
+    foodBusy = false;
+  }
+}
+
+/* ==================== 跨機同步買餸清單 ＋ 貨架分區 ＋ 自訂懶人包 ==================== */
+function renderBundles() {
+  const wrap = document.getElementById('bundleButtons');
+  if (!wrap) return;
+  wrap.innerHTML = shopBundles.map((b, idx) =>
+    `<button class="bundle-btn" onclick="applyBundle(${idx})">${esc(b.emoji || '🛒')} ${esc(b.name)} <span style="opacity:0.65;font-size:11.5px;">(${b.items.length})</span></button>`
+  ).join('');
+}
+
+function isItemInFridge(itemName) {
+  const n = String(itemName || '').trim().toLowerCase();
+  if (!n) return false;
+  return lionItems.some(it => {
+    const fn = String(it.name || '').trim().toLowerCase();
+    return fn && (fn === n || (n.length >= 2 && (fn.includes(n) || n.includes(fn))));
+  });
+}
+
+async function applyBundle(idx) {
+  const b = shopBundles[idx];
+  if (!b || !b.items.length) return;
+  const skippedFridge = [];
+  const toAdd = [];
+  for (const name of b.items) {
+    if (isItemInFridge(name)) skippedFridge.push(name);
+    else toAdd.push(name);
+  }
+  if (!toAdd.length) {
+    toast(`✨「${b.name}」入面嘅食材雪櫃全部已經齊晒啦！`);
+    return;
+  }
+  const skipNote = skippedFridge.length ? `（自動跳過雪櫃已有：${skippedFridge.slice(0, 3).join('、')}${skippedFridge.length > 3 ? '…' : ''}）` : '';
+  if (shopSynced) {
+    try {
+      const r = await foodPost({ op: 'shop_add', names: toAdd, by: myName, note: b.name });
+      applyFoodState(r.state);
+      toast(r.added > 0 ? `${b.emoji} 已加入「${b.name}」${r.added} 樣${skipNote}` : `「${b.name}」欠缺嘅嘢已經喺清單啦${skipNote}`);
+    } catch (e) { toast('加入失敗：' + e.message); }
+    return;
+  }
+  let n = 0;
+  for (const name of toAdd) {
+    if (!shop.some(x => x.name === name && !x.done)) {
+      shop.unshift({ id: Date.now() + Math.random(), name, done: false, store: inferStoreLocal(name), added_by: myName, note: b.name });
+      n++;
+    }
+  }
+  saveShopLocal();
+  renderShop();
+  toast(`${b.emoji} 已加入「${b.name}」${n} 樣${skipNote}`);
+}
+
+function toggleBundleEditor() {
+  const box = document.getElementById('bundleEditor');
+  const opening = box.style.display === 'none';
+  box.style.display = opening ? 'block' : 'none';
+  document.getElementById('toggleBundleEditBtn').textContent = opening ? '收起編輯' : '✏️ 編輯懶人包';
+  if (opening) {
+    draftBundles = shopBundles.map(b => ({ ...b, items: [...b.items] }));
+    renderBundleEditorRows();
+  }
+}
+
+function renderBundleEditorRows() {
+  const el = document.getElementById('bundleEditList');
+  el.innerHTML = draftBundles.map((b, idx) => `
+    <div class="bundle-edit-row" data-bidx="${idx}">
+      <div class="row">
+        <input style="flex:0 0 56px;text-align:center;" value="${esc(b.emoji || '🛒')}" oninput="draftBundles[${idx}].emoji=this.value" placeholder="🍲">
+        <input value="${esc(b.name)}" oninput="draftBundles[${idx}].name=this.value" placeholder="懶人包名稱（例：打邊爐懶人包）">
+        <button class="btn btn-soft btn-sm fit" onclick="removeBundleDraft(${idx})">刪</button>
+      </div>
+      <textarea rows="2" placeholder="用逗號分隔食材，例如：肥牛, 金針菇, 響鈴, 烏冬" oninput="draftBundles[${idx}].itemsText=this.value">${esc(b.itemsText !== undefined ? b.itemsText : b.items.join('、'))}</textarea>
+    </div>`).join('');
+}
+
+function addNewBundleDraft() {
+  draftBundles.push({ id: 'b_' + Date.now(), emoji: '🛍️', name: '', items: [], itemsText: '' });
+  renderBundleEditorRows();
+}
+
+function removeBundleDraft(idx) {
+  if (draftBundles.length <= 1) return toast('最少保留 1 個懶人包呀！');
+  draftBundles.splice(idx, 1);
+  renderBundleEditorRows();
+}
+
+async function saveBundles() {
+  const payload = draftBundles.map(b => ({
+    id: b.id,
+    emoji: (b.emoji || '🛒').trim(),
+    name: (b.name || '').trim(),
+    items: (b.itemsText !== undefined ? b.itemsText : b.items.join('、')).split(/[\n,，、]+/).map(s => s.trim()).filter(Boolean),
+  })).filter(b => b.name && b.items.length);
+
+  if (!payload.length) return toast('請最少填寫 1 個有效懶人包（名稱＋食材）');
+  const btn = document.getElementById('saveBundlesBtn');
+  btn.disabled = true;
+  try {
+    if (shopSynced) {
+      const r = await foodPost({ op: 'save_bundles', bundles: payload });
+      applyFoodState(r.state);
+    } else {
+      shopBundles = payload;
+      renderBundles();
+    }
+    toggleBundleEditor();
+    toast('💾 懶人包已儲存並跨機同步 ✅');
+  } catch (e) {
+    toast('儲存失敗：' + e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function toggleAisleView() {
+  shopGroupByAisle = !shopGroupByAisle;
+  localStorage.setItem('lion_shop_aisle', shopGroupByAisle ? 'on' : 'off');
+  renderShop();
+}
+
+function setStoreFilter(store, btn) {
+  shopStoreFilter = store;
+  document.querySelectorAll('#storeFilterChips .chip').forEach(c => c.classList.toggle('active', c === btn));
+  renderShop();
+}
+
+async function cycleShopStore(id) {
+  const it = shop.find(x => x.id === id);
+  if (!it) return;
+  const cur = STORE_LIST.includes(it.store) ? it.store : inferStoreLocal(it.name);
+  const next = STORE_LIST[(STORE_LIST.indexOf(cur) + 1) % STORE_LIST.length];
+  if (shopSynced) {
+    try {
+      const r = await foodPost({ op: 'shop_set_store', id, store: next });
+      applyFoodState(r.state);
+      toast(`已轉分店：${STORE_EMOJI[next]} ${next}`);
+    } catch (e) { toast('轉分店失敗：' + e.message); }
+    return;
+  }
+  it.store = next;
+  saveShopLocal();
+  renderShop();
+}
+
+function shopRowHtml(it) {
+  const sub = [it.note, it.added_by ? `by ${it.added_by}` : ''].filter(Boolean).join(' · ');
+  const st = STORE_LIST.includes(it.store) ? it.store : inferStoreLocal(it.name);
+  return `
+    <div class="shop-row ${it.done ? 'checked' : ''}">
+      <input class="shop-check" type="checkbox" ${it.done ? 'checked' : ''} onchange="toggleShop(${it.id}, ${!it.done})">
+      <div class="shop-name">
+        <div>${esc(it.name)}</div>
+        ${sub ? `<div class="small-hint" style="margin:0;">${esc(sub)}</div>` : ''}
+      </div>
+      <button class="store-tag s-${st}" onclick="cycleShopStore(${it.id})" title="撳一下切換店鋪">${STORE_EMOJI[st]} ${st}</button>
+      <button class="btn btn-soft btn-sm" onclick="delShop(${it.id})">✕</button>
+    </div>`;
+}
+
+function renderShop() {
+  renderBundles();
+  document.getElementById('shopQuickChips').innerHTML = SHOP_QUICK.map(n =>
+    `<button class="chip" onclick="addShopItem('${n}')">+ ${n}</button>`
+  ).join('');
+  document.getElementById('aisleToggleBtn').textContent = shopGroupByAisle ? '🏷️ 貨架分區：開' : '🏷️ 貨架分區：關';
+
+  const todoCount = shop.filter(x => !x.done).length;
+  const shopBadge = document.getElementById('shopBadge');
+  shopBadge.textContent = todoCount;
+  shopBadge.classList.toggle('show', todoCount > 0);
+
+  const checkedCount = shop.filter(x => x.done).length;
+  const moveBtn = document.getElementById('moveFridgeBtn');
+  moveBtn.style.display = checkedCount > 0 ? 'inline-flex' : 'none';
+  moveBtn.textContent = `📥 已買入雪櫃 (${checkedCount})`;
+
+  const list = document.getElementById('shopList');
+  const filteredShop = shopStoreFilter === 'ALL'
+    ? shop
+    : shop.filter(x => (STORE_LIST.includes(x.store) ? x.store : inferStoreLocal(x.name)) === shopStoreFilter);
+
+  if (!filteredShop.length) {
+    list.innerHTML = shopStoreFilter === 'ALL'
+      ? '<div class="empty">買餸清單仲係空嘅，撳上面懶人包或等雪櫃食晒自動加落嚟！</div>'
+      : `<div class="empty">「${STORE_EMOJI[shopStoreFilter]} ${shopStoreFilter}」暫時未有待買項目～</div>`;
+    return;
+  }
+
+  const todo = filteredShop.filter(x => !x.done);
+  const done = filteredShop.filter(x => x.done);
+
+  if (!shopGroupByAisle) {
+    list.innerHTML = [...todo, ...done].map(shopRowHtml).join('');
+    return;
+  }
+
+  // Group unchecked items by Supermarket Aisle!
+  const groups = {};
+  for (const it of todo) {
+    const aisle = classifyAisle(it.name);
+    (groups[aisle] = groups[aisle] || []).push(it);
+  }
+  const order = [...AISLE_RULES.map(r => r[0]), '🛒 其他'];
+  let html = '';
+  for (const aisle of order) {
+    if (!groups[aisle] || !groups[aisle].length) continue;
+    html += `<div class="aisle-head">${aisle} <span style="opacity:0.65;">(${groups[aisle].length})</span></div>`;
+    html += groups[aisle].map(shopRowHtml).join('');
+  }
+  if (done.length) {
+    html += `<div class="aisle-head" style="color:var(--muted);">✅ 已放入購物車（撳上面「📥 已買入雪櫃」）</div>`;
+    html += done.map(shopRowHtml).join('');
+  }
+  list.innerHTML = html;
+}
+
+async function addShopItem(preset) {
+  const inp = document.getElementById('shopInput');
+  const name = (preset || inp.value).trim();
+  if (!name) return;
+  const chosenStore = document.getElementById('shopAddStore')?.value || (shopStoreFilter !== 'ALL' ? shopStoreFilter : '');
+  if (!preset) inp.value = '';
+  if (shopSynced) {
+    try {
+      const r = await foodPost({ op: 'shop_add', name, store: chosenStore, by: myName });
+      applyFoodState(r.state);
+      if (r.added === 0) toast(`「${name}」已經喺買餸清單啦～`);
+    } catch (e) { toast('加入失敗：' + e.message); }
+    return;
+  }
+  if (!shop.some(x => x.name === name && !x.done)) {
+    shop.unshift({ id: Date.now() + Math.random(), name, done: false, store: chosenStore || inferStoreLocal(name), added_by: myName });
+    saveShopLocal();
+    renderShop();
+  }
+}
+
+async function toggleShop(id, nextDone) {
+  if (shopSynced) {
+    try {
+      const r = await foodPost({ op: 'shop_toggle', id, done: nextDone });
+      applyFoodState(r.state);
+    } catch (e) { toast('同步失敗：' + e.message); }
+    return;
+  }
+  const it = shop.find(x => x.id === id);
+  if (it) { it.done = nextDone; saveShopLocal(); renderShop(); }
+}
+
+async function delShop(id) {
+  if (shopSynced) {
+    try {
+      const r = await foodPost({ op: 'shop_delete', id });
+      applyFoodState(r.state);
+    } catch (e) { toast('刪除失敗：' + e.message); }
+    return;
+  }
+  shop = shop.filter(x => x.id !== id); saveShopLocal(); renderShop();
+}
+
+async function clearCheckedShop() {
+  if (shopSynced) {
+    try {
+      const r = await foodPost({ op: 'shop_clear_done' });
+      applyFoodState(r.state);
+      toast('已清除所有已買項目 ✓');
+    } catch (e) { toast('清除失敗：' + e.message); }
+    return;
+  }
+  shop = shop.filter(x => !x.done); saveShopLocal(); renderShop(); toast('已清除已買項目');
+}
+
+function copyShopText() {
+  const todo = shop.filter(x => !x.done).map(x => `• ${x.name}`).join('\n');
+  if (!todo) return toast('冇待買項目');
+  navigator.clipboard.writeText('🛒 買餸清單：\n' + todo).then(() => toast('已複製買餸清單 📋'));
+}
+
+async function moveCheckedToFridge() {
+  const bought = shop.filter(x => x.done);
+  if (!bought.length) return;
+  const payloadItems = bought.map(it => {
+    const lower = it.name.toLowerCase();
+    const match = foodCatalog.find(c => lower.includes(c.name.toLowerCase()) || c.name.toLowerCase().includes(lower));
+    const days = (match && match.default_days) ? match.default_days : 5;
+    return {
+      name: it.name,
+      emoji: match ? match.emoji : '🛒',
+      category: match ? match.category : '其他',
+      storage: match ? match.storage : '雪櫃',
+      catalog_id: match ? match.id : null,
+      qty: 1,
+      bought_on: todayStr,
+      expires_on: addDaysYmd(todayStr, days),
+      note: '由買餸單一鍵入雪櫃',
+    };
+  });
+  try {
+    const r = await foodPost({
+      op: 'bulk_add',
+      items: payloadItems,
+      shopIds: shopSynced ? bought.map(x => x.id) : [],
+    });
+    applyFoodState(r.state);
+    if (!shopSynced) { shop = shop.filter(x => !x.done); saveShopLocal(); renderShop(); }
+    switchTab('fridge');
+    toast(`📥 已將 ${r.added} 樣已買食材入雪櫃（可按 ✏️ 微調過期日）！`);
+  } catch (e) {
+    toast('入雪櫃失敗：' + e.message);
+  }
+}
+
+/* ==================== 煮咩好 ==================== */
+async function addMissing(arr) {
+  const names = arr.map(n => n.split('/')[0]);
+  if (shopSynced) {
+    try {
+      const r = await foodPost({ op: 'shop_add', names, by: myName, note: '煮咩好欠缺食材' });
+      applyFoodState(r.state);
+      toast(`已同步加入 ${r.added} 樣去買餸單 🛒`);
+    } catch (e) { toast('加入失敗：' + e.message); }
+    return;
+  }
+  names.forEach(n => addShopItem(n));
+  toast(`已加入 ${names.length} 樣去買餸單 🛒`);
+}
+function renderRecipes() {
+  const active = lionItems.map(it => ({ ...it, hay: (it.name + ' ' + (it.category || '')).toLowerCase() }));
+  const scored = RECIPES.map(rec => {
+    let score = 0, urgentHits = 0, haveHits = 0;
+    const ingStatus = rec.ings.map(([kKey, label]) => {
+      const keys = KEYS_MAP[kKey] || [kKey];
+      const matched = active.find(a => keys.some(k => a.hay.includes(k.toLowerCase())));
+      if (matched) {
+        haveHits++;
+        if (matched.days_left <= 2) { urgentHits++; score += 5; return { label, state:'urgent', note: matched.days_left <= 0 ? '急清' : `剩${matched.days_left}日` }; }
+        score += 2; return { label, state:'have' };
+      }
+      return { label, state:'miss' };
+    });
+    return { ...rec, score, urgentHits, haveHits, ingStatus };
+  });
+
+  let list = scored.filter(r => {
+    if (cookFilter === 'urgent') return r.urgentHits > 0;
+    if (cookFilter === 'quick') return r.time <= 15;
+    if (cookFilter === 'soup') return r.tag === 'soup';
+    return true;
+  });
+  list.sort((a,b) => b.score - a.score || b.urgentHits - a.urgentHits || a.time - b.time);
+
+  document.getElementById('recipeList').innerHTML = list.map(r => {
+    const missing = r.ingStatus.filter(i => i.state === 'miss').map(i => i.label);
+    return `<div class="recipe-card">
+      <div class="recipe-head">
+        <div class="recipe-title">${esc(r.name)} <span style="font-size:12px;font-weight:500;color:var(--muted);">⏱️ ${r.time}分鐘</span></div>
+        <div class="recipe-score">${r.urgentHits > 0 ? `🔥 清 ${r.urgentHits} 樣急貨` : `已有 ${r.haveHits}/${r.ings.length}`}</div>
+      </div>
+      <div class="ing-list">${r.ingStatus.map(i => `<span class="ing ${i.state}">${i.state==='urgent'?'🔥 ':i.state==='have'?'✅ ':'🛒 '}${esc(i.label)}${i.note?' ('+i.note+')':''}</span>`).join('')}</div>
+      <div class="small-hint">💡 ${esc(r.tip)}</div>
+      ${missing.length ? `<div style="margin-top:9px;"><button class="btn btn-soft btn-sm" onclick='addMissing(${JSON.stringify(missing)})'>🛒 將欠嘅 ${missing.length} 樣加入買餸單</button></div>` : `<div style="margin-top:8px;font-size:12px;font-weight:700;color:var(--ok);">✨ 食材齊晒，今晚即刻煮得！</div>`}
+    </div>`;
+  }).join('') || `<div class="empty">暫時冇急清過期貨嘅配對菜式</div>`;
+}
+
+(function init() {
+  renderShop();
+  const qTab = new URLSearchParams(location.search).get('tab');
+  if (qTab && ['fridge', 'shop', 'cook'].includes(qTab)) switchTab(qTab);
+  fetchLionFridge();
+})();
+</script>
+</body>
+</html>

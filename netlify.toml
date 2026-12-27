@@ -1,0 +1,25 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# 每月 1 號 01:00 UTC（香港 09:00）：俊俊刷牙仔月結成績表推播（每日 09:00 雪櫃／重要日子提醒留喺原獅子仔，避免重複推播）
+[functions."food-reminder"]
+  schedule = "0 1 1 * *"
+
+# 刷牙仔溫柔提醒：每日 23:30 UTC（香港 07:30）及 14:30 UTC（香港 22:30）
+[functions."brush-reminder"]
+  schedule = "30 14,23 * * *"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Service-Worker-Allowed = "/"
+    Cache-Control = "no-cache"

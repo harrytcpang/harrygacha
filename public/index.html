@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>俊俊獎勵站</title>
+<link rel="manifest" href="/manifest.json" />
+<link rel="apple-touch-icon" href="/api/icon?s=180" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="俊俊獎勵站" />
+<meta name="theme-color" content="#E85D75" />
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Segoe UI", sans-serif;
+    background: #fafafa;
+    color: #1a1a1a;
+    display: flex;
+    justify-content: center;
+    padding: 20px 16px 56px;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { background: #121212; color: #f0f0f0; }
+    .card { background: #1e1e1e !important; border-color: #333 !important; }
+    .step { background: #1a1a1a !important; }
+    input, select { background: #262626 !important; color: #f0f0f0 !important; border-color: #3a3a3a !important; }
+  }
+  .wrap { max-width: 480px; width: 100%; }
+  .hero { text-align: center; margin-bottom: 18px; }
+  .hero .emoji { font-size: 48px; }
+  .hero h1 { font-size: 21px; margin: 6px 0 3px; }
+  .hero p { color: #888; font-size: 13.5px; margin: 0; }
+  .card {
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .status { font-size: 14px; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; }
+  .status.ok { background: #e6f7ed; color: #0a7a3d; }
+  .status.warn { background: #fff4e5; color: #a15c00; }
+  .status.err { background: #fdecea; color: #c0392b; }
+  button {
+    width: 100%; padding: 13px; border-radius: 12px; border: none;
+    font-size: 15px; font-weight: 600; cursor: pointer;
+  }
+  .btn-primary { background: #F5A623; color: #1a1a1a; }
+  .btn-primary:disabled { background: #ddd; color: #999; }
+  .btn-soft { background: #f0f0f0; color: #333; }
+  .steps { padding-left: 0; list-style: none; margin: 0; }
+  .step { background: #f7f7f7; border-radius: 10px; padding: 11px 13px; margin-bottom: 8px; font-size: 13.5px; line-height: 1.5; }
+  .step b { color: #d17f00; }
+  .name-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .name-row button { flex: 1; background: #f0f0f0; color: #333; font-weight: 600; font-size: 14px; padding: 10px; }
+  .name-row button.active { background: #F5A623; color: #1a1a1a; }
+  footer { text-align: center; font-size: 12px; color: #999; margin-top: 20px; }
+  .board-title { font-size: 16px; font-weight: 700; margin: 0 0 12px; }
+  .notice-item { padding: 12px 0; border-bottom: 1px solid #eee; }
+  .notice-item:last-child { border-bottom: none; }
+  .notice-item .t { font-weight: 600; font-size: 15px; }
+  .notice-item .b { font-size: 14px; margin-top: 4px; }
+  .b ul { margin: 2px 0; padding-left: 20px; }
+  .b li { margin: 2px 0; }
+  .b .gap { height: 8px; }
+  .notice-item .b a { color: #d17f00; }
+  .notice-item .meta { font-size: 12px; color: #999; margin-top: 6px; }
+  .empty-board { font-size: 14px; color: #999; text-align: center; padding: 12px 0; }
+  .notice-item.pinned { background: #fff8ec; border: 1px solid #f5d9a8; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .notice-item.pinned + .notice-item:not(.pinned) { border-top: none; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; margin-bottom: 6px; }
+
+  /* 分頁 */
+  .tabs {
+    display: flex; gap: 4px; background: #efefef; padding: 4px; border-radius: 12px;
+    margin-bottom: 14px; position: sticky; top: 8px; z-index: 5;
+  }
+  .tabs button { flex: 1; padding: 9px 2px; font-size: 12.5px; background: transparent; color: #666; border-radius: 9px; white-space: nowrap; }
+  .tabs button.active { background: #fff; color: #1a1a1a; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .tab-badge { display: inline-block; min-width: 17px; padding: 0 4px; margin-left: 3px; border-radius: 9px; background: #e5484d; color: #fff; font-size: 10.5px; line-height: 17px; }
+  [hidden] { display: none !important; }
+
+  /* 糧食 */
+  .food { display: flex; align-items: center; gap: 10px; padding: 12px 10px; margin: 0 -10px; border-bottom: 1px solid #eee; border-left: 4px solid transparent; transition: opacity .2s; }
+  .food:last-child { border-bottom: none; }
+  .food.soon { border-left-color: #f5a623; }
+  .food.expired { border-left-color: #e5484d; background: #fff5f5; }
+  .food.busy { opacity: .4; pointer-events: none; }
+  .f-emoji { font-size: 26px; width: 34px; text-align: center; flex: none; }
+  .f-main { flex: 1; min-width: 0; }
+  .f-name { font-weight: 600; font-size: 15px; }
+  .f-qty { color: #888; font-weight: 500; }
+  .f-meta { font-size: 12px; color: #999; margin-top: 2px; }
+  .f-when { font-weight: 600; color: #0a7a3d; }
+  .soon .f-when { color: #d17f00; }
+  .expired .f-when { color: #e5484d; }
+  .f-btn { flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 19px; }
+  .f-eat { background: #2fa84f; color: #fff; }
+  .f-toss { background: #f0f0f0; color: #888; }
+  .log-row { font-size: 13px; padding: 6px 0; color: #666; border-bottom: 1px solid #f2f2f2; }
+  .log-row:last-child { border-bottom: none; }
+  .log-row .over { color: #e5484d; font-weight: 600; }
+  summary.board-title { cursor: pointer; margin: 0; list-style: none; }
+  summary.board-title::-webkit-details-marker { display: none; }
+  details[open] summary.board-title { margin-bottom: 10px; }
+
+  /* 重要日子 */
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .pill { width: auto; padding: 6px 11px; font-size: 12.5px; border-radius: 999px; background: #efefef; color: #555; font-weight: 600; }
+  .pill.active { background: #F5A623; color: #1a1a1a; }
+  .date-row { display: flex; align-items: center; gap: 11px; padding: 12px 10px; margin: 0 -10px; border-bottom: 1px solid #eee; border-left: 4px solid #2fa84f; }
+  .date-row:last-child { border-bottom: none; }
+  .date-row.soon { border-left-color: #f5a623; }
+  .date-row.urgent { border-left-color: #e5484d; background: #fff5f5; }
+  .d-num { width: 52px; text-align: center; flex: none; }
+  .d-num b { display: block; font-size: 20px; line-height: 1.05; }
+  .d-num span { font-size: 10.5px; color: #888; }
+  .d-cat { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; margin-right: 5px; }
+  .d-del { width: auto; padding: 6px 10px; font-size: 12px; border-radius: 8px; background: #f2f2f2; color: #888; flex: none; }
+  .field { margin-bottom: 9px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: #777; margin-bottom: 4px; }
+  input, select { width: 100%; padding: 10px 11px; border-radius: 10px; border: 1px solid #ddd; font: inherit; font-size: 14.5px; background: #fff; }
+  .row2 { display: flex; gap: 8px; }
+  .row2 > * { flex: 1; }
+
+  /* 通知開關 */
+  .pref-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid #eee; }
+  .pref-row:last-child { border-bottom: none; }
+  .pref-title { font-weight: 600; font-size: 14.5px; }
+  .pref-sub { font-size: 12px; color: #888; }
+  .switch { position: relative; display: inline-block; width: 48px; height: 28px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; cursor: pointer; inset: 0; background: #ccc; border-radius: 99px; transition: .2s; }
+  .slider:before { content: ""; position: absolute; height: 22px; width: 22px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  .switch input:checked + .slider { background: #2fa84f; }
+  .switch input:checked + .slider:before { transform: translateX(20px); }
+
+  /* 工具入口卡片 */
+  .tool-list { display: grid; gap: 10px; }
+  a.tool-link {
+    display: flex; align-items: center; gap: 12px; padding: 14px;
+    border: 1px solid #eee; border-radius: 14px; text-decoration: none; color: inherit;
+    background: #fafafa; transition: transform .08s;
+  }
+  a.tool-link:active { transform: scale(0.985); }
+  .tl-ico { font-size: 26px; width: 42px; height: 42px; border-radius: 12px; background: #fff; display: flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .tl-title { font-weight: 700; font-size: 15px; }
+  .tl-sub { font-size: 12px; color: #888; margin-top: 2px; }
+  .tl-arr { margin-left: auto; color: #aaa; font-size: 18px; }
+  @media (prefers-color-scheme: dark) {
+    a.tool-link { background: #262626; border-color: #363636; }
+    .tl-ico { background: #1e1e1e; }
+  }
+
+  .toast {
+    position: fixed; left: 16px; right: 16px; bottom: calc(20px + env(safe-area-inset-bottom));
+    max-width: 448px; margin: 0 auto; background: #1a1a1a; color: #fff; border-radius: 14px;
+    padding: 12px 14px; display: flex; align-items: center; gap: 10px; font-size: 14px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.25); z-index: 20;
+  }
+  .toast span { flex: 1; }
+  .toast button { width: auto; padding: 8px 12px; font-size: 14px; background: #F5A623; color: #1a1a1a; border-radius: 9px; }
+
+  @media (prefers-color-scheme: dark) {
+    .notice-item, .date-row, .pref-row { border-color: #333; }
+    .notice-item.pinned { background: #2e2414; border-color: #5a4520; }
+    .tabs { background: #222; }
+    .tabs button { color: #aaa; }
+    .tabs button.active { background: #3a3a3a; color: #f0f0f0; }
+    .food, .log-row { border-bottom-color: #333; }
+    .food.expired, .date-row.urgent { background: #2a1616; }
+    .f-toss, .d-del, .btn-soft, .pill, .name-row button { background: #2e2e2e; color: #ddd; }
+    .pill.active, .name-row button.active { background: #F5A623; color: #1a1a1a; }
+    /* 工具入口卡片 */
+  .tool-list { display: grid; gap: 10px; }
+  a.tool-link {
+    display: flex; align-items: center; gap: 12px; padding: 14px;
+    border: 1px solid #eee; border-radius: 14px; text-decoration: none; color: inherit;
+    background: #fafafa; transition: transform .08s;
+  }
+  a.tool-link:active { transform: scale(0.985); }
+  .tl-ico { font-size: 26px; width: 42px; height: 42px; border-radius: 12px; background: #fff; display: flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .tl-title { font-weight: 700; font-size: 15px; }
+  .tl-sub { font-size: 12px; color: #888; margin-top: 2px; }
+  .tl-arr { margin-left: auto; color: #aaa; font-size: 18px; }
+  @media (prefers-color-scheme: dark) {
+    a.tool-link { background: #262626; border-color: #363636; }
+    .tl-ico { background: #1e1e1e; }
+  }
+
+  .toast { background: #f0f0f0; color: #1a1a1a; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="emoji">🌸</div>
+    <h1>俊俊獎勵站</h1>
+    <p>思思出獎・俊俊抽蛋・雙人同步公告與工具</p>
+  </div>
+
+  <div id="notStandalone" class="card" style="display:none;">
+    <div class="status warn">要先加入主屏幕先識推送通知㗎</div>
+    <ol class="steps">
+      <li class="step">1. 用 <b>Safari</b> 開呢個網頁（唔可以用其他 app 內置瀏覽器）</li>
+      <li class="step">2. 撳下面中間嗰個「分享」掣 <b>⬆️</b></li>
+      <li class="step">3. 揀 <b>加入主屏幕</b>（Add to Home Screen）</li>
+      <li class="step">4. 由主屏幕個 icon 開返呢個 app，再去「⚙️ 設定」開啟通知</li>
+    </ol>
+  </div>
+
+  <nav class="tabs">
+    <button data-tab="tools">🧰 工具</button>
+    <button data-tab="notices">📋 公告</button>
+    <button data-tab="dates">⏰ 日子<span id="datesBadge" class="tab-badge" hidden></span></button>
+    <button data-tab="settings">⚙️ 設定</button>
+  </nav>
+
+  <!-- TAB 1: 工具（最左預設，全部整合喺同一個獅子仔 App） -->
+  <section id="tab-tools">
+    <div id="subHintBanner" class="status warn" hidden style="cursor:pointer;" onclick="showTab('settings')">
+      🔔 呢部機未開推播通知，撳呢度去「⚙️ 設定」開啟同揀接收分類 →
+    </div>
+    <div class="card">
+      <div class="board-title">🧰 俊俊 & 思思 日常小工具</div>
+      <div class="tool-list">
+        <a class="tool-link" href="/gacha.html">
+          <div class="tl-ico">🥚</div>
+          <div><div class="tl-title">俊俊獎勵扭蛋機 ＋ 雙人刷牙仔</div><div class="tl-sub">思思出獎・連刷 5 日獎扭蛋・四區語音計時・蓋章兌換券・圖鑑</div></div>
+          <span class="tl-arr">›</span>
+        </a>
+        <a class="tool-link" href="/fridge.html">
+          <div class="tl-ico">🛒</div>
+          <div><div class="tl-title">買餸單 ＋ 雪櫃糧食 ＋ 煮咩好</div><div class="tl-sub">直接入貨・✓ 食咗／✗ 棄咗・買完一鍵入雪櫃・清雪櫃食譜</div></div>
+          <span class="tl-arr">›</span>
+        </a>
+        <a class="tool-link" href="/restaurants.html">
+          <div class="tl-ico">🎡</div>
+          <div><div class="tl-title">搵食・睇戲・出街 三合一轉盤</div><div class="tl-sub">餐廳／睇戲／拍拖好去處・貼上自動分類＋隨機抽籤</div></div>
+          <span class="tl-arr">›</span>
+        </a>
+        <a class="tool-link" href="/overseas.html">
+          <div class="tl-ico">✈️</div>
+          <div><div class="tl-title">外國美食／景點收藏搜尋庫</div><div class="tl-sub">貼上連結／地址／電話純 Script 自動拆欄＋即時搜尋</div></div>
+          <span class="tl-arr">›</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: 公告 -->
+  <section id="tab-notices" hidden>
+    <div class="card">
+      <div class="board-title">📋 公告板</div>
+      <div id="noticeBoard"><div class="empty-board">載入緊...</div></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: 重要日子 -->
+  <section id="tab-dates" hidden>
+    <div id="lunaEggBanner" class="card" hidden style="background:#fff6df;border-color:#f3cf7a;">
+      <div style="font-weight:800;font-size:15px;color:#8a5300;margin-bottom:6px;" id="lunaEggText">🎉 俊俊完成目標啦！</div>
+      <div class="row2">
+        <button class="btn-primary" id="lunaEggSendBtn" onclick="sendCelebrationEgg()">🥚 送 +1 粒慶祝扭蛋！</button>
+        <button class="btn-soft" onclick="document.getElementById('lunaEggBanner').hidden=true">遲啲先</button>
+      </div>
+    </div>
+
+    <details class="card" id="addDateBox">
+      <summary class="board-title">➕ 新增重要日子 ▸</summary>
+      <div class="field"><label>名稱</label><input id="dTitle" placeholder="例如：交水電煤、思思 SED6015 考試、拍拖週年"></div>
+      <div class="row2">
+        <div class="field">
+          <label>分類</label>
+          <select id="dCat"></select>
+        </div>
+        <div class="field"><label>日期</label><input id="dDate" type="date"></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>重複</label>
+          <select id="dRepeat">
+            <option value="none">單次</option>
+            <option value="monthly">每月重複</option>
+            <option value="yearly">每年重複</option>
+          </select>
+        </div>
+        <div class="field"><label>提前幾日通知（逗號分）</label><input id="dLead" value="7,3,1,0"></div>
+      </div>
+      <div class="field"><label>備註（可選）</label><input id="dNote" placeholder="例如：記得提早訂位 / 準時交數"></div>
+      <button id="dSubmitBtn" class="btn-primary" onclick="addImportantDate()">儲存並同步至所有裝置</button>
+    </details>
+
+    <div class="card">
+      <div class="board-title">⏰ 重要日子倒數</div>
+      <div class="pills" id="dateCatPills"></div>
+      <div id="datesList"><div class="empty-board">載入緊...</div></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: 設定（身分＋分開開關通知） -->
+  <section id="tab-settings" hidden>
+    <div id="mainCard" class="card">
+      <div class="board-title">👤 裝置身分與推播</div>
+      <div class="name-row">
+        <button id="btnHarry" data-name="Harry">🦁 俊俊 (Harry)</button>
+        <button id="btnSisi" data-name="思思">🌸 思思</button>
+      </div>
+      <div id="statusBox" class="status warn">未訂閱</div>
+      <button id="subscribeBtn" class="btn-primary" disabled>開啟通知</button>
+    </div>
+
+    <div class="card">
+      <div class="board-title">🔔 俊俊刷牙仔提醒開關（只影響呢部機）</div>
+      <div id="prefsNeedSub" class="status warn" hidden>先喺上面撳「開啟通知」，就可以自訂呢部機接收邊幾種提醒！</div>
+
+      <div class="pref-row">
+        <div>
+          <div class="pref-title">☀️ 07:30 朝早刷牙仔提醒</div>
+          <div class="pref-sub">每朝 07:30 如未刷牙溫柔提俊俊（已刷則靜音）</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="pref-brush-am" checked onchange="savePrefs()"><span class="slider"></span></label>
+      </div>
+
+      <div class="pref-row">
+        <div>
+          <div class="pref-title">🌙 22:30 夜晚刷牙仔提醒</div>
+          <div class="pref-sub">每晚 22:30 如未刷牙溫柔提俊俊，保護 5 日連勝（已刷則靜音）</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="pref-brush-pm" checked onchange="savePrefs()"><span class="slider"></span></label>
+      </div>
+
+      <div class="status ok" style="margin:12px 0 0;font-size:12.5px;">
+        💡 每日 09:00 雪櫃到期＆重要日子提醒已統一由「🦁 獅子仔」發送，避免你部手機收到兩次重複通知；呢度專責俊俊刷牙提醒、每月 1 號刷牙成績表、思思送幣／公告同抽蛋推播 ✨
+      </div>
+    </div>
+  </section>
+
+  <footer>俊俊獎勵站 · 思思出獎・俊俊抽蛋跨機同步</footer>
+</div>
+
+<div id="toast" class="toast" hidden><span id="toastText"></span><button id="toastUndo" hidden>復原</button></div>
+
+<script>
+const VAPID_PUBLIC_KEY = "BNqW3z5ObHOWPfN-FaRsCsVuGkhxkQMbugIiyFZW_zQNczWFDzPAZNIZxJ_C58sWFxzoT0n8HdIJ22AapTKrrHc";
+let dynamicDateCats = [
+  { name: "思思", emoji: "🌸", color: "#db2777" },
+  { name: "俊俊", emoji: "🦁", color: "#2563eb" },
+  { name: "思思+俊俊", emoji: "💑", color: "#d97706" },
+  { name: "Bills", emoji: "💳", color: "#4f46e5" },
+  { name: "Anniversary", emoji: "💍", color: "#e11d48" },
+  { name: "證件到期", emoji: "🪪", color: "#0d9488" },
+];
+let dynamicDateFreqs = [
+  { code: "none", label: "單次" },
+  { code: "every_7d", label: "每週（每 7 日）" },
+  { code: "every_14d", label: "每 2 週（每 14 日）" },
+  { code: "monthly", label: "每月" },
+  { code: "every_2m", label: "每 2 個月（電費/煤氣）" },
+  { code: "every_3m", label: "每季 / 每 3 個月（差餉）" },
+  { code: "every_4m", label: "每 4 個月（水費）" },
+  { code: "every_6m", label: "每半年（每 6 個月）" },
+  { code: "yearly", label: "每年" },
+];
+function freqLabel(code) {
+  if (!code || code === "none") return "";
+  const hit = dynamicDateFreqs.find((f) => f.code === code);
+  if (hit) return hit.label;
+  if (code === "monthly") return "每月";
+  if (code === "yearly") return "每年";
+  const m = /^every_(\d+)([dmy])$/.exec(code);
+  if (m) return `每 ${m[1]} ${{ d: "日", m: "個月", y: "年" }[m[2]]}`;
+  return code;
+}
+function renderDateFrequencySelect() {
+  const sel = document.getElementById("dRepeat");
+  if (!sel) return;
+  const prev = sel.value || "none";
+  sel.innerHTML = dynamicDateFreqs.map((f) => `<option value="${escapeHtml(f.code)}">${escapeHtml(f.label)}</option>`).join("");
+  if (dynamicDateFreqs.some((f) => f.code === prev)) sel.value = prev;
+}
+let currentPrefs = { food: true, dates: {} };
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const rawData = atob(base64);
+  return Uint8Array.from([...rawData].map((c) => c.charCodeAt(0)));
+}
+
+const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+const statusBox = document.getElementById("statusBox");
+const subscribeBtn = document.getElementById("subscribeBtn");
+const notStandaloneEl = document.getElementById("notStandalone");
+let currentSub = null;
+
+let selectedName = localStorage.getItem("notice_name") || null;
+[document.getElementById("btnHarry"), document.getElementById("btnSisi")].forEach((btn) => {
+  if (btn.dataset.name === selectedName) btn.classList.add("active");
+  btn.addEventListener("click", () => {
+    selectedName = btn.dataset.name;
+    localStorage.setItem("notice_name", selectedName);
+    [document.getElementById("btnHarry"), document.getElementById("btnSisi")].forEach((b) => b.classList.toggle("active", b === btn));
+    refreshState();
+  });
+});
+
+function setStatus(text, kind) {
+  statusBox.textContent = text;
+  statusBox.className = "status " + kind;
+}
+
+async function refreshState() {
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+    setStatus("呢個瀏覽器唔支援推送通知", "err");
+    subscribeBtn.disabled = true;
+    document.getElementById("prefsNeedSub").hidden = false;
+    return;
+  }
+  if (Notification.permission === "denied") {
+    setStatus("通知俾你封鎖咗，去 iPhone 設定 > 俊俊獎勵站 開返", "err");
+    subscribeBtn.disabled = true;
+    return;
+  }
+  const reg = await navigator.serviceWorker.ready;
+  const sub = await reg.pushManager.getSubscription();
+  currentSub = sub;
+  document.getElementById("subHintBanner").hidden = !!sub;
+  document.getElementById("prefsNeedSub").hidden = !!sub;
+  if (sub) {
+    setStatus((selectedName === "Harry" ? "俊俊" : selectedName || "你") + " 已經訂閱咗 ✅", "ok");
+    subscribeBtn.textContent = "取消通知";
+    subscribeBtn.disabled = false;
+    subscribeBtn.onclick = () => unsubscribe(sub);
+    loadPrefs(sub.endpoint);
+  } else {
+    setStatus("未訂閱", "warn");
+    subscribeBtn.textContent = "開啟通知";
+    subscribeBtn.disabled = !selectedName;
+    subscribeBtn.onclick = subscribe;
+  }
+}
+
+async function subscribe() {
+  if (!selectedName) { alert("先揀返你係俊俊定思思"); return; }
+  subscribeBtn.disabled = true;
+  subscribeBtn.textContent = "處理緊...";
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") {
+      setStatus("未俾權限，通知開唔到", "err");
+      subscribeBtn.disabled = false;
+      subscribeBtn.textContent = "開啟通知";
+      return;
+    }
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+    });
+    await fetch("/api/subscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: selectedName, subscription: sub }),
+    });
+    await refreshState();
+  } catch (e) {
+    console.error(e);
+    setStatus("出錯：" + e.message, "err");
+    subscribeBtn.disabled = false;
+    subscribeBtn.textContent = "開啟通知";
+  }
+}
+
+async function unsubscribe(sub) {
+  try {
+    await fetch("/api/unsubscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ endpoint: sub.endpoint }),
+    });
+    await sub.unsubscribe();
+  } catch (e) { console.error(e); }
+  await refreshState();
+}
+
+/* ---------- 動態分類＋通知分項開關 ---------- */
+function renderDateCategoryControls() {
+  const sel = document.getElementById("dCat");
+  const prev = sel.value;
+  sel.innerHTML = dynamicDateCats.map((c) => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.emoji || "📌")} ${escapeHtml(c.name)}</option>`).join("");
+  if (prev && dynamicDateCats.some((c) => c.name === prev)) sel.value = prev;
+
+  const pills = document.getElementById("dateCatPills");
+  pills.innerHTML = `<button class="pill${dateFilterCat === "ALL" ? " active" : ""}" data-cat="ALL">全部</button>` +
+    dynamicDateCats.map((c) => `<button class="pill${dateFilterCat === c.name ? " active" : ""}" data-cat="${escapeHtml(c.name)}">${escapeHtml(c.emoji || "")} ${escapeHtml(c.name)}</button>`).join("");
+
+  const host = document.getElementById("datePrefsList");
+  if (host) {
+    host.innerHTML = dynamicDateCats.map((c) => {
+      const checked = !(currentPrefs.dates && currentPrefs.dates[c.name] === false);
+      return `<div class="pref-row">
+        <div><div class="pref-title">${escapeHtml(c.emoji || "📌")} ${escapeHtml(c.name)}</div></div>
+        <label class="switch"><input type="checkbox" data-pref-cat="${escapeHtml(c.name)}" ${checked ? "checked" : ""} onchange="savePrefs()"><span class="slider"></span></label>
+      </div>`;
+    }).join("");
+  }
+}
+
+function applyPrefsToUI(prefs) {
+  currentPrefs = prefs || { food: false, brush_am: true, brush_pm: true, dates: {} };
+  const foodEl = document.getElementById("pref-food");
+  if (foodEl) foodEl.checked = currentPrefs.food !== false;
+  const amEl = document.getElementById("pref-brush-am");
+  const pmEl = document.getElementById("pref-brush-pm");
+  if (amEl) amEl.checked = currentPrefs.brush_am !== false;
+  if (pmEl) pmEl.checked = currentPrefs.brush_pm !== false;
+  renderDateCategoryControls();
+}
+
+function readPrefsFromUI() {
+  const dates = { ...(currentPrefs.dates || {}) };
+  document.querySelectorAll("input[data-pref-cat]").forEach((el) => {
+    dates[el.dataset.prefCat] = el.checked;
+  });
+  const foodEl = document.getElementById("pref-food");
+  const amEl = document.getElementById("pref-brush-am");
+  const pmEl = document.getElementById("pref-brush-pm");
+  return {
+    food: foodEl ? foodEl.checked : false,
+    brush_am: amEl ? amEl.checked : true,
+    brush_pm: pmEl ? pmEl.checked : true,
+    dates,
+  };
+}
+
+async function loadPrefs(endpoint) {
+  try {
+    const res = await fetch("/api/prefs?endpoint=" + encodeURIComponent(endpoint), { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.prefs) applyPrefsToUI(data.prefs);
+  } catch (e) {}
+}
+
+async function savePrefs() {
+  const prefs = readPrefsFromUI();
+  localStorage.setItem("notice_prefs_cache", JSON.stringify(prefs));
+  if (!currentSub) {
+    showToast("請先喺上面撳「開啟通知」以同步設定");
+    return;
+  }
+  try {
+    const res = await fetch("/api/prefs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ endpoint: currentSub.endpoint, prefs }),
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    showToast("通知設定已儲存 ✅");
+  } catch (e) {
+    showToast("儲存失敗：" + e.message);
+  }
+}
+
+function escapeHtml(s) {
+  const div = document.createElement("div");
+  div.textContent = s;
+  return div.innerHTML;
+}
+function fmtDate(iso) {
+  return new Date(iso).toLocaleString("zh-HK", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+function formatBody(text) {
+  const inline = (s) => escapeHtml(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  const out = [];
+  let list = null;
+  for (const line of String(text || "").split("\n")) {
+    const m = /^\s*[*\-•]\s+(.*)$/.exec(line);
+    if (m) { (list = list || []).push(`<li>${inline(m[1])}</li>`); continue; }
+    if (list) { out.push(`<ul>${list.join("")}</ul>`); list = null; }
+    out.push(line.trim() ? `<div>${inline(line)}</div>` : '<div class="gap"></div>');
+  }
+  if (list) out.push(`<ul>${list.join("")}</ul>`);
+  return out.join("");
+}
+function chipTextColor(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return lum > 0.6 ? "#1a1a1a" : "#fff";
+}
+function tagChip(n) {
+  if (!n.tag_name || !/^#[0-9a-fA-F]{6}$/.test(n.tag_color || "")) return "";
+  return `<span class="tag" style="background:${n.tag_color};color:${chipTextColor(n.tag_color)}">${escapeHtml(n.tag_name)}</span>`;
+}
+
+const noticeBoardEl = document.getElementById("noticeBoard");
+async function loadNoticeBoard() {
+  try {
+    const res = await fetch("/api/notices");
+    const data = await res.json();
+    const notices = data.notices || [];
+    if (notices.length === 0) { noticeBoardEl.innerHTML = '<div class="empty-board">未有公告</div>'; return; }
+    noticeBoardEl.innerHTML = notices.map((n) => {
+      const bodyHtml = n.url ? `${formatBody(n.body)}<a href="${escapeHtml(n.url)}" target="_blank" rel="noopener">開啟連結 →</a>` : formatBody(n.body);
+      return `<div class="notice-item${n.pinned ? " pinned" : ""}">
+        ${tagChip(n)}
+        <div class="t">${n.pinned ? "📌 " : ""}${escapeHtml(n.title)}</div>
+        <div class="b">${bodyHtml}</div>
+        <div class="meta">${fmtDate(n.created_at)}${n.updated_at ? ` · 改於 ${fmtDate(n.updated_at)}` : ""}${n.expires_at ? ` · 有效期至 ${fmtDate(n.expires_at)}` : ""}</div>
+      </div>`;
+    }).join("");
+  } catch (e) {
+    noticeBoardEl.innerHTML = '<div class="empty-board">載入失敗</div>';
+  }
+}
+
+/* ---------- 分頁 ---------- */
+const TABS = ["tools", "notices", "dates", "settings"];
+function showTab(name) {
+  if (name === "food") { location.href = "/fridge.html?tab=fridge"; return; }
+  if (!TABS.includes(name)) name = "tools";
+  TABS.forEach((t) => (document.getElementById("tab-" + t).hidden = t !== name));
+  document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+  if (name === "dates") loadDates();
+}
+document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+/* ---------- 🍱 糧食 ---------- */
+let food = null;
+let foodBusy = false;
+function mdLabel(ymd) { const [, m, d] = ymd.split("-"); return `${Number(m)}月${Number(d)}日`; }
+function whenLabel(d) {
+  if (d < 0) return `過咗期 ${-d} 日`;
+  if (d === 0) return "今日到期";
+  if (d === 1) return "聽日到期";
+  return `仲有 ${d} 日`;
+}
+
+async function loadFood() {
+  try {
+    const res = await fetch("/api/food", { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    food = await res.json();
+    renderFood();
+  } catch (e) {
+    document.getElementById("foodList").innerHTML = `<div class="empty-board">載入失敗：${escapeHtml(e.message)}</div>`;
+  }
+}
+
+function renderFood() {
+  const list = document.getElementById("foodList");
+  list.innerHTML = food.items.length
+    ? food.items.map((it) => {
+        const cls = it.days_left < 0 ? "expired" : it.days_left <= 2 ? "soon" : "";
+        return `<div class="food ${cls}" data-id="${it.id}">
+          <div class="f-emoji">${escapeHtml(it.emoji)}</div>
+          <div class="f-main">
+            <div class="f-name">${escapeHtml(it.name)}${it.qty > 1 ? ` <span class="f-qty">×${it.qty}</span>` : ""}</div>
+            <div class="f-meta"><span class="f-when">${whenLabel(it.days_left)}</span> · ${mdLabel(it.expires_on)}${it.storage ? " · " + escapeHtml(it.storage) : ""}${it.note ? " · " + escapeHtml(it.note) : ""}</div>
+          </div>
+          <button class="f-btn f-toss" data-act="discarded" aria-label="棄咗">✗</button>
+          <button class="f-btn f-eat" data-act="eaten" aria-label="食咗">✓</button>
+        </div>`;
+      }).join("")
+    : '<div class="empty-board">🎉 冇嘢要趕住食</div>';
+
+  document.getElementById("foodLog").innerHTML = food.logs.length
+    ? food.logs.map((l) => {
+        const over = l.days_over > 0 ? ` · <span class="over">過期 ${l.days_over} 日</span>` : "";
+        return `<div class="log-row">${mdLabel(l.on_date)} ${escapeHtml(l.by_name || "")} ${l.action === "eaten" ? "✓ 食咗" : "✗ 棄咗"} ${escapeHtml(l.emoji || "")} ${escapeHtml(l.name)}${over}</div>`;
+      }).join("")
+    : '<div class="empty-board">未有紀錄</div>';
+
+  const urgent = food.items.filter((it) => it.days_left <= 2).length;
+  const badge = document.getElementById("foodBadge");
+  badge.hidden = urgent === 0;
+  badge.textContent = urgent;
+  document.getElementById("foodNameHint").hidden = !!selectedName;
+}
+
+/* ---------- ⏰ 重要日子（跨機 Supabase 同步） ---------- */
+let datesData = [];
+let dateFilterCat = "ALL";
+
+document.getElementById("dateCatPills").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-cat]");
+  if (!b) return;
+  dateFilterCat = b.dataset.cat;
+  document.querySelectorAll("#dateCatPills .pill").forEach((p) => p.classList.toggle("active", p === b));
+  renderDates();
+});
+
+async function loadDates() {
+  try {
+    const res = await fetch("/api/dates", { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (Array.isArray(data.categories) && data.categories.length) {
+      dynamicDateCats = data.categories;
+    }
+    if (Array.isArray(data.frequencies) && data.frequencies.length) {
+      dynamicDateFreqs = data.frequencies;
+    }
+    datesData = data.items || [];
+    renderDateCategoryControls();
+    renderDateFrequencySelect();
+    renderDates();
+  } catch (e) {
+    renderDateCategoryControls();
+    renderDateFrequencySelect();
+    document.getElementById("datesList").innerHTML = `<div class="empty-board">載入失敗（如未建立資料表請先喺 Supabase 行 SQL）</div>`;
+  }
+}
+
+function catColorHex(name) {
+  const found = dynamicDateCats.find((c) => c.name === name);
+  return (found && /^#[0-9a-fA-F]{6}$/.test(found.color || "")) ? found.color : "#475569";
+}
+
+function renderDates() {
+  const urgent = datesData.filter((x) => x.days_left >= 0 && x.days_left <= 3).length;
+  const badge = document.getElementById("datesBadge");
+  badge.hidden = urgent === 0;
+  badge.textContent = urgent;
+
+  const list = dateFilterCat === "ALL" ? datesData : datesData.filter((x) => x.category === dateFilterCat);
+  const el = document.getElementById("datesList");
+  if (!list.length) {
+    el.innerHTML = '<div class="empty-board">未有重要日子，撳上面「➕ 新增重要日子」加入啦！</div>';
+    return;
+  }
+  el.innerHTML = list.map((it) => {
+    const cls = it.days_left <= 3 ? "urgent" : it.days_left <= 10 ? "soon" : "";
+    const hex = catColorHex(it.category);
+    const fLbl = freqLabel(it.repeat);
+    const rep = fLbl ? ` · ${escapeHtml(fLbl)}` : "";
+    const numTxt = it.days_left === 0 ? "今日" : it.days_left < 0 ? `${-it.days_left}` : `${it.days_left}`;
+    const subTxt = it.days_left === 0 ? "到期！" : it.days_left < 0 ? "日前過咗" : "日後";
+    const isAnniv = it.category === "Anniversary";
+    return `<div class="date-row ${cls}">
+      <div class="d-num"><b style="color:${it.days_left<=3?'#e5484d':it.days_left<=10?'#d17f00':'#0a7a3d'}">${numTxt}</b><span>${subTxt}</span></div>
+      <div class="f-main">
+        <div class="f-name"><span class="d-cat" style="background:${hex}22;color:${hex}">${escapeHtml(it.category)}</span>${escapeHtml(it.title)}</div>
+        <div class="f-meta">${it.next_date}${rep}${it.note ? " · " + escapeHtml(it.note) : ""}</div>
+      </div>
+      <div style="display:flex;gap:4px;flex:none;">
+        ${isAnniv ? "" : `<button class="d-del" style="background:#e6f7ed;color:#0a7a3d;font-weight:700;" onclick="doneImportantDate(${it.id}, '${escapeHtml(it.repeat || "none")}')">✓</button>`}
+        ${isAnniv || it.repeat !== "none" ? "" : `<button class="d-del" title="順延下一年" onclick="nextYearDate(${it.id})">+1年</button>`}
+        <button class="d-del" onclick="deleteImportantDate(${it.id})">刪</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+async function addImportantDate() {
+  const title = document.getElementById("dTitle").value.trim();
+  const target_date = document.getElementById("dDate").value;
+  if (!title || !target_date) { showToast("請填寫名稱同日期"); return; }
+  const btn = document.getElementById("dSubmitBtn");
+  btn.disabled = true;
+  const lead_days = document.getElementById("dLead").value.split(",").map((x) => parseInt(x.trim(), 10)).filter((n) => !isNaN(n) && n >= 0);
+  try {
+    const res = await fetch("/api/dates", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        op: "add",
+        title,
+        category: document.getElementById("dCat").value,
+        target_date,
+        repeat: document.getElementById("dRepeat").value,
+        lead_days: lead_days.length ? lead_days : [7, 3, 1, 0],
+        note: document.getElementById("dNote").value.trim(),
+        by: selectedName || "",
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "HTTP " + res.status);
+    datesData = data.items || [];
+    document.getElementById("dTitle").value = "";
+    document.getElementById("dNote").value = "";
+    document.getElementById("addDateBox").open = false;
+    renderDates();
+    showToast("已新增並跨機同步 ✅");
+  } catch (e) {
+    showToast("新增失敗：" + e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+let pendingCelebrationTitle = "";
+async function sendCelebrationEgg() {
+  const btn = document.getElementById("lunaEggSendBtn");
+  btn.disabled = true;
+  try {
+    const actor = selectedName === "Harry" ? "俊俊" : "思思";
+    const res = await fetch("/api/gacha-api", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "add_coins",
+        delta: 1,
+        actor,
+        reason: `🎉 完成「${pendingCelebrationTitle || "重要目標"}」慶祝扭蛋！`,
+      }),
+    });
+    const out = await res.json();
+    if (!res.ok) throw new Error(out.error || "HTTP " + res.status);
+    document.getElementById("lunaEggBanner").hidden = true;
+    showToast("🥚 已送出 +1 粒慶祝扭蛋俾俊俊！");
+  } catch (e) {
+    showToast("送扭蛋失敗：" + e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function doneImportantDate(id, repeat) {
+  const targetItem = datesData.find((x) => x.id === id);
+  const msg = repeat === "none" ? "標記為已完成並封存？" : "今期已經搞掂，自動順延去下一期？";
+  if (!confirm(msg)) return;
+  try {
+    const res = await fetch("/api/dates", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ op: "done", id }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "HTTP " + res.status);
+    datesData = data.items || [];
+    renderDates();
+    showToast(repeat === "none" ? "已標記完成 ✓" : "已順延至下一期 ✓");
+    if (targetItem && targetItem.category === "俊俊") {
+      pendingCelebrationTitle = targetItem.title;
+      document.getElementById("lunaEggText").textContent = `🎉 俊俊搞掂「${targetItem.title}」啦！順手送粒慶祝扭蛋俾佢？`;
+      document.getElementById("lunaEggBanner").hidden = false;
+    }
+  } catch (e) {
+    showToast("操作失敗：" + e.message);
+  }
+}
+
+async function nextYearDate(id) {
+  if (!confirm("將呢個日子順延去下一年？")) return;
+  try {
+    const res = await fetch("/api/dates", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ op: "next_year", id }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "HTTP " + res.status);
+    datesData = data.items || [];
+    renderDates();
+    showToast("已順延去下一年 📅");
+  } catch (e) {
+    showToast("操作失敗：" + e.message);
+  }
+}
+
+async function deleteImportantDate(id) {
+  if (!confirm("確定刪除呢個重要日子？")) return;
+  try {
+    const res = await fetch("/api/dates", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ op: "delete", id }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "HTTP " + res.status);
+    datesData = data.items || [];
+    renderDates();
+    showToast("已刪除");
+  } catch (e) {
+    showToast("刪除失敗：" + e.message);
+  }
+}
+
+/* ---------- Toast & Food Actions ---------- */
+let toastTimer = null;
+function showToast(text, logId) {
+  const toast = document.getElementById("toast");
+  const undo = document.getElementById("toastUndo");
+  document.getElementById("toastText").textContent = text;
+  undo.hidden = !logId;
+  undo.onclick = logId ? () => undoFood(logId) : null;
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (toast.hidden = true), logId ? 6000 : 3500);
+}
+
+async function foodPost(body) {
+  const res = await fetch("/api/food-action", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "HTTP " + res.status);
+  return data;
+}
+
+document.getElementById("foodList").addEventListener("click", async (e) => {
+  const btn = e.target.closest("button[data-act]");
+  if (!btn || foodBusy) return;
+  const row = btn.closest(".food");
+  const it = food.items.find((x) => String(x.id) === row.dataset.id);
+  foodBusy = true;
+  row.classList.add("busy");
+  try {
+    const r = await foodPost({ op: btn.dataset.act, id: it.id, by: selectedName });
+    food = r.state;
+    renderFood();
+    const verb = btn.dataset.act === "eaten" ? "✓ 食咗" : "✗ 棄咗";
+    const over = r.log.days_over > 0 ? `（過期 ${r.log.days_over} 日）` : "";
+    showToast(`${verb} ${it.name}${over}${r.left > 0 ? ` · 仲剩 ${r.left}` : ""}`, r.log.id);
+  } catch (err) {
+    row.classList.remove("busy");
+    showToast("出錯：" + err.message);
+  } finally {
+    foodBusy = false;
+  }
+});
+
+async function undoFood(logId) {
+  if (foodBusy) return;
+  foodBusy = true;
+  document.getElementById("toast").hidden = true;
+  try {
+    const r = await foodPost({ op: "undo", logId });
+    food = r.state;
+    renderFood();
+    showToast("已復原");
+  } catch (e) {
+    showToast("復原唔到：" + e.message);
+  } finally {
+    foodBusy = false;
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    loadNoticeBoard();
+    if (!document.getElementById("tab-dates").hidden) loadDates();
+  }
+});
+
+(async function init() {
+  if ("clearAppBadge" in navigator) navigator.clearAppBadge().catch(() => {});
+  showTab(new URLSearchParams(location.search).get("tab") || "tools");
+  if (!isStandalone) notStandaloneEl.style.display = "block";
+  if ("serviceWorker" in navigator) await navigator.serviceWorker.register("/sw.js");
+  await refreshState();
+  await loadNoticeBoard();
+  loadDates();
+})();
+</script>
+</body>
+</html>

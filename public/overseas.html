@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>✈️ 外國美食／景點收藏搜尋庫（零 AI 自動拆欄）</title>
+<style>
+  :root {
+    --bg:#f4f7f9; --surface:#ffffff; --sunken:#e9eff4; --ink:#17212b; --muted:#617080; --line:#d8e2eb;
+    --accent:#0f766e; --accent-soft:#e6f6f4; --tag:#eef2f7;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Noto Sans TC","Microsoft JhengHei",sans-serif; font-size:15px; line-height:1.5; padding-bottom:60px; }
+  header { position:sticky; top:0; z-index:20; background:rgba(244,247,249,0.94); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); padding:calc(12px + env(safe-area-inset-top)) 16px 12px; }
+  .head-row { max-width:720px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .back-btn { text-decoration:none; font-size:13px; font-weight:700; padding:5px 9px; border-radius:9px; background:var(--sunken); color:var(--ink); }
+  h1 { margin:0; font-size:17px; font-weight:800; }
+  main { max-width:720px; margin:0 auto; padding:14px 16px; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:15px; margin-bottom:12px; box-shadow:0 2px 10px rgba(15,35,55,0.04); }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .row > * { flex:1; min-width:110px; }
+  .row > .fit { flex:0 0 auto; min-width:0; }
+  input, select, textarea { width:100%; border:1px solid var(--line); border-radius:10px; padding:9px 11px; font:inherit; background:#fff; color:var(--ink); }
+  label { display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:4px; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:5px; border:0; border-radius:11px; padding:9px 14px; font-size:13.5px; font-weight:700; cursor:pointer; text-decoration:none; }
+  .btn-primary { background:var(--accent); color:#fff; }
+  .btn-soft { background:var(--sunken); color:var(--ink); }
+  .btn-sm { padding:6px 10px; font-size:12.5px; border-radius:9px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .chip { border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:99px; padding:5px 11px; font-size:12.5px; font-weight:700; cursor:pointer; }
+  .chip.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .spot-card { background:var(--surface); border:1px solid var(--line); border-radius:15px; padding:14px; margin-bottom:11px; box-shadow:0 2px 8px rgba(0,0,0,0.03); }
+  .spot-title { font-size:16.5px; font-weight:800; display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .meta-line { font-size:13px; color:var(--muted); margin-top:5px; display:flex; align-items:flex-start; gap:6px; }
+  .link-pills { display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
+  .link-pill { display:inline-flex; align-items:center; gap:4px; padding:5px 10px; border-radius:99px; background:var(--accent-soft); color:var(--accent); font-size:12.5px; font-weight:700; text-decoration:none; }
+  .tag { font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:99px; background:var(--tag); color:var(--muted); }
+  .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:50; display:none; align-items:flex-end; justify-content:center; }
+  .modal-bg.open { display:flex; }
+  .modal { background:#fff; width:100%; max-width:680px; max-height:92vh; overflow-y:auto; border-radius:20px 20px 0 0; padding:18px 16px calc(22px + env(safe-area-inset-bottom)); }
+  .field { margin-bottom:9px; }
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#17212b; color:#fff; padding:9px 16px; border-radius:99px; font-size:13px; font-weight:600; opacity:0; pointer-events:none; transition:opacity .2s; z-index:70; }
+  .toast.show { opacity:1; }
+  .empty { text-align:center; padding:30px 14px; color:var(--muted); font-size:14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="head-row">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <a class="back-btn" href="/?tab=tools">← 獅子仔</a>
+      <h1>✈️ 外國美食・景點庫</h1>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button class="btn btn-primary btn-sm" onclick="openModal()">➕ 貼上收藏</button>
+      <button class="btn btn-soft btn-sm" onclick="openBackup()">備份</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <div class="row">
+      <input id="qBox" placeholder="🔍 搜尋：燒肉、東京、拉麵、Tabelog、渋谷…" oninput="render()">
+      <select id="cityFilter" class="fit" style="width:128px;" onchange="render()"></select>
+    </div>
+    <div class="chips" id="tagChips">
+      <button class="chip active" onclick="setTag('', this)">全部</button>
+      <button class="chip" onclick="setTag('燒肉', this)">🥩 燒肉</button>
+      <button class="chip" onclick="setTag('拉麵', this)">🍜 拉麵/烏冬</button>
+      <button class="chip" onclick="setTag('壽司', this)">🍣 壽司/刺身</button>
+      <button class="chip" onclick="setTag('甜品', this)">🍰 Cafe/甜品</button>
+      <button class="chip" onclick="setTag('居酒屋', this)">🍢 居酒屋/串燒</button>
+      <button class="chip" onclick="setTag('景點', this)">🗼 景點/購物</button>
+    </div>
+  </div>
+
+  <div id="countLine" style="font-size:12.5px;color:var(--muted);margin:0 4px 8px;font-weight:700;"></div>
+  <div id="spotList"></div>
+</main>
+
+<!-- ADD / SMART PARSE MODAL -->
+<div class="modal-bg" id="editModal">
+  <div class="modal">
+    <h3 id="modalTitle" style="margin:0 0 10px;">➕ 新增外國收藏（純 Script 自動分類）</h3>
+    <input type="hidden" id="editId">
+
+    <div class="card" style="background:var(--accent-soft);border-color:#bce3de;padding:11px;">
+      <label style="color:var(--accent);">⚡ 亂貼成段文字或連結（一貼即自動拆欄！）</label>
+      <textarea id="rawPaste" rows="4" onpaste="setTimeout(() => smartParse(), 120)" placeholder="例如：&#10;焼肉 ジャンボ 本郷店&#10;〒113-0033 東京都文京区本郷3-27-9&#10;+81 3-5689-8929&#10;https://maps.app.goo.gl/xxxxx&#10;https://tabelog.com/tokyo/xxxxx&#10;必點野原燒！要提早訂位"></textarea>
+      <div class="row" style="margin-top:7px;">
+        <button class="btn btn-primary btn-sm" onclick="smartParse()">⚡ 純 Script 自動拆店名／網址／電話／地址</button>
+        <button class="btn btn-soft btn-sm fit" onclick="fillDemo()">試貼範本</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>店名 / 景點名</label>
+      <input id="fName" placeholder="店名" oninput="checkDupOverseas()">
+      <div id="dupOverseasWarn" style="display:none;margin-top:6px;padding:8px 10px;border-radius:10px;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;font-size:12.5px;font-weight:700;"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>城市 / 地區</label><input id="fCity" placeholder="例如：東京、大阪、首爾、台北"></div>
+      <div class="field"><label>標籤（逗號分，如：燒肉,預約制）</label><input id="fTags" placeholder="燒肉,和牛"></div>
+    </div>
+    <div class="field"><label>📍 地址</label><input id="fAddr" placeholder="自動抽取地址…"></div>
+    <div class="field"><label>📞 電話</label><input id="fPhone" placeholder="自動抽取電話…"></div>
+    <div class="field"><label>🔗 網址 Links（每行一條，支援同時放 Google Maps + Tabelog + IG！）</label><textarea id="fLinks" rows="3" placeholder="https://..."></textarea></div>
+    <div class="field"><label>📝 備註（必點菜／訂位提醒）</label><textarea id="fNote" rows="2"></textarea></div>
+
+    <div class="row" style="margin-top:10px;">
+      <button class="btn btn-soft" onclick="closeModals()">取消</button>
+      <button class="btn btn-primary" onclick="saveSpot()">💾 儲存收藏</button>
+    </div>
+  </div>
+</div>
+
+<!-- BACKUP MODAL -->
+<div class="modal-bg" id="backupModal">
+  <div class="modal">
+    <h3 style="margin:0 0 10px;">💾 備份 / 同思思分享外國收藏庫</h3>
+    <div class="row" style="margin-bottom:10px;">
+      <button class="btn btn-primary" onclick="copyJson()">📋 複製 JSON</button>
+      <button class="btn btn-soft" onclick="dlJson()">⬇️ 下載備份</button>
+    </div>
+    <div class="field"><label>貼上 JSON 合併匯入</label><textarea id="impBox" rows="4"></textarea></div>
+    <div class="row">
+      <button class="btn btn-soft" onclick="closeModals()">關閉</button>
+      <button class="btn btn-primary" onclick="importJson()">🔀 合併匯入</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DB_KEY = 'lion_overseas_spots_v1';
+const API_URL = '/api/spots?scope=overseas';
+let spots = JSON.parse(localStorage.getItem(DB_KEY) || '[]');
+let activeTag = '';
+let cloudSynced = false;
+
+async function syncFromCloud() {
+  try {
+    const res = await fetch(API_URL);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && data.ok && Array.isArray(data.items)) {
+      cloudSynced = true;
+      spots = data.items.map(x => ({
+        id: x.id, name: x.name, city: x.area || '', tags: Array.isArray(x.tags) ? x.tags : [],
+        addr: x.addr || '', phone: x.phone || '', links: Array.isArray(x.links) ? x.links : [], note: x.note || ''
+      }));
+      save(); render();
+    }
+  } catch (e) {}
+}
+
+const CITY_RULES = [
+  ['東京', ['東京','tokyo','渋谷','新宿','銀座','池袋','上野','浅草','淺草','原宿','表参道','六本木','文京','品川','築地','秋葉原','中目黒','下北沢']],
+  ['大阪', ['大阪','osaka','難波','心斎橋','心齋橋','梅田','道頓堀','天王寺','黒門','黑門','新世界']],
+  ['京都', ['京都','kyoto','祇園','河原町','嵐山','清水寺','錦市場']],
+  ['福岡', ['福岡','fukuoka','博多','天神']],
+  ['北海道', ['北海道','札幌','sapporo','小樽','函館','富良野']],
+  ['沖繩', ['沖縄','沖繩','okinawa','那覇','那霸']],
+  ['台北', ['台北','臺北','taipei','信義','西門','中山','大安','士林']],
+  ['台中/台南/高雄', ['台中','臺中','台南','臺南','高雄','taichung','tainan','kaohsiung']],
+  ['首爾', ['首爾','首尔','seoul','서울','弘大','明洞','聖水','江南','梨泰院']],
+  ['釜山', ['釜山','busan','부산','海雲台']],
+  ['曼谷', ['曼谷','bangkok','siam','thonglor','asok']],
+  ['倫敦/歐洲', ['london','paris','rome','milan','zurich','倫敦','巴黎','米蘭','羅馬']]
+];
+
+const TAG_RULES = [
+  ['燒肉', ['燒肉','焼肉','yakiniku','和牛','wagyu','牛舌','烤肉','韓燒','ホルモン','bbq']],
+  ['拉麵', ['拉麵','拉面','ラーメン','ramen','沾麵','つけ麺','烏冬','うどん','udon','蕎麥','そば','soba']],
+  ['壽司', ['壽司','寿司','sushi','omakase','刺身','海鮮丼','魚生','鮪','鰻魚','うなぎ']],
+  ['甜品', ['cafe','coffee','咖啡','珈琲','甜品','蛋糕','pancake','鬆餅','布丁','雪糕','gelato','bakery','麵包','パン','matcha','抹茶']],
+  ['居酒屋', ['居酒屋','串燒','焼鳥','焼き鳥','yakitori','天婦羅','天ぷら','炸豬扒','とんかつ','壽喜燒','すき焼き','鍋','shabu','おでん']],
+  ['景點', ['神社','寺','公園','美術館','博物館','展望台','outlet','商場','mall','市場','溫泉','温泉','樂園','disney','usj']]
+];
+
+function save() { localStorage.setItem(DB_KEY, JSON.stringify(spots)); }
+function toast(m) { const el = document.getElementById('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(window._t); window._t = setTimeout(() => el.classList.remove('show'), 2300); }
+function esc(s) { return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+function labelUrl(u) {
+  const l = u.toLowerCase();
+  if (l.includes('google.com/maps') || l.includes('maps.app.goo.gl') || l.includes('goo.gl/maps')) return '📍 Google Maps';
+  if (l.includes('tabelog.com')) return '🍽️ Tabelog';
+  if (l.includes('instagram.com') || l.includes('instagr.am')) return '📸 Instagram';
+  if (l.includes('threads.net') || l.includes('threads.com')) return '🧵 Threads';
+  if (l.includes('openrice.com')) return '🍚 OpenRice';
+  if (l.includes('tablecheck.com') || l.includes('omakase.in') || l.includes('autoreserve') || l.includes('hotpepper') || l.includes('klook') || l.includes('kkday')) return '🎫 預約連結';
+  if (l.includes('youtube.com') || l.includes('youtu.be')) return '▶️ YouTube';
+  if (l.includes('xiaohongshu') || l.includes('xhslink')) return '📕 小紅書';
+  return '🔗 網址';
+}
+
+// Pure Rule-Based Parser + Optional Bare-Link Metadata Fetch (ZERO AI!)
+async function smartParse() {
+  const raw = document.getElementById('rawPaste').value.trim();
+  if (!raw) { toast('請先貼上文字或連結'); return; }
+
+  // 1. Extract all URLs (preserve balanced parens like ?g_st=...(null) & strip noisy Maps g_st)
+  const urls = [...new Set((raw.match(/https?:\/\/[^\s"'<>）]+/gi) || []).map(u => {
+    let s = u.replace(/[.,;，。]+$/, '');
+    while (s.endsWith(')') && (s.match(/\)/g)||[]).length > (s.match(/\(/g)||[]).length) s = s.slice(0, -1);
+    return s.replace(/^(https?:\/\/maps\.app\.goo\.gl\/[A-Za-z0-9_-]+)\?.*$/i, '$1');
+  }))];
+
+  // 2. Work line-by-line removing URLs
+  let lines = raw.split(/\r?\n/).map(l => l.replace(/https?:\/\/[^\s"'<>）]+/gi, '').trim()).filter(l => l.length >= 2 && /[a-zA-Z0-9\u4e00-\u9fff]/.test(l));
+
+  // 2b. If user pasted ONLY link(s) (or very short text), call /api/parse-link to grab title/address/desc!
+  let fetchedExtra = '';
+  if (urls.length && lines.length <= 1) {
+    toast('⏳ 讀取緊連結店名與地址…');
+    try {
+      const res = await fetch('/api/parse-link', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: urls[0] })
+      });
+      const d = await res.json();
+      if (d && d.ok) {
+        const cleanT = (d.title || d.mapPlace || '')
+          .replace(/\s*[-–—|·•]\s*(Google\s*(Maps|地圖)|Tabelog.*|食べログ.*|OpenRice.*|Instagram.*|Threads.*)$/i, '').trim();
+        if (cleanT && !lines.length) lines.push(cleanT);
+        if (d.description) {
+          fetchedExtra = d.description;
+          d.description.split(/[·•|/\n]/).map(x => x.trim()).filter(Boolean).forEach(part => {
+            if (part.length > 3) lines.push(part);
+          });
+        }
+        if (d.finalUrl) fetchedExtra += ' ' + d.finalUrl;
+      }
+    } catch (e) {}
+  }
+
+  // 3. Extract phone number (JP/TW/KR/TH/HK/intl)
+  const phoneRegex = /(?:\+?\d{1,3}[\s-]?)?(?:\(0?\d{1,4}\)|0\d{1,4})[\s-]?\d{3,4}[\s-]?\d{3,4}/;
+  let phone = '';
+  let addr = '';
+  let name = '';
+  const notes = [];
+
+  const addrHint = /(〒\d{3}-?\d{4}|[都道府県]|丁目|番地|市.+[区區]|號|樓|Floor|Street|St\.|Road|Rd\.|Ave|Chome|Ward|Ku,|Shinjuku|Shibuya|Ginza|Namba|Umeda|Seoul|Taipei|Bangkok)/i;
+  const skipNameHint = /^(電話|tel|phone|地址|address|營業時間|hours|open|網址|url|link)[:：\s]/i;
+
+  for (const line of lines) {
+    const pm = line.match(phoneRegex);
+    if (!phone && pm && pm[0].replace(/\D/g, '').length >= 8) {
+      phone = pm[0].trim();
+      const rest = line.replace(pm[0], '').replace(/^(電話|tel|phone)[:：\s]*/i, '').trim();
+      if (rest && rest.length > 2) notes.push(rest);
+      continue;
+    }
+    if (!addr && (addrHint.test(line) || /^(地址|address)[:：\s]/i.test(line))) {
+      addr = line.replace(/^(地址|address)[:：\s]*/i, '').trim();
+      continue;
+    }
+    if (!name && !skipNameHint.test(line) && line.length <= 60) {
+      name = line.replace(/^(店名|餐廳|名稱)[:：\s]*/i, '').trim();
+      continue;
+    }
+    if (line !== name && notes.length < 3) notes.push(line);
+  }
+
+  // Fallback name from URL slug if user pasted ONLY links and link was login-walled
+  if (!name && urls.length) {
+    try { name = decodeURIComponent(new URL(urls[0]).hostname.replace(/^www\./, '')); } catch(e) { name = '未命名收藏'; }
+  }
+
+  // 4. Auto-detect City & Tags
+  const fullLower = (raw + ' ' + lines.join(' ') + ' ' + fetchedExtra).toLowerCase();
+  let city = '';
+  for (const [c, keys] of CITY_RULES) {
+    if (keys.some(k => fullLower.includes(k.toLowerCase()))) { city = c; break; }
+  }
+  const foundTags = [];
+  for (const [t, keys] of TAG_RULES) {
+    if (keys.some(k => fullLower.includes(k.toLowerCase()))) foundTags.push(t);
+  }
+
+  document.getElementById('fName').value = name;
+  document.getElementById('fCity').value = city;
+  document.getElementById('fTags').value = foundTags.join(', ');
+  document.getElementById('fAddr').value = addr;
+  document.getElementById('fPhone').value = phone;
+  document.getElementById('fLinks').value = urls.join('\n');
+  document.getElementById('fNote').value = notes.join(' / ');
+  checkDupOverseas();
+  toast(`拆欄完成 ✅（搵到 ${urls.length} 條連結${name ? '、店名' : ''}${phone ? '、電話' : ''}${addr ? '、地址' : ''}）`);
+}
+
+function normOverseas(s) {
+  return String(s || '').toLowerCase().replace(/[\s\-_·•()（）\[\]【】,，.。'"!！?？]/g, '');
+}
+
+function checkDupOverseas() {
+  const box = document.getElementById('dupOverseasWarn');
+  if (!box) return;
+  const nv = normOverseas(document.getElementById('fName').value);
+  if (!nv || nv.length < 2) { box.style.display = 'none'; return; }
+  const curId = String(document.getElementById('editId').value || '');
+  const hit = spots.find(x => {
+    if (curId && String(x.id) === curId) return false;
+    const nx = normOverseas(x.name);
+    return nx && (nx === nv || (nv.length >= 3 && (nx.includes(nv) || nv.includes(nx))));
+  });
+  if (!hit) { box.style.display = 'none'; return; }
+  box.innerHTML = `⚠️ 外國美食庫已經有類似收藏：<b>「${esc(hit.name)}」</b>${hit.city ? '（🌍 ' + esc(hit.city) + '）' : ''}，避免重複儲存呀！`;
+  box.style.display = 'block';
+}
+
+function fillDemo() {
+  document.getElementById('rawPaste').value = `焼肉 ジャンボ 本郷店\n〒113-0033 東京都文京区本郷3-27-9\n+81 3-5689-8929\nhttps://maps.app.goo.gl/demo123\nhttps://tabelog.com/tokyo/demo/\n必點野原燒！要提早一個月預約`;
+  smartParse();
+}
+
+function setTag(t, btn) {
+  activeTag = t;
+  document.querySelectorAll('#tagChips .chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function populateCities() {
+  const sel = document.getElementById('cityFilter');
+  const prev = sel.value;
+  const cities = [...new Set(spots.map(s => s.city).filter(Boolean))].sort();
+  sel.innerHTML = `<option value="">全部城市</option>` + cities.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  sel.value = prev;
+}
+
+function render() {
+  populateCities();
+  const q = (document.getElementById('qBox').value || '').trim().toLowerCase();
+  const city = document.getElementById('cityFilter').value;
+  const qWords = q ? q.split(/\s+/).filter(Boolean) : [];
+
+  const filtered = spots.filter(s => {
+    if (city && s.city !== city) return false;
+    if (activeTag && !(s.tags || []).some(t => t.includes(activeTag)) && !(s.name + ' ' + s.note).includes(activeTag)) return false;
+    if (qWords.length) {
+      const hay = [s.name, s.city, (s.tags || []).join(' '), s.addr, s.phone, (s.links || []).join(' '), s.note].join(' ').toLowerCase();
+      return qWords.every(w => hay.includes(w));
+    }
+    return true;
+  });
+
+  document.getElementById('countLine').textContent = `顯示 ${filtered.length} / 共 ${spots.length} 個外國收藏` + (cloudSynced ? ' · ☁️ 思思 & 俊俊跨機同步' : '');
+  const host = document.getElementById('spotList');
+  if (!filtered.length) {
+    host.innerHTML = `<div class="empty">${spots.length ? '搵唔到相符嘅收藏，試下換個關鍵字～' : '暫時未有外國美食／景點收藏！<br>撳右上角「➕ 貼上收藏」，成段 Google Maps / Tabelog / IG 貼入去即刻自動分類好！'}</div>`;
+    return;
+  }
+
+  host.innerHTML = filtered.map(s => `
+    <div class="spot-card">
+      <div class="spot-title">
+        <span>${esc(s.name)}</span>
+        <div style="display:flex;gap:5px;flex:none;">
+          <button class="btn btn-soft btn-sm" onclick="openModal(${s.id})">✏️</button>
+          <button class="btn btn-soft btn-sm" onclick="delSpot(${s.id})">🗑️</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;">
+        ${s.city ? `<span class="tag" style="background:var(--accent-soft);color:var(--accent);">🌍 ${esc(s.city)}</span>` : ''}
+        ${(s.tags || []).map(t => `<span class="tag">#${esc(t)}</span>`).join('')}
+      </div>
+      ${s.addr ? `<div class="meta-line"><span>📍</span><span style="flex:1;">${esc(s.addr)}</span><button class="btn btn-soft btn-sm" style="padding:2px 7px;font-size:11.5px;" onclick="copyTxt('${esc(s.addr).replace(/'/g,"\\'")}')">複製</button></div>` : ''}
+      ${s.phone ? `<div class="meta-line"><span>📞</span><a href="tel:${esc(s.phone.replace(/\s+/g,''))}" style="color:var(--accent);font-weight:700;text-decoration:none;">${esc(s.phone)}</a></div>` : ''}
+      ${s.note ? `<div class="meta-line" style="color:var(--ink);"><span>💬</span><span>${esc(s.note)}</span></div>` : ''}
+      ${(s.links || []).length ? `<div class="link-pills">${s.links.map(u => `<a class="link-pill" href="${esc(u)}" target="_blank" rel="noopener">${labelUrl(u)} ↗</a>`).join('')}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function openModal(id) {
+  const s = id ? spots.find(x => x.id === id) : null;
+  document.getElementById('modalTitle').textContent = s ? '✏️ 編輯外國收藏' : '➕ 新增外國收藏（純 Script 自動分類）';
+  document.getElementById('editId').value = s ? s.id : '';
+  document.getElementById('rawPaste').value = '';
+  document.getElementById('fName').value = s ? s.name : '';
+  document.getElementById('fCity').value = s ? (s.city || '') : '';
+  document.getElementById('fTags').value = s ? (s.tags || []).join(', ') : '';
+  document.getElementById('fAddr').value = s ? (s.addr || '') : '';
+  document.getElementById('fPhone').value = s ? (s.phone || '') : '';
+  document.getElementById('fLinks').value = s ? (s.links || []).join('\n') : '';
+  document.getElementById('fNote').value = s ? (s.note || '') : '';
+  checkDupOverseas();
+  document.getElementById('editModal').classList.add('open');
+}
+
+async function saveSpot() {
+  const name = document.getElementById('fName').value.trim();
+  if (!name) { toast('請填店名／景點名（或先撳自動拆欄）'); return; }
+  const payload = {
+    name,
+    city: document.getElementById('fCity').value.trim(),
+    tags: document.getElementById('fTags').value.split(/[,，、\s]+/).map(x=>x.trim()).filter(Boolean),
+    addr: document.getElementById('fAddr').value.trim(),
+    phone: document.getElementById('fPhone').value.trim(),
+    links: document.getElementById('fLinks').value.split(/\r?\n/).map(x=>x.trim()).filter(x => /^https?:\/\//i.test(x)),
+    note: document.getElementById('fNote').value.trim()
+  };
+  const idVal = document.getElementById('editId').value;
+  let savedId = idVal ? Number(idVal) : null;
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        op: 'upsert',
+        item: { id: savedId || undefined, scope: 'overseas', kind: 'overseas', name: payload.name, area: payload.city, tags: payload.tags, addr: payload.addr, phone: payload.phone, links: payload.links, note: payload.note }
+      })
+    });
+    const data = await res.json();
+    if (data && data.ok && data.item) { cloudSynced = true; savedId = data.item.id; }
+  } catch (e) {}
+
+  if (idVal) {
+    const it = spots.find(x => String(x.id) === String(idVal));
+    if (it) Object.assign(it, payload, savedId ? { id: savedId } : {});
+  } else {
+    spots.unshift({ id: savedId || Date.now(), ...payload });
+  }
+  save(); closeModals(); render(); toast(cloudSynced ? '已儲存並同步雲端 ☁️' : '已儲存收藏 ✅');
+}
+
+async function delSpot(id) {
+  if (!confirm('確定刪除呢個收藏？')) return;
+  spots = spots.filter(x => x.id !== id);
+  save(); render(); toast('已刪除');
+  try {
+    await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'delete', id }) });
+  } catch (e) {}
+}
+
+function copyTxt(t) { navigator.clipboard?.writeText(t).then(() => toast('已複製地址 📋')); }
+function openBackup() { document.getElementById('impBox').value = ''; document.getElementById('backupModal').classList.add('open'); }
+function copyJson() { navigator.clipboard?.writeText(JSON.stringify(spots)).then(() => toast('已複製 JSON！')); }
+function dlJson() { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(spots,null,2)],{type:'application/json'})); a.download='overseas-spots.json'; a.click(); }
+function importJson() {
+  try {
+    const arr = JSON.parse(document.getElementById('impBox').value.trim());
+    const seen = new Set(spots.map(x => x.name + '@' + x.city));
+    let n = 0;
+    arr.forEach(x => { if (!seen.has(x.name + '@' + x.city)) { spots.unshift({ ...x, id: Date.now() + Math.random() }); n++; } });
+    save(); closeModals(); render(); toast(`已合併新增 ${n} 個收藏 🎉`);
+  } catch(e) { toast('JSON 格式有誤'); }
+}
+function closeModals() { document.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open')); }
+
+render();
+syncFromCloud();
+
+// iPhone Share Sheet / Shortcut deep-link: ?share=... or ?url=... or ?text=...
+(function handleShareParam() {
+  try {
+    const sp = new URLSearchParams(location.search);
+    const shared = [sp.get('share'), sp.get('text'), sp.get('url')].filter(Boolean).join('\n').trim();
+    if (shared) {
+      history.replaceState({}, '', location.pathname);
+      openModal();
+      document.getElementById('rawPaste').value = shared;
+      setTimeout(() => smartParse(), 150);
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
