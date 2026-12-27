@@ -906,7 +906,8 @@ async function foodPost(body) {
   return data;
 }
 
-document.getElementById("foodList").addEventListener("click", async (e) => {
+const foodListEl = document.getElementById("foodList");
+if (foodListEl) foodListEl.addEventListener("click", async (e) => {
   const btn = e.target.closest("button[data-act]");
   if (!btn || foodBusy) return;
   const row = btn.closest(".food");
