@@ -724,11 +724,6 @@
     box-shadow: 0 22px 58px rgba(0,0,0,0.34);
     animation: slipPopIn 0.42s cubic-bezier(0.22, 1.38, 0.36, 1);
   }
-  .fortune-slip-card.tier-super {
-    border-color: #F59E0B;
-    background: linear-gradient(165deg, #FEF3C7 0%, #F3E8FF 52%, #FFFDF5 100%);
-    box-shadow: 0 0 0 4px rgba(251,191,36,0.36), 0 24px 66px rgba(168,85,247,0.42);
-  }
   .fortune-slip-card.tier-mid { border-color: #3B82F6; background: linear-gradient(180deg, #EFF6FF 0%, #FFFDF8 100%); }
   .fortune-slip-card.tier-small { border-color: #22C55E; background: linear-gradient(180deg, #F0FDF4 0%, #FFFDF8 100%); }
   .fortune-slip-seal {
@@ -748,19 +743,7 @@
   .odds-fill.epic { background: #A855F7; }
   .odds-fill.legendary { background: linear-gradient(90deg, #F59E0B, #FACC15); }
 
-  /* Rate-Up Event Banner, Daily Fortune & Stats */
-  .rateup-banner {
-    display: none; margin-bottom: 12px; padding: 11px 14px; border-radius: 16px;
-    background: linear-gradient(135deg, #5B21B6 0%, #DB2777 52%, #F59E0B 100%);
-    color: #fff; box-shadow: 0 8px 22px rgba(124, 58, 237, 0.28);
-  }
-  .rateup-banner.show { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .rateup-title { font-size: 14.5px; font-weight: 900; line-height: 1.25; }
-  .rateup-sub { font-size: 11.5px; opacity: 0.92; font-weight: 700; margin-top: 2px; }
-  .rateup-chip {
-    background: rgba(255,255,255,0.22); border: 1.5px solid rgba(255,255,255,0.55);
-    border-radius: 99px; padding: 4px 10px; font-size: 12px; font-weight: 900; white-space: nowrap;
-  }
+  /* Daily Fortune & Stats */
   .fortune-card {
     background: linear-gradient(150deg, #FFFDF8 0%, #FFF7E4 100%);
     border: 1.5px solid #F3D185;
@@ -768,10 +751,6 @@
   .fortune-res-box {
     margin-top: 10px; padding: 12px 13px; border-radius: 14px;
     background: rgba(255,255,255,0.88); border: 1.5px solid #EBD399;
-  }
-  .fortune-res-box.tier-super {
-    background: linear-gradient(135deg, #FEF3C7 0%, #F3E8FF 100%);
-    border-color: #F59E0B; box-shadow: 0 4px 16px rgba(245,158,11,0.24);
   }
   .fortune-res-box.tier-big { border-color: #FBBF24; background: #FFFBEB; }
   .fortune-res-box.tier-mid { border-color: #93C5FD; background: #EFF6FF; }
@@ -783,11 +762,6 @@
   }
   .st-tile b { display: block; font-size: 20px; font-weight: 900; line-height: 1.2; color: var(--ink); }
   .st-tile span { font-size: 11.5px; color: var(--muted); font-weight: 700; }
-  .ticket.mystery {
-    border: 2px solid #F59E0B;
-    background: linear-gradient(135deg, #FAF5FF 0%, #FEF3C7 100%);
-    box-shadow: 0 6px 20px rgba(168, 85, 247, 0.22);
-  }
   .fuse-slot {
     flex: 1; text-align: center; padding: 7px 6px; border-radius: 10px;
     border: 1.5px dashed #C7B9FA; background: rgba(255,255,255,0.75);
@@ -1122,7 +1096,7 @@
     50% { transform: translateY(-10px) rotate(3deg) scale(1.035); }
   }
 
-  /* Charging / Fakeout Upgrade / Cracking / Splitting Animations */
+  /* Charging / Cracking / Splitting Animations */
   .capsule-stage-bg.phase-charge .cap-svg {
     animation: capChargeShake 0.26s linear infinite;
   }
@@ -1133,44 +1107,12 @@
     75% { transform: translate(-5px, 3px) rotate(-6deg) scale(1.1); }
     100% { transform: translate(4px, -2px) rotate(6deg) scale(1.08); }
   }
-  .capsule-stage-bg.phase-upgrade .cap-svg {
-    animation: capUpgradeMorph 0.68s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
-  }
-  @keyframes capUpgradeMorph {
-    0% { transform: scale(1.08) rotate(0deg); filter: brightness(2.6) drop-shadow(0 0 38px #fff); }
-    28% { transform: scale(1.28) rotate(-12deg); filter: brightness(1.8) drop-shadow(0 0 42px var(--cap-glow)); }
-    55% { transform: scale(1.18) rotate(10deg); filter: brightness(1.35) drop-shadow(0 0 34px var(--cap-glow)); }
-    100% { transform: scale(1.14) rotate(0deg); filter: brightness(1.1) drop-shadow(0 0 36px var(--cap-glow)); }
-  }
-  .capsule-stage-bg.phase-upgrade .cap-tier-pill {
-    animation: upgradePillPop 0.45s cubic-bezier(0.22, 1.45, 0.36, 1);
-  }
-  @keyframes upgradePillPop {
-    0% { transform: scale(0.65); opacity: 0.4; }
-    55% { transform: scale(1.18); opacity: 1; }
-    100% { transform: scale(1); opacity: 1; }
-  }
-  .cap-lightning {
-    position: fixed; inset: 0; z-index: 10; pointer-events: none; opacity: 0;
-    background: radial-gradient(circle, rgba(255,255,255,0.96) 0%, var(--cap-light) 38%, rgba(255,255,255,0) 76%);
-  }
-  .capsule-stage-bg.phase-upgrade .cap-lightning {
-    animation: lightningFlash 0.42s ease-out forwards;
-  }
-  @keyframes lightningFlash {
-    0% { opacity: 0; }
-    12% { opacity: 0.96; }
-    28% { opacity: 0.25; }
-    44% { opacity: 0.85; }
-    100% { opacity: 0; }
-  }
   .cap-top-half, .cap-bot-half {
     transform-origin: 100px 100px;
     transition: transform 0.46s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.38s ease;
   }
   .cap-seam-glow { opacity: 0; transition: opacity 0.16s ease; }
   .capsule-stage-bg.phase-charge .cap-seam-glow,
-  .capsule-stage-bg.phase-upgrade .cap-seam-glow,
   .capsule-stage-bg.phase-burst .cap-seam-glow { opacity: 1; }
   .capsule-stage-bg.phase-burst .cap-svg { animation: none; }
   .capsule-stage-bg.phase-burst .cap-top-half {
@@ -1240,7 +1182,6 @@
     color: rgba(255,255,255,0.72); font-size: 12.5px; font-weight: 700;
   }
   .capsule-stage-bg.phase-charge .cap-tap-hint,
-  .capsule-stage-bg.phase-upgrade .cap-tap-hint,
   .capsule-stage-bg.phase-burst .cap-tap-hint,
   .capsule-stage-bg.phase-burst .cap-tap-sub { opacity: 0; transition: opacity 0.14s; }
   @keyframes tapPulse {
@@ -1309,15 +1250,6 @@
   .m-slot.closed.r-legendary { border-color: #FACC15; box-shadow: 0 0 22px rgba(250,204,21,0.68); background: radial-gradient(circle, rgba(245,158,11,0.32), rgba(255,255,255,0.08)); }
 
   .m-slot.charging { animation: capChargeShake 0.22s linear infinite; }
-  .m-slot.upgrading {
-    animation: slotUpgradeFlash 0.56s cubic-bezier(0.22, 1.4, 0.36, 1);
-    box-shadow: 0 0 30px #fff, 0 0 42px currentColor;
-  }
-  @keyframes slotUpgradeFlash {
-    0% { transform: scale(1); filter: brightness(2.5); }
-    45% { transform: scale(1.1); filter: brightness(1.7); }
-    100% { transform: scale(1.03); filter: brightness(1); }
-  }
   .m-slot.opened { cursor: default; animation: popIn 0.32s cubic-bezier(0.22, 1.35, 0.36, 1); }
   .m-slot.opened.r-common { background: linear-gradient(160deg, #F0FDF4 0%, #FFFDF8 100%); border-color: #4ADE80; color: var(--ink); }
   .m-slot.opened.r-rare { background: linear-gradient(160deg, #EFF6FF 0%, #FFFDF8 100%); border-color: #60A5FA; color: var(--ink); }
@@ -1550,15 +1482,6 @@
           <button class="btn btn-soft btn-sm" onclick="openOddsModal()">ℹ️ 機率</button>
           <button class="btn btn-soft btn-sm" id="soundBtn" onclick="toggleSound()">🔊</button>
         </div>
-      </div>
-
-      <!-- 🔥 限時紫金 UP 活動橫幅（Admin 一鍵開啟即現） -->
-      <div class="rateup-banner" id="rateUpBanner">
-        <div>
-          <div class="rateup-title" id="rateUpTitle">🔥 限時紫金雙倍 UP！</div>
-          <div class="rateup-sub" id="rateUpSub">🟣 史詩與 👑 傳說權重限時提升中！</div>
-        </div>
-        <span class="rateup-chip" id="rateUpChip">×2 UP</span>
       </div>
 
       <div class="gacha-stage">
@@ -1929,7 +1852,6 @@
 <div class="capsule-stage-bg" id="capsuleStageModal" onclick="crackOpenCapsule()">
   <div class="cap-spotlight"></div>
   <div class="cap-rays"></div>
-  <div class="cap-lightning"></div>
   <div class="cap-flash"></div>
   <div class="cap-particles" id="capParticles"></div>
 
@@ -2018,7 +1940,6 @@
   <div class="reveal-card">
     <div style="font-size:17px;font-weight:900;margin-bottom:4px;">ℹ️ 扭蛋機率與規則說明</div>
     <p class="muted-sm" style="margin:0 0 10px;">按獎池即時權重計算，唔會劇透未解鎖獎品名稱 ✨</p>
-    <div id="oddsRateUpTag" style="display:none;margin-bottom:10px;"><span class="rarity-badge r-legendary" style="font-size:12px;padding:3px 10px;">🔥 限時紫金 UP 生效中！</span></div>
     <div id="oddsList"></div>
     <div style="text-align:left;background:var(--canvas);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--muted);margin:12px 0 14px;line-height:1.6;">
       <div>🎯 <b>10 抽保底</b>：每 10 扭內必出 🟣 史詩 或 👑 傳說大獎</div>
@@ -2249,17 +2170,6 @@ function playCapsuleCrackSound(rarity) {
   }
 }
 
-function playFakeoutUpgradeSound(targetRarity) {
-  // Electric zap + ascending miraculous fanfare!
-  playTone(190, 0.09, "sawtooth", 0, 0.11);
-  playTone(920, 0.08, "square", 0.05, 0.08);
-  playTone(260, 0.09, "sawtooth", 0.12, 0.10);
-  const notes = targetRarity === "legendary"
-    ? [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093]
-    : [440, 554.37, 659.25, 880, 1174.66, 1396.91];
-  notes.forEach((f, i) => playTone(f, 0.24, "triangle", 0.18 + i * 0.075, 0.11));
-}
-
 function toggleSound() {
   soundEnabled = !soundEnabled;
   localStorage.setItem("gacha_sound", soundEnabled ? "on" : "off");
@@ -2451,7 +2361,7 @@ function recomputeDemoState(st) {
     const w = items.reduce((s, p) => s + Math.max(1, Number(p.weight) || 1), 0);
     return { rarity: r, count: items.length, pct: totW > 0 ? Math.round((w / totW) * 1000) / 10 : 0 };
   });
-  const spinV = (st.vouchers || []).filter((v) => !String(v.code || "").startsWith("MYST-") && !String(v.note || "").startsWith("♻️ 3 張") && !String(v.note || "").startsWith("🎁 吉吉吉吉"));
+  const spinV = (st.vouchers || []).filter((v) => !String(v.note || "").startsWith("♻️ 3 張"));
   const sByR = { legendary: 0, epic: 0, rare: 0, common: 0 };
   const tMap = new Map();
   for (const v of spinV) {
@@ -2601,12 +2511,7 @@ function handleOfflineAction(p) {
     if (st.dailyFortune?.todayEntry?.date === today) return { ok: true, alreadyDrawn: true, entry: st.dailyFortune.todayEntry, state: st };
     const roll = Math.floor(Math.random() * 1000);
     let tier = "small", label = "🍀 小吉", emoji = "🍀", quote = "今日慢慢嚟唔使急，俊俊已經好叻啦 ✨", rewardText = "累積 7 日連簽送 +1 粒扭蛋幣！", bonusCoins = 0;
-    if (roll < 10) {
-      tier = "super"; label = "👑 吉吉吉吉"; emoji = "🌟";
-      quote = "超級歐氣大爆發！！送上神秘驚喜盲盒券一張，快去「🎟️ 兌換券包」拆開睇下！";
-      rewardText = "🎁 獲得「神秘驚喜盲盒券」×1";
-      st.vouchers.unshift({ id: Date.now(), code: "MYST-" + today.slice(5).replace("-", "") + "-DEMO", title: "🎁 吉吉吉吉・神秘驚喜盲盒券", emoji: "🎁", rarity: "legendary", description: "超級歐氣限定！快去拆開睇下裡面藏住咩神秘驚喜！✨", note: "🍀 吉吉吉吉簽到獲得！", drawn_by: currentActor, drawn_at: nowIso, redeemed_at: null });
-    } else if (roll < 150) {
+    if (roll < 150) {
       tier = "big"; label = "🌟 大吉"; emoji = "🌟"; quote = "大吉降臨！送你 +1 粒免費扭蛋幣！"; bonusCoins = 1; rewardText = "🥚 大吉即時獎勵：+1 粒扭蛋幣！";
       st.ledger.unshift({ id: Date.now(), delta: 1, reason: "🌟 每日歐氣簽到抽中「大吉」獎勵", source_type: "bonus", actor: currentActor, created_at: nowIso });
     } else if (roll < 500) {
@@ -2617,21 +2522,6 @@ function handleOfflineAction(p) {
     st.dailyFortune = { drawnToday: true, streak: nextStreak, todayEntry: entry };
     recomputeDemoState(st);
     return { ok: true, entry, state: st };
-  }
-  if (p.action === "open_mystery_voucher") {
-    const mv = st.vouchers.find((x) => x.id === p.id && !x.redeemed_at);
-    if (!mv) throw new Error("呢張神秘盲盒券已經拆開過啦！");
-    const epicP = st.prizes.filter((x) => x.active && x.rarity === "epic");
-    const legP = st.prizes.filter((x) => x.active && x.rarity === "legendary");
-    const hitGold = Math.random() < 0.1;
-    const pool = (hitGold && legP.length) ? legP : (epicP.length ? epicP : legP);
-    const chosen = pool[Math.floor(Math.random() * pool.length)] || st.prizes[0];
-    mv.redeemed_at = nowIso; mv.redeemed_by = "🎁 已拆開神秘盲盒";
-    const code = "HR-" + getHkDateStr(0).slice(5).replace("-", "") + "-" + Math.random().toString(16).slice(2, 6).toUpperCase();
-    const nv = { id: Date.now(), code, title: chosen.title, emoji: chosen.emoji, rarity: chosen.rarity, description: chosen.description, note: "🎁 吉吉吉吉神秘盲盒開出！", drawn_by: currentActor, drawn_at: nowIso, redeemed_at: null };
-    st.vouchers.unshift(nv);
-    recomputeDemoState(st);
-    return { ok: true, voucher: nv, isNewPokedexEntry: true, dexNo: "盲盒", state: st };
   }
   if (p.action === "redeem_voucher" || p.action === "unredeem_voucher") {
     const v = st.vouchers.find((x) => x.id === p.id);
@@ -3254,20 +3144,6 @@ function renderGachaTab() {
   const tenBtn = document.getElementById("spinTenBtn");
   if (tenBtn) tenBtn.disabled = spinningGacha || appState.coins < 9 || activeCount === 0;
 
-  // Render 🔥 Rate-Up Banner
-  const ru = appState.rateUp;
-  const ruBanner = document.getElementById("rateUpBanner");
-  if (ruBanner) {
-    ruBanner.classList.toggle("show", Boolean(ru && ru.active));
-    if (ru && ru.active) {
-      document.getElementById("rateUpTitle").textContent = ru.title || "🔥 限時紫金雙倍 UP！";
-      document.getElementById("rateUpChip").textContent = `紫／金 ×${ru.multiplier} UP`;
-      const descText = ru.description || "🟣 史詩與 👑 傳說權重限時提升中！";
-      const endText = ru.endsAt ? (ru.daysLeft === 0 ? `（⏰ 今日最後一日！）` : `（⏰ 至 ${ru.endsAt.slice(5)}）`) : "";
-      document.getElementById("rateUpSub").textContent = `${descText}${endText}`;
-    }
-  }
-
   // Render 🍀 Daily Fortune Card
   const df = appState.dailyFortune || { drawnToday: false, streak: 0, todayEntry: null };
   const fChip = document.getElementById("fortuneStreakChip");
@@ -3287,8 +3163,7 @@ function renderGachaTab() {
           <span class="muted-sm">已簽到 ✓</span>
         </div>
         <div style="font-size:13px;color:var(--ink);margin-bottom:5px;">${esc(e.quote)}</div>
-        <div style="font-size:12px;font-weight:800;color:#92400E;">${esc(e.rewardText)}</div>
-        ${e.tier === "super" ? `<button class="btn btn-berry btn-sm btn-full" style="margin-top:8px;" onclick="switchTab('vouchers')">🎁 去兌換券拆開神秘驚喜！</button>` : ""}`;
+        <div style="font-size:12px;font-weight:800;color:#92400E;">${esc(e.rewardText)}</div>`;
     } else {
       fBtn.style.display = "inline-flex";
       fBtn.disabled = false;
@@ -3390,12 +3265,6 @@ function openOddsModal() {
           </div>`;
       }).join("")
     : '<div class="empty-state">未有機率資料</div>';
-  const ruTag = document.getElementById("oddsRateUpTag");
-  if (ruTag) {
-    const ru = appState?.rateUp;
-    ruTag.style.display = ru && ru.active ? "block" : "none";
-    if (ru && ru.active) ruTag.firstElementChild.textContent = `🔥 ${ru.title}（紫／金權重 ×${ru.multiplier} 已計入下表！）`;
-  }
   document.getElementById("oddsFuseRule").innerHTML = `♻️ <b>3 合 1 合成</b>：綠×3→藍（${critPct}% 暴擊跳紫）、藍×3→紫（${critPct}% 跳金）、紫×3→<b>100% 傳說金</b>`;
   document.getElementById("oddsModal").classList.add("open");
 }
@@ -3437,9 +3306,7 @@ function openFortuneModal(entry) {
   document.getElementById("fortuneSlipTier").textContent = entry.label || "🍀 小吉";
   document.getElementById("fortuneSlipQuote").textContent = entry.quote || "";
   document.getElementById("fortuneSlipReward").textContent = entry.rewardText || "";
-  document.getElementById("fortuneSlipActions").innerHTML = entry.tier === "super"
-    ? `<div class="row2"><button class="btn btn-soft" onclick="closeFortuneModal()">遲啲拆</button><button class="btn btn-berry" onclick="closeFortuneModal();switchTab('vouchers');">🎁 去兌換券包拆開！</button></div>`
-    : `<button class="btn btn-berry btn-full" onclick="closeFortuneModal()">收好今日好運 ✨</button>`;
+  document.getElementById("fortuneSlipActions").innerHTML = `<button class="btn btn-berry btn-full" onclick="closeFortuneModal()">收好今日好運 ✨</button>`;
   document.getElementById("fortuneModal").classList.add("open");
 }
 function closeFortuneModal() { document.getElementById("fortuneModal").classList.remove("open"); }
@@ -3457,9 +3324,7 @@ async function drawDailyFortune() {
     appState = res.state;
     renderAll();
     const e = res.entry;
-    if (e?.tier === "super") {
-      playFakeoutUpgradeSound("legendary");
-    } else if (e?.bonusCoins > 0) {
+    if (e?.bonusCoins > 0) {
       playWinSound();
       bumpCoins();
     } else {
@@ -3469,24 +3334,6 @@ async function drawDailyFortune() {
   } catch (err) {
     btn.disabled = false;
     btn.textContent = "🎋 抽今日運勢籤（免費！）";
-    showToast("⚠️ " + err.message);
-  }
-}
-
-async function openMysteryVoucher(id) {
-  try {
-    playGachaSound();
-    const [res] = await Promise.all([
-      apiPost({ action: "open_mystery_voucher", id, actor: currentActor }),
-      new Promise((r) => setTimeout(r, 500)),
-    ]);
-    appState = res.state;
-    renderAll();
-    // 神秘盲盒必定開出紫或金，若開出 10% 傳說金可觸發 紫→金 反轉驚喜！
-    const actualR = res.voucher?.rarity === "legendary" ? "legendary" : "epic";
-    const displayR = actualR === "legendary" ? "epic" : "epic";
-    openCapsuleStage(res.voucher, res.isNewPokedexEntry, res.dexNo, { displayRarity: displayR });
-  } catch (err) {
     showToast("⚠️ " + err.message);
   }
 }
@@ -3505,21 +3352,6 @@ function openDexModal(idx) {
 }
 function closeDexModal() { document.getElementById("dexModal").classList.remove("open"); }
 
-function decideFakeoutDisplay(actualRarity, forceFakeout = false) {
-  // 規則：綠絕對唔會變藍；綠／藍有機會變紫；綠／藍／紫有機會變金！
-  if (actualRarity === "common" || actualRarity === "rare") return actualRarity;
-  if (actualRarity === "epic") {
-    if (!forceFakeout && Math.random() >= 0.40) return "epic";
-    return Math.random() < 0.5 ? "common" : "rare"; // 綠 或 藍 → 紫
-  }
-  if (actualRarity === "legendary") {
-    if (!forceFakeout && Math.random() >= 0.55) return "legendary";
-    const opts = ["common", "rare", "epic"]; // 綠、藍 或 紫 → 金
-    return opts[Math.floor(Math.random() * opts.length)];
-  }
-  return actualRarity;
-}
-
 function applyCapsuleVisualTheme(rarity, pillOverride = null) {
   const theme = RARITY_THEME[rarity] || RARITY_THEME.common;
   document.getElementById("capGradLight").setAttribute("stop-color", theme.light);
@@ -3531,34 +3363,28 @@ function applyCapsuleVisualTheme(rarity, pillOverride = null) {
 
 function openCapsuleStage(voucher, isNewDex = false, dexNo = null, opts = {}) {
   const actualR = RARITY_THEME[voucher.rarity] ? voucher.rarity : "common";
-  const displayR = opts.displayRarity && RARITY_THEME[opts.displayRarity]
-    ? opts.displayRarity
-    : decideFakeoutDisplay(actualR, Boolean(opts.forceFakeout));
-  const isFakeout = displayR !== actualR;
 
   pendingCapsuleReveal = {
     voucher, isNewDex, dexNo,
     rarity: actualR,
-    displayRarity: displayR,
-    isFakeout,
     pityTriggered: Boolean(opts.pityTriggered),
   };
   capsuleCracking = false;
 
   const modal = document.getElementById("capsuleStageModal");
-  modal.className = `capsule-stage-bg open rarity-${displayR}`;
-  applyCapsuleVisualTheme(displayR);
+  modal.className = `capsule-stage-bg open rarity-${actualR}`;
+  applyCapsuleVisualTheme(actualR);
 
   document.getElementById("capTapHint").textContent = "👆 輕點螢幕打開扭蛋！";
-  document.getElementById("capTapSub").textContent = displayR === "legendary"
+  document.getElementById("capTapSub").textContent = actualR === "legendary"
     ? "金光閃閃！撳任何位置拆開傳說大獎 ✨"
-    : displayR === "epic"
+    : actualR === "epic"
     ? "紫氣東來！撳任何位置拆開史詩驚喜 ✨"
     : "撳任何位置拆開睇下抽中咩獎勵 ✨";
   document.getElementById("capParticles").innerHTML = "";
 
-  playCapsuleDropSound(displayR);
-  try { if (navigator.vibrate) navigator.vibrate(displayR === "legendary" ? [40, 30, 50] : [25]); } catch (_) {}
+  playCapsuleDropSound(actualR);
+  try { if (navigator.vibrate) navigator.vibrate(actualR === "legendary" ? [40, 30, 50] : [25]); } catch (_) {}
 }
 
 function spawnCapsuleParticles(rarity, customEmojis = null, customCount = null) {
@@ -3591,49 +3417,11 @@ function spawnCapsuleParticles(rarity, customEmojis = null, customCount = null) 
 function crackOpenCapsule() {
   if (!pendingCapsuleReveal || capsuleCracking) return;
   capsuleCracking = true;
-  const { voucher, isNewDex, dexNo, rarity, isFakeout, pityTriggered } = pendingCapsuleReveal;
+  const { voucher, isNewDex, dexNo, rarity, pityTriggered } = pendingCapsuleReveal;
   const theme = RARITY_THEME[rarity] || RARITY_THEME.common;
   const modal = document.getElementById("capsuleStageModal");
 
-  // Phase 1: Intense shake & charge
   modal.classList.add("phase-charge");
-
-  if (isFakeout) {
-    // ⚡ Fake-out Upgrade: Green/Blue -> Intense Shake -> Lightning Morph -> Clear Purple/Gold Hold (1.45s) -> Burst!
-    playTone(300, 0.08, "triangle", 0, 0.08);
-    playTone(420, 0.08, "triangle", 0.12, 0.09);
-    playTone(540, 0.08, "triangle", 0.24, 0.10);
-
-    setTimeout(() => {
-      modal.className = `capsule-stage-bg open rarity-${rarity} phase-upgrade`;
-      const fromName = { common: "綠蛋", rare: "藍蛋", epic: "紫蛋" }[pendingCapsuleReveal.displayRarity] || "扭蛋";
-      const pillTxt = rarity === "legendary" ? "⚡ 奇蹟反轉！👑 傳說降臨！！！" : "⚡ 逆轉昇華！🟣 史詩扭蛋！！";
-      applyCapsuleVisualTheme(rarity, pillTxt);
-      document.getElementById("capTapSub").textContent = rarity === "legendary"
-        ? `哇！！${fromName}突然爆金光變咗傳說大獎！！`
-        : `哇！！${fromName}突然閃紫光升級做史詩驚喜！！`;
-      spawnCapsuleParticles(rarity, ["⚡", "✨", rarity === "legendary" ? "👑" : "🔮"], 24);
-      playFakeoutUpgradeSound(rarity);
-      try { if (navigator.vibrate) navigator.vibrate([55, 35, 65, 35, 110]); } catch (_) {}
-    }, 380);
-
-    setTimeout(() => {
-      modal.classList.remove("phase-upgrade");
-      modal.classList.add("phase-burst");
-      spawnCapsuleParticles(rarity);
-      try { if (navigator.vibrate) navigator.vibrate(theme.vibrate); } catch (_) {}
-    }, 1830);
-
-    setTimeout(() => {
-      modal.classList.remove("open", "phase-burst");
-      pendingCapsuleReveal = null;
-      capsuleCracking = false;
-      showRevealModal(voucher, isNewDex, dexNo, pityTriggered);
-    }, 2420);
-    return;
-  }
-
-  // Normal crack open
   playCapsuleCrackSound(rarity);
   setTimeout(() => {
     modal.classList.remove("phase-charge");
@@ -3653,7 +3441,7 @@ function crackOpenCapsule() {
 async function spinGacha() {
   if (spinningGacha) return;
   if (!appState || appState.coins < 1) {
-    showToast("扭蛋幣未夠呀～溫完一課或連續刷牙 5 日就儲到！");
+    showToast("扭蛋幣未夠呀～完成目標或連續刷牙 5 日就儲到！");
     return;
   }
   spinningGacha = true;
@@ -3675,9 +3463,8 @@ async function spinGacha() {
     ]);
 
     const actualR = RARITY_THEME[res.voucher?.rarity] ? res.voucher.rarity : "common";
-    const displayR = decideFakeoutDisplay(actualR, false);
     const droppedTop = document.getElementById("droppedEggTop");
-    if (droppedTop) droppedTop.setAttribute("fill", RARITY_THEME[displayR].main);
+    if (droppedTop) droppedTop.setAttribute("fill", RARITY_THEME[actualR].main);
 
     machine.classList.remove("shaking");
     machine.classList.add("dropped");
@@ -3691,7 +3478,7 @@ async function spinGacha() {
       machine.classList.remove("turning", "dropped");
       spinningGacha = false;
       renderGachaTab();
-      openCapsuleStage(res.voucher, res.isNewPokedexEntry, res.dexNo, { displayRarity: displayR, pityTriggered: res.pityTriggered });
+      openCapsuleStage(res.voucher, res.isNewPokedexEntry, res.dexNo, { pityTriggered: res.pityTriggered });
     }, 560);
   } catch (err) {
     machine.classList.remove("turning", "shaking", "dropped");
@@ -3766,16 +3553,13 @@ async function spinGachaTen() {
 function openMultiStage(results) {
   multiSlots = results.map((item, idx) => {
     const actualR = RARITY_THEME[item.voucher?.rarity] ? item.voucher.rarity : "common";
-    const displayR = decideFakeoutDisplay(actualR, false);
     return {
       idx,
       voucher: item.voucher,
       actualR,
-      displayR,
-      isFakeout: displayR !== actualR,
       isNew: Boolean(item.isNewPokedexEntry),
       pity: Boolean(item.pityTriggered),
-      state: "closed", // closed | charging | upgrading | opened
+      state: "closed", // closed | charging | opened
     };
   });
 
@@ -3788,35 +3572,30 @@ function openMultiStage(results) {
 
   renderMultiGrid();
   document.getElementById("multiStageModal").classList.add("open");
-  const topDisp = multiSlots.some((s) => s.displayR === "legendary") ? "legendary"
-    : multiSlots.some((s) => s.displayR === "epic") ? "epic"
-    : multiSlots.some((s) => s.displayR === "rare") ? "rare" : "common";
+  const topDisp = multiSlots.some((s) => s.actualR === "legendary") ? "legendary"
+    : multiSlots.some((s) => s.actualR === "epic") ? "epic"
+    : multiSlots.some((s) => s.actualR === "rare") ? "rare" : "common";
   playCapsuleDropSound(topDisp);
 }
 
 function buildMultiSlotInner(s) {
-  const showR = (s.state === "upgrading" || s.state === "opened") ? s.actualR : s.displayR;
-  const theme = RARITY_THEME[showR];
+  const theme = RARITY_THEME[s.actualR];
   const rm = RARITY_MAP[s.actualR];
   if (s.state === "opened") {
     return `
-      ${s.isFakeout ? `<span class="m-up-tag">⚡反轉</span>` : s.pity ? `<span class="m-up-tag" style="background:#7C3AED;">🎯保底</span>` : ""}
+      ${s.pity ? `<span class="m-up-tag" style="background:#7C3AED;">🎯保底</span>` : ""}
       ${s.isNew ? `<span class="m-new-tag">NEW</span>` : ""}
       <div class="m-res-emoji">${esc(s.voucher.emoji || "🎁")}</div>
       <div class="m-res-title">${esc(s.voucher.title)}</div>
       <span class="rarity-badge ${rm.cls}" style="font-size:10px;padding:1px 7px;margin:2px 0 0;">${rm.label}</span>`;
   }
-  const lbl = s.state === "upgrading"
-    ? (s.actualR === "legendary" ? "⚡ 變金啦！！" : "⚡ 變紫啦！！")
-    : `撳開 #${s.idx + 1}`;
-  return `${buildMiniCapSvg(theme.main)}<div class="m-tap-lbl">${lbl}</div>`;
+  return `${buildMiniCapSvg(theme.main)}<div class="m-tap-lbl">撳開 #${s.idx + 1}</div>`;
 }
 
 function getMultiSlotClass(s) {
-  const showR = (s.state === "upgrading" || s.state === "opened") ? s.actualR : s.displayR;
   if (s.state === "opened") return `m-slot opened r-${s.actualR}`;
-  const cls = s.state === "charging" ? "closed charging" : s.state === "upgrading" ? "closed upgrading" : "closed";
-  return `m-slot ${cls} r-${showR}`;
+  const cls = s.state === "charging" ? "closed charging" : "closed";
+  return `m-slot ${cls} r-${s.actualR}`;
 }
 
 function renderMultiGrid() {
@@ -3857,22 +3636,6 @@ function openMultiSlot(idx) {
   s.state = "charging";
   updateMultiSlotDOM(idx);
 
-  if (s.isFakeout) {
-    playTone(360, 0.08, "triangle", 0, 0.08);
-    setTimeout(() => {
-      s.state = "upgrading";
-      updateMultiSlotDOM(idx);
-      playFakeoutUpgradeSound(s.actualR);
-      try { if (navigator.vibrate) navigator.vibrate([45, 30, 75]); } catch (_) {}
-    }, 320);
-    setTimeout(() => {
-      s.state = "opened";
-      updateMultiSlotDOM(idx);
-      checkMultiAllOpened();
-    }, 1620);
-    return;
-  }
-
   playCapsuleCrackSound(s.actualR);
   setTimeout(() => {
     s.state = "opened";
@@ -3886,7 +3649,6 @@ function revealAllMultiSlots() {
   if (!closed.length) return;
   document.getElementById("multiRevealAllBtn").disabled = true;
 
-  // 全部未開嘅扭蛋統一震一次！
   closed.forEach((s) => {
     s.state = "charging";
     updateMultiSlotDOM(s.idx);
@@ -3895,28 +3657,12 @@ function revealAllMultiSlots() {
   const bestR = closed.some((s) => s.actualR === "legendary") ? "legendary"
     : closed.some((s) => s.actualR === "epic") ? "epic"
     : closed.some((s) => s.actualR === "rare") ? "rare" : "common";
-  const fakeouts = closed.filter((s) => s.isFakeout);
-  const normals = closed.filter((s) => !s.isFakeout);
 
-  if (fakeouts.length > 0) {
-    playTone(340, 0.08, "triangle", 0, 0.08);
-    setTimeout(() => {
-      normals.forEach((s) => { s.state = "opened"; updateMultiSlotDOM(s.idx); });
-      fakeouts.forEach((s) => { s.state = "upgrading"; updateMultiSlotDOM(s.idx); });
-      playFakeoutUpgradeSound(bestR);
-      try { if (navigator.vibrate) navigator.vibrate([50, 30, 80]); } catch (_) {}
-    }, 340);
-    setTimeout(() => {
-      fakeouts.forEach((s) => { s.state = "opened"; updateMultiSlotDOM(s.idx); });
-      checkMultiAllOpened();
-    }, 1680);
-  } else {
-    playCapsuleCrackSound(bestR);
-    setTimeout(() => {
-      closed.forEach((s) => { s.state = "opened"; updateMultiSlotDOM(s.idx); });
-      checkMultiAllOpened();
-    }, 320);
-  }
+  playCapsuleCrackSound(bestR);
+  setTimeout(() => {
+    closed.forEach((s) => { s.state = "opened"; updateMultiSlotDOM(s.idx); });
+    checkMultiAllOpened();
+  }, 320);
 }
 
 function closeMultiStage() {
@@ -4131,14 +3877,13 @@ function renderVouchersTab() {
   wrap.innerHTML = shown.map((v) => {
     const rm = RARITY_MAP[v.rarity] || RARITY_MAP.common;
     const isUsed = Boolean(v.redeemed_at);
-    const isMystery = String(v.code || "").startsWith("MYST-");
-    const isFusedOut = isUsed && (v.redeemed_by === "♻️ 3合1進化合成" || v.redeemed_by === "🎁 已拆開神秘盲盒");
-    const pickable = fuseMode && !isUsed && !isMystery && v.rarity === fuseTier;
+    const isFusedOut = isUsed && v.redeemed_by === "♻️ 3合1進化合成";
+    const pickable = fuseMode && !isUsed && v.rarity === fuseTier;
     const picked = fuseSelectedIds.includes(v.id);
     return `
-      <div class="ticket ${isMystery ? "mystery" : esc(v.rarity)} ${isUsed ? "redeemed" : ""} ${pickable ? "fuse-pickable" : ""} ${picked ? "fuse-selected" : ""}" ${pickable ? `onclick="toggleFusePick(${v.id})"` : ""}>
+      <div class="ticket ${esc(v.rarity)} ${isUsed ? "redeemed" : ""} ${pickable ? "fuse-pickable" : ""} ${picked ? "fuse-selected" : ""}" ${pickable ? `onclick="toggleFusePick(${v.id})"` : ""}>
         ${isUsed && !isFusedOut ? `<div class="ticket-seal-pos">${buildSealHtml(v.stamp_style || stampStyle, fmtDotDate(v.redeemed_at))}</div>` : ""}
-        ${isFusedOut ? `<div class="ticket-seal-pos"><div class="seal seal-rect" style="color:#6D28D9;border-color:#6D28D9;"><div class="s-main" style="font-size:13px;">${v.redeemed_by === "🎁 已拆開神秘盲盒" ? "🎁 已拆開" : "♻️ 已合成"}</div><div class="s-sub" style="border-color:#6D28D9;">${fmtDotDate(v.redeemed_at)}</div></div></div>` : ""}
+        ${isFusedOut ? `<div class="ticket-seal-pos"><div class="seal seal-rect" style="color:#6D28D9;border-color:#6D28D9;"><div class="s-main" style="font-size:13px;">♻️ 已合成</div><div class="s-sub" style="border-color:#6D28D9;">${fmtDotDate(v.redeemed_at)}</div></div></div>` : ""}
         <div class="ticket-top">
           <div class="ticket-emoji">${esc(v.emoji)}</div>
           <div class="ticket-body">
@@ -4150,15 +3895,13 @@ function renderVouchersTab() {
         <div class="ticket-divider"></div>
         <div class="ticket-foot">
           <div class="ticket-meta">
-            <span class="rarity-badge ${rm.cls}" style="margin-left:0;margin-right:4px;">${isMystery ? "🎁 神秘盲盒" : rm.label}</span>
+            <span class="rarity-badge ${rm.cls}" style="margin-left:0;margin-right:4px;">${rm.label}</span>
             #${esc(v.code)} · ${fmtHkShortDate(v.drawn_at)}
           </div>
           ${pickable
             ? `<button class="btn ${picked ? "btn-lavender" : "btn-soft"} btn-sm" onclick="event.stopPropagation();toggleFusePick(${v.id})">${picked ? "✓ 已揀" : "＋ 揀入合成"}</button>`
             : isFusedOut
-            ? `<span class="muted-sm">${v.redeemed_by === "🎁 已拆開神秘盲盒" ? "已開出紫／金大獎" : "已進化消耗"}</span>`
-            : isMystery && !isUsed
-            ? `<button class="btn btn-lavender btn-sm" onclick="openMysteryVoucher(${v.id})">🎁 拆開神秘驚喜！</button>`
+            ? `<span class="muted-sm">已進化消耗</span>`
             : isUsed
             ? `<button class="btn btn-soft btn-sm" onclick="unredeemVoucher(${v.id})">復原</button>`
             : `<button class="btn btn-berry btn-sm" onclick="openStampModal(${v.id})">🔴 蓋章兌換</button>`}

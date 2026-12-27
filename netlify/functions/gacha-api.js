@@ -1,6 +1,6 @@
 // 俊俊 & 思思 獎勵扭蛋機（思思出獎 → 俊俊抽獎）＋ 雙人刷牙仔（月曆／保護盾／5 日全勤自動獎扭蛋）API
 // 支援網頁跨機同步 + iPhone 捷徑 (Shortcuts) 一鍵刷牙打卡（format=text 回傳可直接顯示通知）
-// 註：獎池修改、思思加碼送幣與「必中秘密驚喜蛋」均由需密碼嘅 gacha-admin.js (admin.html) 專屬管理！
+// 註：獎池管理、思思送幣與俊俊保護盾由需密碼嘅 gacha-admin.js (admin.html) 專屬管理！
 
 const crypto = require("crypto");
 const { getSupabase } = require("./_supabase");
@@ -278,17 +278,10 @@ function computeBrushStats(logs, todayHk, bonusShieldsForMonth = 0) {
   };
 }
 
-function pickWeightedPrize(prizes, rateUp = null) {
+function pickWeightedPrize(prizes) {
   const active = (prizes || []).filter((p) => p.active);
   if (active.length === 0) return null;
-  const mult = rateUp && rateUp.active ? Math.max(1, Number(rateUp.multiplier) || 2) : 1;
-  const effWeight = (p) => {
-    const base = Math.max(1, Number(p.weight) || 1);
-    if (mult > 1 && (p.rarity === "epic" || p.rarity === "legendary")) {
-      return Math.max(1, Math.round(base * mult));
-    }
-    return base;
-  };
+  const effWeight = (p) => Math.max(1, Number(p.weight) || 1);
   const totalWeight = active.reduce((sum, p) => sum + effWeight(p), 0);
   let roll = crypto.randomInt(0, totalWeight);
   for (const p of active) {
@@ -296,38 +289,6 @@ function pickWeightedPrize(prizes, rateUp = null) {
     if (roll < 0) return p;
   }
   return active[active.length - 1];
-}
-
-function parseRateUp(raw, todayHk) {
-  const def = {
-    active: false,
-    enabled: false,
-    title: "🔥 俊俊返工加油・紫金雙倍 UP！",
-    description: "返工做嘢辛苦晒！限時紫金大獎機率加倍，放工即刻扭蛋慶祝 ✨",
-    multiplier: 2,
-    endsAt: "",
-  };
-  if (!raw) return def;
-  try {
-    const o = JSON.parse(raw);
-    const enabled = Boolean(o.active);
-    const endsAt = isValidDateStr(o.endsAt) ? o.endsAt : "";
-    const expired = Boolean(endsAt && todayHk > endsAt);
-    const multNum = Number(o.multiplier);
-    const multiplier = Number.isFinite(multNum) ? Math.max(1, Math.min(5, Math.round(multNum * 10) / 10)) : 2;
-    return {
-      active: enabled && !expired,
-      enabled,
-      expired,
-      title: String(o.title || def.title).trim().slice(0, 60) || def.title,
-      description: String(o.description || "").trim().slice(0, 120),
-      multiplier,
-      endsAt,
-      daysLeft: endsAt && !expired ? diffDays(todayHk, endsAt) : null,
-    };
-  } catch (_) {
-    return def;
-  }
 }
 
 function parseDailyFortune(raw, todayHk) {
@@ -432,7 +393,7 @@ async function fetchFullState(sb, now = new Date(), { includePrizes = false } = 
     sb
       .from("hr_app_settings")
       .select("key, value")
-      .in("key", ["brush_timer_sec", "brush_bonus_shields", "gacha_fuse_legendary_pct", "brush_tiers", "gacha_rate_up", "gacha_daily_fortune"]),
+      .in("key", ["brush_bonus_shields", "gacha_daily_fortune"]),
   ]);
 
   if (prizesRes.error) throw prizesRes.error;
@@ -442,14 +403,9 @@ async function fetchFullState(sb, now = new Date(), { includePrizes = false } = 
 
   const settingsMap = {};
   for (const row of (!settingsRes.error && settingsRes.data) || []) settingsMap[row.key] = row.value;
-  const timerRaw = settingsMap.brush_timer_sec ? Number(settingsMap.brush_timer_sec) : 120;
-  const timerSec = Number.isFinite(timerRaw) ? Math.max(20, Math.min(600, Math.round(timerRaw))) : 120;
-  const fuseRaw = settingsMap.gacha_fuse_legendary_pct !== undefined ? Number(settingsMap.gacha_fuse_legendary_pct) : 5;
-  const fuseLegendaryPct = Number.isFinite(fuseRaw) ? Math.max(0, Math.min(100, Math.round(fuseRaw))) : 5;
-  let brushTiers = DEFAULT_BRUSH_TIERS;
-  try {
-    if (settingsMap.brush_tiers) brushTiers = normalizeBrushTiers(JSON.parse(settingsMap.brush_tiers));
-  } catch (_) {}
+  const timerSec = 120;
+  const fuseLegendaryPct = 5;
+  const brushTiers = DEFAULT_BRUSH_TIERS;
   let bonusShieldsMap = {};
   try {
     const parsed = JSON.parse(settingsMap.brush_bonus_shields || "{}");
@@ -490,17 +446,10 @@ async function fetchFullState(sb, now = new Date(), { includePrizes = false } = 
   const activePrizes = allPrizes.filter((p) => p.active);
   const activePrizeCount = activePrizes.length;
 
-  const rateUp = parseRateUp(settingsMap.gacha_rate_up, hk.dateStr);
   const dailyFortune = parseDailyFortune(settingsMap.gacha_daily_fortune, hk.dateStr);
 
-  // ℹ️ 不劇透機率表：只按啟用中獎品嘅權重計算各稀有度百分比（如有雙倍 UP 活動會即時反映！）
-  const effW = (p) => {
-    const base = Math.max(1, Number(p.weight) || 1);
-    if (rateUp.active && (p.rarity === "epic" || p.rarity === "legendary")) {
-      return Math.max(1, Math.round(base * rateUp.multiplier));
-    }
-    return base;
-  };
+  // ℹ️ 不劇透機率表：只按啟用中獎品嘅權重計算各稀有度百分比
+  const effW = (p) => Math.max(1, Number(p.weight) || 1);
   const totalWeight = activePrizes.reduce((s, p) => s + effW(p), 0);
   const wByR = { common: 0, rare: 0, epic: 0, legendary: 0 };
   const cByR = { common: 0, rare: 0, epic: 0, legendary: 0 };
@@ -569,7 +518,6 @@ async function fetchFullState(sb, now = new Date(), { includePrizes = false } = 
   const secretMap = new Map();
   for (const v of vouchers) {
     if (matchedVoucherIds.has(v.id)) continue;
-    if (String(v.code || "").startsWith("MYST-")) continue; // 神秘盲盒外殼唔計入圖鑑
     const key = v.title;
     const prev = secretMap.get(key);
     if (!prev) {
@@ -604,13 +552,11 @@ async function fetchFullState(sb, now = new Date(), { includePrizes = false } = 
     secretUnlockedCount: spIdx,
   };
 
-  // 🎯 10 抽保底進度：計算距離上次抽中「🟣 史詩 / 👑 傳說」已連續抽咗幾多次（不計 3 合 1 合成及神秘盲盒）
+  // 🎯 10 抽保底進度：計算距離上次抽中「🟣 史詩 / 👑 傳說」已連續抽咗幾多次（不計 3 合 1 合成）
   const PITY_TARGET = 10;
   let pityCount = 0;
   for (const v of vouchers) {
-    if (String(v.code || "").startsWith("MYST-")) continue;
     if (String(v.note || "").startsWith("♻️ 3 張")) continue;
-    if (String(v.note || "").startsWith("🎁 吉吉吉吉")) continue;
     if (v.rarity === "epic" || v.rarity === "legendary") break;
     pityCount += 1;
     if (pityCount >= PITY_TARGET - 1) break;
@@ -622,10 +568,10 @@ async function fetchFullState(sb, now = new Date(), { includePrizes = false } = 
     isGuaranteedNext: pityCount >= PITY_TARGET - 1,
   };
 
-  // 🏅 思思抽卡戰績統計（只計真實獎品，不計神秘盲盒外殼）
-  const statVouchers = vouchers.filter((v) => !String(v.code || "").startsWith("MYST-"));
+  // 🏅 抽卡戰績統計
+  const statVouchers = vouchers;
   const spinOnlyVouchers = statVouchers.filter(
-    (v) => !String(v.note || "").startsWith("♻️ 3 張") && !String(v.note || "").startsWith("🎁 吉吉吉吉")
+    (v) => !String(v.note || "").startsWith("♻️ 3 張")
   );
   const sByR = { legendary: 0, epic: 0, rare: 0, common: 0 };
   const titleHits = new Map();
@@ -657,7 +603,6 @@ async function fetchFullState(sb, now = new Date(), { includePrizes = false } = 
     unusedVoucherCount,
     activePrizeCount,
     fuseLegendaryPct,
-    rateUp,
     dailyFortune: {
       drawnToday: dailyFortune.drawnToday,
       streak: dailyFortune.streak,
@@ -1106,7 +1051,7 @@ exports.handler = async (event) => {
     }
 
     // -------------------------------------------------------------------------
-    // 4. 扭蛋抽獎（優先檢查思思喺 admin.html 偷塞嘅「必中秘密驚喜蛋」！）
+    // 4. 扭蛋抽獎（單抽，含 10 抽保底）
     // -------------------------------------------------------------------------
     if (action === "spin") {
       const actor = String(pickCI(body, ["actor"]) || "俊俊").trim().slice(0, 24) || "俊俊";
@@ -1120,40 +1065,16 @@ exports.handler = async (event) => {
         });
       }
 
-      // Check if Luna queued a secret guaranteed egg in Admin!
-      const { data: secretEgg } = await sb
-        .from("hr_gacha_secret_eggs")
-        .select("*")
-        .is("consumed_at", null)
-        .order("created_at", { ascending: true })
-        .limit(1)
-        .maybeSingle();
-
+      const highPool = (preState.prizes || []).filter(
+        (p) => p.active && (p.rarity === "epic" || p.rarity === "legendary")
+      );
       let chosen = null;
-      let combinedNote = userNote;
       let pityTriggered = false;
-
-      if (secretEgg) {
-        chosen = {
-          id: secretEgg.prize_id || null,
-          title: secretEgg.title,
-          emoji: secretEgg.emoji || "💝",
-          rarity: secretEgg.rarity || "legendary",
-          description: secretEgg.description || "",
-        };
-        if (secretEgg.note) {
-          combinedNote = userNote ? `${userNote}｜💌 ${secretEgg.note}` : `💌 ${secretEgg.note}`;
-        }
+      if (preState.pity && preState.pity.isGuaranteedNext && highPool.length > 0) {
+        chosen = pickWeightedPrize(highPool);
+        pityTriggered = true;
       } else {
-        const highPool = (preState.prizes || []).filter(
-          (p) => p.active && (p.rarity === "epic" || p.rarity === "legendary")
-        );
-        if (preState.pity && preState.pity.isGuaranteedNext && highPool.length > 0) {
-          chosen = pickWeightedPrize(highPool, preState.rateUp);
-          pityTriggered = true;
-        } else {
-          chosen = pickWeightedPrize(preState.prizes, preState.rateUp);
-        }
+        chosen = pickWeightedPrize(preState.prizes);
       }
 
       if (!chosen) {
@@ -1180,23 +1101,16 @@ exports.handler = async (event) => {
           emoji: chosen.emoji || "🎁",
           rarity: chosen.rarity || "common",
           description: chosen.description || "",
-          note: combinedNote,
+          note: userNote,
           drawn_by: actor,
         })
         .select("*")
         .single();
       if (vErr) throw vErr;
 
-      if (secretEgg) {
-        await sb
-          .from("hr_gacha_secret_eggs")
-          .update({ consumed_at: now.toISOString(), voucher_id: voucher.id })
-          .eq("id", secretEgg.id);
-      }
-
       await sendGentlePush(
         sb,
-        `🥚 ${actor} 扭蛋抽中${secretEgg ? "你安排嘅驚喜蛋" : "獎勵"}！`,
+        `🥚 ${actor} 扭蛋抽中獎勵！`,
         `${voucher.emoji} ${voucher.title}${voucher.rarity === "legendary" ? "（👑 傳說大獎！）" : voucher.rarity === "epic" ? "（🟣 史詩驚喜！）" : ""}`,
         "/gacha.html?tab=vouchers",
         "思思"
@@ -1209,7 +1123,7 @@ exports.handler = async (event) => {
     }
 
     // -------------------------------------------------------------------------
-    // 4B. 十連抽（9 粒扭蛋幣抽 10 次！必計保底，自動優先消耗排隊中嘅秘密驚喜蛋）
+    // 4B. 十連抽（9 粒扭蛋幣抽 10 次！必計保底）
     // -------------------------------------------------------------------------
     if (action === "spin_10") {
       const actor = String(pickCI(body, ["actor"]) || "俊俊").trim().slice(0, 24) || "俊俊";
@@ -1229,15 +1143,6 @@ exports.handler = async (event) => {
       }
       const highPool = activePrizes.filter((p) => p.rarity === "epic" || p.rarity === "legendary");
 
-      // Fetch any queued secret eggs (up to 10)
-      const { data: queuedSecrets } = await sb
-        .from("hr_gacha_secret_eggs")
-        .select("*")
-        .is("consumed_at", null)
-        .order("created_at", { ascending: true })
-        .limit(10);
-      const secretQueue = [...(queuedSecrets || [])];
-
       // Track pre-existing titles so we know which ones are brand-new Pokédex discoveries!
       const knownTitles = new Set((preState.vouchers || []).map((v) => v.title));
       let runningPity = preState.pity ? preState.pity.count : 0;
@@ -1246,27 +1151,14 @@ exports.handler = async (event) => {
       const planned = [];
 
       for (let i = 0; i < 10; i++) {
-        const secretEgg = secretQueue.length > 0 ? secretQueue.shift() : null;
         let chosen = null;
-        let combinedNote = userNote;
         let pityTriggered = false;
 
-        if (secretEgg) {
-          chosen = {
-            id: secretEgg.prize_id || null,
-            title: secretEgg.title,
-            emoji: secretEgg.emoji || "💝",
-            rarity: secretEgg.rarity || "legendary",
-            description: secretEgg.description || "",
-          };
-          if (secretEgg.note) {
-            combinedNote = userNote ? `${userNote}｜💌 ${secretEgg.note}` : `💌 ${secretEgg.note}`;
-          }
-        } else if (runningPity >= 9 && highPool.length > 0) {
-          chosen = pickWeightedPrize(highPool, preState.rateUp);
+        if (runningPity >= 9 && highPool.length > 0) {
+          chosen = pickWeightedPrize(highPool);
           pityTriggered = true;
         } else {
-          chosen = pickWeightedPrize(activePrizes, preState.rateUp);
+          chosen = pickWeightedPrize(activePrizes);
         }
 
         if (chosen.rarity === "epic" || chosen.rarity === "legendary") runningPity = 0;
@@ -1282,9 +1174,8 @@ exports.handler = async (event) => {
           emoji: chosen.emoji || "🎁",
           rarity: chosen.rarity || "common",
           description: chosen.description || "",
-          note: combinedNote,
+          note: userNote,
           drawn_by: actor,
-          _secretId: secretEgg ? secretEgg.id : null,
           _pityTriggered: pityTriggered,
           _isNewDex: isNewDex,
         });
@@ -1308,22 +1199,12 @@ exports.handler = async (event) => {
       });
       if (coinErr) throw coinErr;
 
-      const insertRows = planned.map(({ _secretId, _pityTriggered, _isNewDex, ...row }) => row);
+      const insertRows = planned.map(({ _pityTriggered, _isNewDex, ...row }) => row);
       const { data: insertedVouchers, error: vErr } = await sb
         .from("hr_gacha_vouchers")
         .insert(insertRows)
         .select("*");
       if (vErr) throw vErr;
-
-      // Mark any consumed secret eggs
-      for (let i = 0; i < planned.length; i++) {
-        if (planned[i]._secretId && insertedVouchers[i]) {
-          await sb
-            .from("hr_gacha_secret_eggs")
-            .update({ consumed_at: now.toISOString(), voucher_id: insertedVouchers[i].id })
-            .eq("id", planned[i]._secretId);
-        }
-      }
 
       await sendGentlePush(
         sb,
@@ -1344,9 +1225,8 @@ exports.handler = async (event) => {
     }
 
     // -------------------------------------------------------------------------
-    // 4C. 每日免費「歐氣簽到」（小吉 50% / 中吉 35% / 大吉 14% / 吉吉吉吉 1%！）
+    // 4C. 每日免費「歐氣簽到」（小吉 50% / 中吉 35% / 大吉 15%）
     //     - 大吉即送 +1 粒扭蛋幣
-    //     - 吉吉吉吉 (1%) 送「🎁 神秘驚喜盲盒券」，兌換時自動開 90% 紫 / 10% 金！
     //     - 連續簽到滿 7 日自動送 +1 粒扭蛋幣
     // -------------------------------------------------------------------------
     if (action === "daily_fortune") {
@@ -1370,7 +1250,6 @@ exports.handler = async (event) => {
       let quote = "";
       let rewardText = "累積 7 日連簽即送 +1 粒扭蛋幣！";
       let bonusCoins = 0;
-      let mysteryVoucher = null;
 
       const smallQuotes = [
         "慢慢嚟唔使急，俊俊今日每做好一件事都已經好叻！",
@@ -1387,39 +1266,8 @@ exports.handler = async (event) => {
         "今日係幸運日！返工、抽蛋定拍拖都特別順心 ✨",
       ];
 
-      if (roll < 10) {
-        // 1% 吉吉吉吉！！（隱藏 90% 紫 / 10% 金規則，保留神秘驚喜）
-        tier = "super";
-        label = "👑 吉吉吉吉";
-        emoji = "🌟";
-        quote = "超級歐氣大爆發！！送上神秘驚喜盲盒券一張，快去「🎟️ 兌換券包」拆開睇下！";
-        rewardText = "🎁 獲得「神秘驚喜盲盒券」×1";
-        const mCode = "MYST-" + hk.dateStr.slice(5).replace("-", "") + "-" + crypto.randomBytes(2).toString("hex").toUpperCase();
-        const { data: mv, error: mvErr } = await sb
-          .from("hr_gacha_vouchers")
-          .insert({
-            code: mCode,
-            prize_id: null,
-            title: "🎁 吉吉吉吉・神秘驚喜盲盒券",
-            emoji: "🎁",
-            rarity: "legendary",
-            description: "超級歐氣限定！快去拆開睇下裡面藏住咩神秘驚喜！✨",
-            note: "🍀 吉吉吉吉簽到獲得！",
-            drawn_by: actor,
-          })
-          .select("*")
-          .single();
-        if (mvErr) throw mvErr;
-        mysteryVoucher = mv;
-        await sendGentlePush(
-          sb,
-          "👑 奇蹟！俊俊簽到抽中「吉吉吉吉」！！",
-          "歐氣大爆發！已自動送出「🎁 神秘驚喜盲盒券」去兌換券包！",
-          "/gacha.html?tab=vouchers",
-          "思思"
-        );
-      } else if (roll < 150) {
-        // 14% 大吉
+      if (roll < 150) {
+        // 15% 大吉
         tier = "big";
         label = "🌟 大吉";
         emoji = "🌟";
@@ -1474,7 +1322,6 @@ exports.handler = async (event) => {
         bonusCoins,
         streak: nextStreak,
         streakBonus,
-        hasMysteryVoucher: Boolean(mysteryVoucher),
         drawnBy: actor,
       };
       const nextHistory = [entry, ...parsed.history.filter((h) => h.date !== hk.dateStr)].slice(0, 30);
@@ -1488,89 +1335,7 @@ exports.handler = async (event) => {
       );
 
       const state = await fetchFullState(sb, now);
-      return jsonRes(200, { ok: true, entry, mysteryVoucher, state });
-    }
-
-    // -------------------------------------------------------------------------
-    // 4D. 拆開「🎁 吉吉吉吉・神秘驚喜盲盒券」：自動抽只有 🟣 史詩 (90%) / 👑 傳說 (10%) 嘅獎池！
-    // -------------------------------------------------------------------------
-    if (action === "open_mystery_voucher") {
-      const id = Number(pickCI(body, ["id", "voucherId", "voucher_id"]));
-      if (!Number.isFinite(id)) return jsonRes(400, { ok: false, error: "無效盲盒券編號" });
-      const actor = String(pickCI(body, ["actor"]) || "俊俊").trim().slice(0, 24) || "俊俊";
-
-      const { data: mVoucher, error: mErr } = await sb
-        .from("hr_gacha_vouchers")
-        .select("*")
-        .eq("id", id)
-        .is("redeemed_at", null)
-        .maybeSingle();
-      if (mErr) throw mErr;
-      if (!mVoucher || !String(mVoucher.code || "").startsWith("MYST-")) {
-        return jsonRes(400, { ok: false, error: "呢張神秘盲盒券已經拆開過或者唔存在啦！" });
-      }
-
-      const preState = await fetchFullState(sb, now, { includePrizes: true });
-      const activePrizes = (preState.prizes || []).filter((p) => p.active);
-      const epicPool = activePrizes.filter((p) => p.rarity === "epic");
-      const legPool = activePrizes.filter((p) => p.rarity === "legendary");
-
-      // 90% 🟣 史詩 / 10% 👑 傳說（如某一池暫時冇啟用獎品則自動退去另一高階池）
-      const hitGold = crypto.randomInt(0, 100) < 10;
-      let targetPool = hitGold ? legPool : epicPool;
-      if (!targetPool.length) targetPool = hitGold ? epicPool : legPool;
-      if (!targetPool.length) {
-        return jsonRes(400, { ok: false, error: "獎池暫時冇啟用中嘅史詩／傳說獎品，先請思思喺後台加返！" });
-      }
-
-      const chosen = pickWeightedPrize(targetPool);
-      const code = makeVoucherCode(preState.brush.todayHk);
-
-      // Mark mystery ticket opened
-      const { error: uErr } = await sb
-        .from("hr_gacha_vouchers")
-        .update({
-          redeemed_at: now.toISOString(),
-          redeemed_by: "🎁 已拆開神秘盲盒",
-        })
-        .eq("id", id)
-        .is("redeemed_at", null);
-      if (uErr) throw uErr;
-
-      const { data: voucher, error: vErr } = await sb
-        .from("hr_gacha_vouchers")
-        .insert({
-          code,
-          prize_id: chosen.id,
-          title: chosen.title,
-          emoji: chosen.emoji || "🎁",
-          rarity: chosen.rarity || "epic",
-          description: chosen.description || "",
-          note: "🎁 吉吉吉吉神秘盲盒開出！",
-          drawn_by: actor,
-        })
-        .select("*")
-        .single();
-      if (vErr) throw vErr;
-
-      await sendGentlePush(
-        sb,
-        `🎁 ${actor} 拆開咗吉吉吉吉神秘盲盒！`,
-        `開出${voucher.rarity === "legendary" ? "【10% 👑 傳說大獎！】" : "【🟣 史詩驚喜！】"}${voucher.emoji} ${voucher.title}`,
-        "/gacha.html?tab=vouchers",
-        "思思"
-      );
-
-      const state = await fetchFullState(sb, now);
-      const dexMatch = (state.pokedex || []).find((d) => d.unlocked && d.title === voucher.title);
-      const isNewPokedexEntry = Boolean(dexMatch && dexMatch.drawCount === 1);
-      return jsonRes(200, {
-        ok: true,
-        voucher,
-        isNewPokedexEntry,
-        dexNo: dexMatch?.dexNo || null,
-        state,
-      });
+      return jsonRes(200, { ok: true, entry, state });
     }
 
     // -------------------------------------------------------------------------

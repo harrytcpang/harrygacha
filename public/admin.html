@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>🌸 思思獎池後台</title>
+<title>🌸 思思後台（俊俊獎勵管理）</title>
 <meta name="robots" content="noindex, nofollow" />
 <style>
   :root { color-scheme: light dark; }
@@ -112,7 +112,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>🌸 思思獎池後台</h1>
+  <h1>🌸 思思後台（俊俊獎勵管理）</h1>
   <div id="status" class="status"></div>
 
   <div class="card">
@@ -121,6 +121,32 @@
       <input id="password" type="password" placeholder="輸入思思專屬密碼" autocomplete="current-password" />
       <button id="unlockBtn">開啟</button>
     </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🥚 思思愛心送扭蛋幣（自動推播俾俊俊）</div>
+    <div class="f-row">
+      <div style="flex:0 0 110px;">
+        <label style="margin-top:0">送幾粒</label>
+        <select id="gGiftDelta">
+          <option value="1">+1 粒</option>
+          <option value="2">+2 粒</option>
+          <option value="3">+3 粒</option>
+          <option value="5">+5 粒</option>
+        </select>
+      </div>
+      <div>
+        <label style="margin-top:0">送幣原因／鼓勵說話</label>
+        <input id="gGiftReason" type="text" placeholder="例如：俊俊今日返工辛苦啦，思思加碼！" />
+      </div>
+    </div>
+    <button id="gGiftBtn">🎁 送出扭蛋幣並通知俊俊</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🛡️ 俊俊刷牙保護盾管理（返還／加贈／重置）</div>
+    <div class="hint" style="margin-top:0;margin-bottom:10px;">萬一測試誤撳或者系統問題扣咗保護盾，可以喺度幫俊俊即刻返還 +1 個額度，或者清除本月保護盾標記！</div>
+    <div id="gShieldPanel" class="empty">打密碼撳「開啟」就會見到</div>
   </div>
 
   <div class="card">
@@ -206,17 +232,79 @@ async function gachaAdmin(op, extra = {}) {
   return out;
 }
 
-async function loadPrizes() {
+async function loadAll() {
   try {
     gachaData = await gachaAdmin("list");
-    renderPrizeList();
+    renderAll();
   } catch (e) {
     setStatus("載入唔到：" + e.message, "err");
   }
 }
 
-$("unlockBtn").addEventListener("click", () => { clearStatus(); loadPrizes(); });
-passwordEl.addEventListener("keydown", (e) => { if (e.key === "Enter") { clearStatus(); loadPrizes(); } });
+$("unlockBtn").addEventListener("click", () => { clearStatus(); loadAll(); });
+passwordEl.addEventListener("keydown", (e) => { if (e.key === "Enter") { clearStatus(); loadAll(); } });
+
+function renderAll() {
+  renderShieldPanel();
+  renderPrizeList();
+}
+
+function renderShieldPanel() {
+  const spEl = $("gShieldPanel");
+  const st = gachaData?.brush?.byPerson?.["俊俊"]?.stats || {};
+  const left = st.shieldsRemainingThisMonth ?? 1;
+  const quota = st.monthlyShieldQuota ?? 1;
+  const usedDates = (st.shieldedDatesThisMonth || []).join(", ");
+  spEl.className = "";
+  spEl.innerHTML = `
+    <div class="food-item" data-sperson="俊俊">
+      <div class="fe">🦁</div>
+      <div class="fm">
+        <div class="fn">俊俊 · 本月剩餘 ${left} / ${quota} 個保護盾</div>
+        <div class="meta">${usedDates ? "本月已用於：" + escapeHtml(usedDates) : "本月未有使用紀錄"}</div>
+        <div class="row-actions">
+          <button data-shact="grant">🛡️ +1 返還／送盾</button>
+          ${usedDates ? '<button data-shact="clear" class="del">🧹 清除本月盾牌標記</button>' : ""}
+        </div>
+      </div>
+    </div>`;
+}
+
+$("gShieldPanel").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-shact]");
+  if (!b) return;
+  const person = b.closest("[data-sperson]").dataset.sperson;
+  const act = b.dataset.shact;
+  try {
+    if (act === "grant") {
+      gachaData = await gachaAdmin("grantShield", { person, delta: 1 });
+      setStatus(`🛡️ 已為 ${person} 返還／增加 +1 個本月保護盾！`, "ok");
+    } else if (act === "clear") {
+      if (!confirm(`清除 ${person} 本月所有保護盾標記？（連勝會按實刷日重新計，額度即刻回復）`)) return;
+      gachaData = await gachaAdmin("clearMonthShields", { person });
+      setStatus(`🧹 已清除 ${person} 本月保護盾標記並回復額度！`, "ok");
+    }
+    renderAll();
+  } catch (err) {
+    setStatus("出錯：" + err.message, "err");
+  }
+});
+
+$("gGiftBtn").addEventListener("click", async () => {
+  const delta = Number($("gGiftDelta").value) || 1;
+  const reason = $("gGiftReason").value.trim() || "🌸 思思愛心加碼送扭蛋俾俊俊～";
+  $("gGiftBtn").disabled = true;
+  try {
+    gachaData = await gachaAdmin("giftCoins", { delta, reason });
+    $("gGiftReason").value = "";
+    renderAll();
+    setStatus(`🎁 已送出 +${delta} 粒扭蛋幣並推播通知俊俊（俊俊現有 ${gachaData.coins} 粒）`, "ok");
+  } catch (e) {
+    setStatus("出錯：" + e.message, "err");
+  } finally {
+    $("gGiftBtn").disabled = false;
+  }
+});
 
 function renderPrizeList() {
   const pEl = $("gPrizeList");
@@ -289,7 +377,7 @@ $("gAddPrizeBtn").addEventListener("click", async () => {
       description: $("gNewDesc").value.trim(),
     });
     resetPrizeForm();
-    renderPrizeList();
+    renderAll();
     setStatus(isEdit ? `✅ 已更新獎品：${title}` : `✅ 已加入獎池：${title}`, "ok");
   } catch (e) {
     setStatus("出錯：" + e.message, "err");
@@ -319,7 +407,7 @@ $("gPrizeList").addEventListener("click", async (e) => {
       });
       const rNames = { common: "🟢 普通", rare: "🔵 稀有", epic: "🟣 史詩", legendary: "👑 傳說" };
       setStatus(`已將「${p.title}」改為 ${rNames[nextR] || nextR}（權重 ${nextW}）！`, "ok");
-      renderPrizeList();
+      renderAll();
     } else if (b.dataset.gact === "moveUp" || b.dataset.gact === "moveDown") {
       const list = [...(gachaData?.prizes || [])];
       const idx = list.findIndex((x) => x.id === id);
@@ -328,7 +416,7 @@ $("gPrizeList").addEventListener("click", async (e) => {
       [list[idx], list[swapIdx]] = [list[swapIdx], list[idx]];
       gachaData = await gachaAdmin("reorderPrizes", { orderedIds: list.map((x) => x.id) });
       setStatus("✅ 已更新獎池及圖鑑排序！", "ok");
-      renderPrizeList();
+      renderAll();
     } else if (b.dataset.gact === "editPrize") {
       editingPrizeId = p.id;
       $("gPrizeEditBanner").textContent = `✏️ 編輯緊獎品：${p.emoji} ${p.title}`;
@@ -345,13 +433,13 @@ $("gPrizeList").addEventListener("click", async (e) => {
     } else if (b.dataset.gact === "togglePrize") {
       gachaData = await gachaAdmin("togglePrize", { id, active: !p.active });
       setStatus(p.active ? "已暫停獎品" : "已重新啟用獎品", "ok");
-      renderPrizeList();
+      renderAll();
     } else if (b.dataset.gact === "delPrize") {
       if (!confirm(`從獎池刪除「${p.title}」？`)) return;
       gachaData = await gachaAdmin("deletePrize", { id });
       if (editingPrizeId === id) resetPrizeForm();
       setStatus("已從獎池移除", "ok");
-      renderPrizeList();
+      renderAll();
     }
   } catch (err) {
     setStatus("出錯：" + err.message, "err");
@@ -359,7 +447,7 @@ $("gPrizeList").addEventListener("click", async (e) => {
 });
 
 (async function init() {
-  if (passwordEl.value) await loadPrizes();
+  if (passwordEl.value) await loadAll();
 })();
 </script>
 </body>
