@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>🌸 思思後台（俊俊獎勵管理）</title>
+<title>🌸 思思獎池後台</title>
 <meta name="robots" content="noindex, nofollow" />
 <style>
   :root { color-scheme: light dark; }
@@ -26,9 +26,9 @@
     padding: 18px;
     margin-bottom: 16px;
   }
-  .card-title { font-size: 15px; font-weight: 700; margin: 0 0 12px; }
-  label { display: block; font-size: 13px; color: #888; margin: 14px 0 6px; }
-  input, textarea, select {
+  .card-title { font-size: 15.5px; font-weight: 700; margin: 0 0 10px; }
+  label { display: block; font-size: 13px; color: #888; margin: 12px 0 6px; }
+  input, select {
     width: 100%;
     padding: 11px 12px;
     border-radius: 10px;
@@ -38,21 +38,19 @@
     background: #fff;
     color: inherit;
   }
-  textarea { resize: vertical; min-height: 110px; }
-  input[type="color"] { padding: 2px; height: 40px; width: 52px; flex: none; }
   button {
     width: 100%;
     padding: 13px;
     border-radius: 12px;
     border: none;
-    font-size: 16px;
+    font-size: 15.5px;
     font-weight: 600;
     cursor: pointer;
-    margin-top: 16px;
-    background: #F5A623;
-    color: #1a1a1a;
+    margin-top: 14px;
+    background: #E85D75;
+    color: #fff;
   }
-  button:disabled { background: #ddd; color: #999; }
+  button:disabled { background: #ddd; color: #999; cursor: not-allowed; }
   button.secondary { background: #f0f0f0; color: #333; margin-top: 10px; }
   .status {
     font-size: 14px;
@@ -64,582 +62,123 @@
   .status.show { display: block; }
   .status.ok { background: #e6f7ed; color: #0a7a3d; }
   .status.err { background: #fdecea; color: #c0392b; }
-  .hint { font-size: 12px; color: #999; margin-top: 6px; line-height: 1.5; }
+  .hint { font-size: 12.5px; color: #888; margin-top: 6px; line-height: 1.5; }
   .pw-row { display: flex; gap: 8px; }
   .pw-row button { width: auto; margin: 0; padding: 0 18px; font-size: 15px; white-space: nowrap; flex: none; }
-  .check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: inherit; margin-top: 14px; }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: inherit; margin: 0 0 10px; }
   .check input { width: auto; }
   [hidden] { display: none !important; }
 
-  /* 糧食 */
   .f-row { display: flex; gap: 8px; }
   .f-row > * { flex: 1; min-width: 0; }
   .f-row .f-emoji-in { flex: 0 0 64px; text-align: center; }
+
   .food-item { display: flex; gap: 10px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #eee; font-size: 14px; }
   .food-item:last-child { border-bottom: none; }
-  .food-item .fe { font-size: 24px; width: 30px; text-align: center; flex: none; }
+  .food-item .fe { font-size: 24px; width: 32px; text-align: center; flex: none; }
   .food-item .fm { flex: 1; min-width: 0; }
   .food-item .fn { font-weight: 600; font-size: 15px; }
-  .food-item .meta { font-size: 12px; color: #999; margin-top: 2px; }
-  .food-item .when { font-weight: 600; color: #0a7a3d; }
-  .food-item.soon .when { color: #d17f00; }
-  .food-item.expired .when { color: #e5484d; }
-  .stats { display: flex; gap: 8px; margin-bottom: 12px; }
-  .stat { flex: 1; background: #f7f7f7; border-radius: 10px; padding: 10px; text-align: center; }
-  .stat b { display: block; font-size: 20px; }
-  .stat span { font-size: 12px; color: #888; }
-  .stat.bad b { color: #e5484d; }
-  .over { color: #e5484d; font-weight: 600; }
-  .cat-row { display: grid; grid-template-columns: 52px 1fr; gap: 6px 8px; padding: 10px 0; border-bottom: 1px solid #eee; align-items: center; }
-  .cat-row:last-child { border-bottom: none; }
-  .cat-row .cat-sub { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-  .cat-row .cat-sub select, .cat-row .cat-sub input { width: auto; flex: 1; min-width: 80px; padding: 8px; font-size: 14px; }
-  .cat-row input.cat-emoji { text-align: center; padding: 8px 4px; }
-  .cat-group { font-size: 12px; font-weight: 700; color: #999; margin: 14px 0 0; }
-  .cat-group:first-child { margin-top: 0; }
+  .food-item .meta { font-size: 12.5px; color: #888; margin-top: 2px; }
 
-  /* Tabs */
-  .tabs {
-    display: flex;
-    gap: 4px;
-    background: #efefef;
-    padding: 4px;
-    border-radius: 12px;
-    margin-bottom: 16px;
-    position: sticky;
-    top: 8px;
-    z-index: 5;
-  }
-  .tabs button {
-    flex: 1;
-    margin: 0;
-    padding: 9px 2px;
-    font-size: 13px;
-    background: transparent;
-    color: #666;
-    border-radius: 9px;
-  }
-  .tabs button.active { background: #fff; color: #1a1a1a; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
-  .count { font-size: 11px; color: #999; margin-left: 2px; }
-
-  /* 標籤 */
-  .tag {
-    display: inline-block;
-    font-size: 11px;
-    font-weight: 600;
-    padding: 2px 8px;
-    border-radius: 999px;
-  }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip-btn {
-    width: auto;
-    margin: 0;
-    padding: 6px 12px;
-    font-size: 13px;
-    font-weight: 600;
-    border-radius: 999px;
-    background: #f0f0f0;
-    color: #555;
-    border: 2px solid transparent !important;
-  }
-  .chip-btn.active { border-color: #1a1a1a !important; }
-
-  /* 公告列表 */
-  .notice-item { padding: 12px 0; border-bottom: 1px solid #eee; font-size: 14px; }
-  .notice-item:last-child { border-bottom: none; }
-  .notice-item .t { font-weight: 600; font-size: 15px; margin-top: 4px; }
-  .notice-item .b { margin-top: 4px; }
-  .b ul { margin: 2px 0; padding-left: 20px; }
-  .b li { margin: 2px 0; }
-  .b .gap { height: 8px; }
-  .notice-item .meta { font-size: 12px; color: #999; margin-top: 4px; }
-  .notice-item .link { font-size: 12px; color: #d17f00; word-break: break-all; margin-top: 2px; }
   .row-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .row-actions button, .mini {
+  .row-actions button {
     width: auto;
     margin: 0;
-    padding: 6px 12px;
-    font-size: 13px;
+    padding: 6px 11px;
+    font-size: 12.5px;
     font-weight: 500;
     border-radius: 8px;
     background: #f0f0f0;
     color: #333;
   }
-  .row-actions button.del, .mini.del { background: transparent; color: #c0392b; border: 1px solid #f0c4be; }
-  .month { font-size: 12px; font-weight: 700; color: #999; margin: 16px 0 2px; }
-  .month:first-child { margin-top: 0; }
-  .empty { font-size: 14px; color: #999; text-align: center; padding: 12px 0; }
-  .editing-banner { background: #fff4e5; color: #a15c00; border-radius: 10px; padding: 10px 14px; font-size: 14px; margin-bottom: 4px; }
-  .btn-row { display: flex; gap: 8px; }
-  .btn-row button { margin-top: 16px; }
-  .btn-row button.secondary { flex: 0 0 34%; }
+  .row-actions button.del { background: transparent; color: #c0392b; border: 1px solid #f0c4be; }
 
-  /* 設定 */
-  .tag-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #eee; flex-wrap: wrap; }
-  .tag-row:last-child { border-bottom: none; }
-  .tag-row input[type="text"] { flex: 1; min-width: 120px; }
-  .tag-row .check { margin: 0; font-size: 13px; flex-basis: 100%; }
-  details.tpl { border-bottom: 1px solid #eee; }
-  details.tpl:last-of-type { border-bottom: none; }
-  details.tpl > summary { padding: 10px 0; cursor: pointer; font-weight: 600; font-size: 14px; list-style: none; }
-  details.tpl > summary::-webkit-details-marker { display: none; }
-  details.tpl > summary::before { content: "› "; color: #bbb; }
-  details.tpl[open] > summary::before { content: "⌄ "; }
-  .tpl-body { padding-bottom: 14px; }
-  .sub-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #eee; }
-  .sub-row:last-child { border-bottom: none; }
-  .sub-row .s-main { flex: 1; min-width: 0; font-size: 14px; }
-  .sub-row .s-main .meta { font-size: 12px; color: #999; margin-top: 2px; }
-  .icon-preview { display: flex; align-items: flex-end; gap: 14px; margin: 6px 0; }
-  .icon-preview img { border-radius: 22%; border: 1px solid #eee; background: #fff; }
-  details.settings-fold > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; font-size: 16px; font-weight: 700; }
-  details.settings-fold > summary::-webkit-details-marker { display: none; }
-  details.settings-fold > summary::after { content: "▸"; font-size: 14px; color: #999; transition: transform .15s; }
-  details.settings-fold[open] > summary::after { content: "▾"; }
-  details.settings-fold[open] > summary { margin-bottom: 12px; }
-  .fold-bar { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 10px; }
-  .fold-bar button { width: auto; margin: 0; padding: 6px 12px; font-size: 12.5px; }
+  .empty { font-size: 14px; color: #999; text-align: center; padding: 14px 0; }
+  .editing-banner { background: #fff4e5; color: #a15c00; border-radius: 10px; padding: 10px 14px; font-size: 14px; margin-bottom: 10px; }
+  .btn-row { display: flex; gap: 8px; }
+  .btn-row button { margin-top: 14px; }
+  .btn-row button.secondary { flex: 0 0 36%; }
 
   @media (prefers-color-scheme: dark) {
     body { background: #121212; color: #f0f0f0; }
     .card { background: #1e1e1e; border-color: #333; }
-    input, textarea, select { background: #2a2a2a; color: #f0f0f0; border-color: #444; }
-    .tabs { background: #222; }
-    .tabs button { color: #aaa; }
-    .tabs button.active { background: #3a3a3a; color: #f0f0f0; }
-    button.secondary, .row-actions button, .mini, .chip-btn { background: #2e2e2e; color: #ddd; }
-    .row-actions button.del, .mini.del { background: transparent; color: #f08a7e; border-color: #5a2a25; }
-    .chip-btn.active { border-color: #f0f0f0 !important; }
-    .notice-item, .tag-row, details.tpl, .sub-row, .food-item, .cat-row { border-color: #333; }
-    .stat { background: #2a2a2a; }
+    input, select { background: #2a2a2a; color: #f0f0f0; border-color: #444; }
+    button.secondary, .row-actions button { background: #2e2e2e; color: #ddd; }
+    .row-actions button.del { background: transparent; color: #f08a7e; border-color: #5a2a25; }
+    .food-item { border-color: #333; }
     .editing-banner { background: #3a2a10; color: #f5c16c; }
-    .icon-preview img { border-color: #333; }
   }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>🌸 思思後台（俊俊獎勵管理）</h1>
+  <h1>🌸 思思獎池後台</h1>
   <div id="status" class="status"></div>
 
   <div class="card">
-    <label style="margin-top:0">密碼</label>
+    <label style="margin-top:0">後台密碼</label>
     <div class="pw-row">
-      <input id="password" type="password" placeholder="Admin 密碼" autocomplete="current-password" />
+      <input id="password" type="password" placeholder="輸入思思專屬密碼" autocomplete="current-password" />
       <button id="unlockBtn">開啟</button>
     </div>
   </div>
 
-  <nav class="tabs">
-    <button data-tab="compose">📝 發佈</button>
-    <button data-tab="live">📋 公告<span class="count" id="cLive"></span></button>
-    <button data-tab="archive">🗄️ 封存<span class="count" id="cArch"></span></button>
-    <button data-tab="gacha">🥚 扭蛋<span class="count" id="cGacha"></span></button>
-    <button data-tab="settings">⚙️ 設定</button>
-  </nav>
-
-  <!-- 發佈 -->
-  <section id="tab-compose">
-    <div class="card">
-      <div id="editingBanner" class="editing-banner" hidden></div>
-
-      <label style="margin-top:0">用模板</label>
-      <select id="templateSel"><option value="">（唔用模板）</option></select>
-
-      <label>標籤</label>
-      <div id="tagPicker" class="chips"></div>
-
-      <label>標題</label>
-      <input id="title" type="text" placeholder="例如：Articulate v2.5.1 has been released!" />
-      <div id="versionHint" class="hint" hidden></div>
-
-      <label>內容</label>
-      <textarea id="body" placeholder="改咗啲咩 / 幾時停水 / ..."></textarea>
-
-      <label>連結（可留空，撳通知會開呢個網址）</label>
-      <input id="url" type="text" placeholder="https://..." />
-
-      <label>有效期至（可留空 = 永久；過咗呢日會自動搬去「封存」）</label>
-      <input id="expiresAt" type="date" />
-
-      <label class="check"><input id="pinned" type="checkbox" /> 📌 置頂（一直放喺公告板最頂）</label>
-
-      <label class="check" id="resendRow" hidden><input id="resend" type="checkbox" /> 改完再推送一次通知</label>
-
-      <div class="btn-row">
-        <button id="sendBtn">發送俾所有人</button>
-        <button id="saveTplBtn" class="secondary">存做模板</button>
-      </div>
-      <button id="cancelEditBtn" class="secondary" hidden>取消編輯</button>
+  <div class="card">
+    <div class="card-title">🎁 扭蛋獎池管理（僅思思可見＆修改）</div>
+    <div class="hint" style="margin-top:0;margin-bottom:8px;">
+      撳 🟢 / 🔵 / 🟣 / 👑 一鍵切換稀有度，撳 ⬆️ / ⬇️ 改獎池及圖鑑順序，或者撳「✏️ 編輯」修改獎品內容！
     </div>
-  </section>
+    <label class="check">
+      <input id="gAutoWeight" type="checkbox" checked />
+      切換稀有度時自動套用預設權重（🟢16 / 🔵10 / 🟣6 / 👑3）
+    </label>
 
-  <!-- 公告（而家公告板見到嘅） -->
-  <section id="tab-live" hidden>
-    <div class="card"><div id="liveList" class="empty">打密碼撳「開啟」先會見到</div></div>
-  </section>
+    <div id="gPrizeList" class="empty">打密碼撳「開啟」就會見到獎池 ✨</div>
 
-  <!-- 封存 -->
-  <section id="tab-archive" hidden>
-    <div class="card">
-      <div id="archTags" class="chips"></div>
-      <input id="archSearch" type="search" placeholder="搵標題或內容，例如 v2.4" style="margin-top:10px" />
-      <button id="exportBtn" class="secondary">⬇️ 匯出版本紀錄（Markdown）</button>
-      <div class="hint">會匯出上面揀咗嘅標籤嘅所有公告，包括而家仲喺公告板上面嘅，由新到舊排。</div>
-    </div>
-    <div class="card"><div id="archList" class="empty">打密碼撳「開啟」先會見到</div></div>
-  </section>
-
-  <!-- 糧食 -->
-  <section id="tab-food" hidden>
-    <div class="card">
-      <div id="foodEditBanner" class="editing-banner" hidden></div>
-      <div class="card-title" id="foodFormTitle">🛒 入貨</div>
-
-      <label style="margin-top:0">揀食物（由糧食資料庫）</label>
-      <select id="fCatalog"></select>
-
-      <label>名同 Emoji（可以改，例如將「葉菜」改做「菜心」）</label>
+    <div style="border-top:1px solid #eee;margin-top:14px;padding-top:14px;">
+      <div id="gPrizeEditBanner" class="editing-banner" hidden></div>
+      <div id="gPrizeFormHeading" style="font-weight:700;font-size:14.5px;margin-bottom:6px;">➕ 新增獎品</div>
       <div class="f-row">
-        <input id="fEmoji" class="f-emoji-in" type="text" value="🍽️" />
-        <input id="fName" type="text" placeholder="例如：菜心" />
+        <input id="gNewEmoji" class="f-emoji-in" type="text" value="🎁" />
+        <input id="gNewTitle" type="text" placeholder="獎品名稱" />
       </div>
-
       <div class="f-row">
         <div>
-          <label>數量</label>
-          <input id="fQty" type="number" inputmode="numeric" min="1" value="1" />
-        </div>
-        <div>
-          <label>放邊度</label>
-          <select id="fStorage"><option>雪櫃</option><option>冰格</option><option>室溫</option></select>
-        </div>
-      </div>
-
-      <div class="f-row">
-        <div>
-          <label>買咗日期</label>
-          <input id="fBought" type="date" />
-        </div>
-        <div>
-          <label>過期日（撳開日曆揀）</label>
-          <input id="fExpires" type="date" />
-        </div>
-      </div>
-      <div id="fHint" class="hint"></div>
-
-      <label>備註（可留空）</label>
-      <input id="fNote" type="text" placeholder="例如：思思話要煮湯" />
-
-      <div class="btn-row">
-        <button id="fSaveBtn">入貨</button>
-        <button id="fCancelBtn" class="secondary" hidden>取消編輯</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">🧊 屋企而家有</div>
-      <div id="fActiveList" class="empty">打密碼撳「開啟」先會見到</div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">🧾 紀錄</div>
-      <div id="fStats" class="stats"></div>
-      <div id="fLogFilter" class="chips"></div>
-      <div id="fLogList" style="margin-top:10px"></div>
-    </div>
-  </section>
-
-  <!-- 扭蛋（思思專屬：秘密驚喜蛋 / 送幣 / 獎池管理） -->
-  <section id="tab-gacha" hidden>
-    <div class="card">
-      <div class="card-title">📊 俊俊扭蛋 & 刷牙概況</div>
-      <div id="gStats" class="stats">
-        <div class="stat"><b>—</b><span>扭蛋幣</span></div>
-        <div class="stat"><b>—</b><span>待抽驚喜蛋</span></div>
-        <div class="stat"><b>—</b><span>俊俊連刷</span></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">💝 偷塞「必中秘密驚喜蛋」（俊俊完全睇唔到）</div>
-      <div class="hint" style="margin-top:0;margin-bottom:8px;">排隊中嘅秘密蛋會喺俊俊下一次扭蛋時優先跌出，佢以為係好運抽中隱藏大獎 ✨</div>
-
-      <label style="margin-top:0">快速由獎池預填（可留空直接自訂隱藏大獎）</label>
-      <select id="gSecretPreset"><option value="">（自己寫一個特別驚喜）</option></select>
-
-      <label>驚喜大獎名稱 & Emoji</label>
-      <div class="f-row">
-        <input id="gSecretEmoji" class="f-emoji-in" type="text" value="💝" />
-        <input id="gSecretTitle" type="text" placeholder="例如：辛苦返工大餐／神秘小禮物！" />
-      </div>
-
-      <label>稀有度光環</label>
-      <select id="gSecretRarity">
-        <option value="legendary" selected>👑 傳說大獎（黃金色）</option>
-        <option value="epic">🟣 史詩驚喜（紫色）</option>
-        <option value="rare">🔵 稀有驚喜（藍色）</option>
-        <option value="common">🟢 普通甜蜜（綠色）</option>
-      </select>
-
-      <label>獎品說明（可選）</label>
-      <input id="gSecretDesc" type="text" placeholder="例如：辛苦俊俊返工做嘢啦，由思思全數請客！" />
-
-      <label>思思悄悄話（抽中時彈出，並印喺兌換券上）</label>
-      <input id="gSecretNote" type="text" placeholder="例如：辛苦晒最叻嘅俊俊，永遠支持你！" />
-
-      <button id="gQueueSecretBtn">💝 偷塞入扭蛋機（俊俊下次必中！）</button>
-
-      <div style="margin-top:16px;font-size:13px;font-weight:700;color:#888;">排隊中 & 已抽出嘅秘密驚喜蛋</div>
-      <div id="gSecretList" class="empty">打密碼撳「開啟」先會見到</div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">⏱️ 刷牙計時器時間設定（自動除 4 區）</div>
-      <div class="hint" style="margin-top:0;margin-bottom:8px;">只有後台可以改總秒數，前台會自動平分俾 <b>左上 / 右上 / 左下 / 右下</b> 4 區倒數，刷完自動幫佢打埋卡！</div>
-      <div class="chips" id="gTimerPresets" style="margin-bottom:10px;">
-        <button type="button" class="chip-btn" data-tsec="90">90 秒（1.5 分）</button>
-        <button type="button" class="chip-btn" data-tsec="120">120 秒（2 分）</button>
-        <button type="button" class="chip-btn" data-tsec="150">150 秒（2.5 分）</button>
-        <button type="button" class="chip-btn" data-tsec="180">180 秒（3 分）</button>
-        <button type="button" class="chip-btn" data-tsec="240">240 秒（4 分）</button>
-      </div>
-      <label style="margin-top:0">自訂總秒數（20 – 600 秒）</label>
-      <input id="gTimerSec" type="number" inputmode="numeric" min="20" max="600" value="120" />
-      <div id="gTimerPreview" class="hint">自動分成 4 區：左上 30 秒・右上 30 秒・左下 30 秒・右下 30 秒</div>
-      <button id="gSaveTimerBtn" class="secondary">💾 儲存刷牙計時器時間</button>
-    </div>
-
-    <div class="card">
-      <div class="card-title">🔥 限時「紫金雙倍 UP 活動卡池」設定</div>
-      <div class="hint" style="margin-top:0;margin-bottom:8px;">搞掂大 Project／節日／返工辛苦完一鍵套用預設，或者自由填寫活動標題同說明！開啟後前台扭蛋機頂部即彈橫幅並加倍 🟣 史詩＆👑 傳說權重。</div>
-      <label class="check" style="margin:0 0 10px;"><input id="gRateUpActive" type="checkbox" /> <b>啟用限時紫金 UP 活動</b></label>
-      <div class="chips" id="gRateUpPresets" style="margin-bottom:10px;">
-        <button type="button" class="chip-btn" data-rup="work">💼 返工應援</button>
-        <button type="button" class="chip-btn" data-rup="holiday">🎉 節日慶典</button>
-        <button type="button" class="chip-btn" data-rup="project">🏗️ Project 達標</button>
-      </div>
-      <label style="margin-top:0">活動橫幅標題</label>
-      <input id="gRateUpTitle" type="text" placeholder="例如：🔥 俊俊返工加油・紫金雙倍 UP！" value="🔥 俊俊返工加油・紫金雙倍 UP！" />
-      <label>活動說明 Description（顯示喺橫幅標題下面，可自由修改）</label>
-      <input id="gRateUpDesc" type="text" placeholder="例如：返工做嘢辛苦晒！限時紫金大獎機率加倍 ✨" value="返工做嘢辛苦晒！限時紫金大獎機率加倍，放工即刻扭蛋慶祝 ✨" />
-      <div class="f-row">
-        <div>
-          <label>紫／金權重倍率</label>
-          <select id="gRateUpMult">
-            <option value="1.5">×1.5 小加碼</option>
-            <option value="2" selected>×2 雙倍 UP!</option>
-            <option value="3">×3 超級祭典!</option>
+          <label>稀有度</label>
+          <select id="gNewRarity">
+            <option value="common">🟢 普通（綠）</option>
+            <option value="rare">🔵 稀有（藍）</option>
+            <option value="epic">🟣 史詩（紫）</option>
+            <option value="legendary">👑 傳說（金）</option>
           </select>
         </div>
         <div>
-          <label>截止日期（可留空＝手動關）</label>
-          <input id="gRateUpEnd" type="date" />
+          <label>權重（越大越易中）</label>
+          <input id="gNewWeight" type="number" min="1" max="100" value="16" />
         </div>
       </div>
-      <button id="gSaveRateUpBtn" class="secondary">💾 儲存限時 UP 活動設定</button>
-    </div>
-
-    <div class="card">
-      <div class="card-title">♻️ 3 合 1 階梯合成「暴擊跳級機率」設定</div>
-      <div class="hint" style="margin-top:0;margin-bottom:8px;">3 綠→藍（暴擊跳紫）、3 藍→紫（暴擊跳金）、3 紫→100% 傳說金！下面可以調「暴擊跳級」機率（預設 5%，特別日子可以開限時 UP！）。</div>
-      <div class="chips" id="gFusePresets" style="margin-bottom:10px;">
-        <button type="button" class="chip-btn" data-fpct="5">5% 暴擊（預設）</button>
-        <button type="button" class="chip-btn" data-fpct="20">20% 小加碼</button>
-        <button type="button" class="chip-btn" data-fpct="50">50% 考完試 UP!</button>
-        <button type="button" class="chip-btn" data-fpct="100">100% 必暴擊跳級</button>
-      </div>
-      <label style="margin-top:0">暴擊跳級機率（0 – 100%）</label>
-      <input id="gFusePct" type="number" inputmode="numeric" min="0" max="100" value="5" />
-      <div id="gFusePreview" class="hint">目前設定：綠×3→藍（5% 跳紫）｜藍×3→紫（5% 跳金）｜紫×3→100% 金</div>
-      <button id="gSaveFuseBtn" class="secondary">💾 儲存合成暴擊機率</button>
-    </div>
-
-    <div class="card">
-      <div class="card-title">🏆 刷牙月結 3 級稱號設定（每月 1 號 09:00 推播）</div>
-      <div class="hint" style="margin-top:0;margin-bottom:10px;">自訂 3 個門檻百分比同稱號（預設 100% / 90% / 80%），前台月曆頂部同每月 1 號 09:00 成績表推播會即時同步！</div>
-      <div id="gTiersList"></div>
-      <button id="gSaveTiersBtn" class="secondary">💾 儲存 3 級刷牙稱號</button>
-    </div>
-
-    <div class="card">
-      <div class="card-title">🛡️ 俊俊刷牙保護盾管理（返還／加贈／重置）</div>
-      <div class="hint" style="margin-top:0;margin-bottom:10px;">萬一測試誤撳或者系統問題扣咗保護盾，可以喺度幫俊俊即刻返還 +1 個額度，或者清除本月測試用過嘅盾牌標記！（思思保護盾由原獅子仔後台管理）</div>
-      <div id="gShieldPanel" class="empty">打密碼撳「開啟」先會見到</div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">🥚 思思愛心送扭蛋幣（自動推播俾俊俊）</div>
-      <div class="f-row">
-        <div style="flex:0 0 110px;">
-          <label style="margin-top:0">送幾粒</label>
-          <select id="gGiftDelta">
-            <option value="1">+1 粒</option>
-            <option value="2">+2 粒</option>
-            <option value="3">+3 粒</option>
-            <option value="5">+5 粒</option>
-          </select>
-        </div>
-        <div>
-          <label style="margin-top:0">送幣原因／鼓勵說話</label>
-          <input id="gGiftReason" type="text" placeholder="例如：俊俊今日返工辛苦啦，思思加碼！" />
-        </div>
-      </div>
-      <button id="gGiftBtn">🎁 送出扭蛋幣並通知俊俊</button>
-    </div>
-
-    <div class="card">
-      <div class="card-title">🎁 扭蛋獎池管理（僅後台可改）</div>
-      <div class="hint" style="margin-top:0;margin-bottom:6px;">撳 🟢 / 🔵 / 🟣 / 👑 一鍵切稀有度，撳 ⬆️ / ⬇️ 改獎池及圖鑑順序，或撳「✏️ 編輯」修改詳情！</div>
-      <label class="check" style="margin:0 0 10px;font-size:13px;"><input id="gAutoWeight" type="checkbox" checked /> 切換稀有度時自動套用預設權重（🟢16 / 🔵10 / 🟣6 / 👑3）</label>
-      <div id="gPrizeList" class="empty">打密碼撳「開啟」先會見到</div>
-      <div style="border-top:1px solid #eee;margin-top:14px;padding-top:12px;">
-        <div id="gPrizeEditBanner" class="editing-banner" hidden></div>
-        <div id="gPrizeFormHeading" style="font-weight:700;font-size:14px;margin-bottom:4px;">➕ 新增常駐獎品</div>
-        <div class="f-row">
-          <input id="gNewEmoji" class="f-emoji-in" type="text" value="🎁" />
-          <input id="gNewTitle" type="text" placeholder="獎品名稱" />
-        </div>
-        <div class="f-row">
-          <div>
-            <label>稀有度</label>
-            <select id="gNewRarity">
-              <option value="common">🟢 普通（綠）</option>
-              <option value="rare">🔵 稀有（藍）</option>
-              <option value="epic">🟣 史詩（紫）</option>
-              <option value="legendary">👑 傳說（金）</option>
-            </select>
-          </div>
-          <div>
-            <label>權重（越大越易中）</label>
-            <input id="gNewWeight" type="number" min="1" max="100" value="14" />
-          </div>
-        </div>
-        <label>說明（可選）</label>
-        <input id="gNewDesc" type="text" placeholder="兌換細節或溫柔說話～" />
-        <div class="btn-row">
-          <button id="gAddPrizeBtn" class="secondary">➕ 加入扭蛋獎池</button>
-          <button id="gCancelEditPrizeBtn" type="button" class="secondary" hidden>取消編輯</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 設定 -->
-  <section id="tab-settings" hidden>
-    <div class="fold-bar">
-      <button type="button" class="secondary" onclick="toggleAllSettings(true)">📂 全部展開</button>
-      <button type="button" class="secondary" onclick="toggleAllSettings(false)">📁 全部摺疊</button>
-    </div>
-
-    <details class="card settings-fold">
-      <summary>🍱 糧食資料庫</summary>
-      <div id="catList" class="empty">打密碼撳「開啟」先會見到</div>
-      <button id="addCatBtn" class="secondary">＋ 新增食物</button>
-      <div class="hint">「日數」係由買嗰日計，可以放幾多日。留空即係跟包裝日期，入貨時要自己喺日曆揀。改咗日數只會影響之後入嘅貨。</div>
-    </details>
-
-    <details class="card settings-fold">
-      <summary>⏰ 重要日子分類（即時同步，0 Netlify deploy）</summary>
-      <div id="dateCatList"><div class="empty">打密碼撳「開啟」先會見到</div></div>
-      <button id="addDateCatBtn" class="secondary">＋ 新增倒數分類</button>
-      <div class="hint">新增或修改後，思思同俊俊部手機嘅「⏰ 日子」篩選同「⚙️ 設定 → 通知開關」都會即時自動更新，完全唔使重新部署 Netlify！</div>
-    </details>
-
-    <details class="card settings-fold">
-      <summary>💳 帳單與重要日子管理（Bills Date & Frequency）</summary>
-      <div class="chips" id="billFilterChips" style="margin-bottom:8px;">
-        <button type="button" class="chip-btn active" data-bf="Bills">💳 只睇 Bills</button>
-        <button type="button" class="chip-btn" data-bf="ALL">📋 全部日子</button>
-      </div>
-      <div id="billDatesList"><div class="empty">打密碼撳「開啟」先會見到</div></div>
-      <button id="addBillDateBtn" class="secondary">＋ 新增帳單 / 重要日子</button>
-      <div class="hint">可直接喺度改每張 Bill 嘅到期日、重複週期（例如每 2 個月電/煤氣、每 3 個月差餉、每 4 個月水費）同提前幾日通知，即時跨機同步！</div>
-    </details>
-
-    <details class="card settings-fold">
-      <summary>🔁 自訂重複週期選項（Frequency Presets）</summary>
-      <div id="dateFreqList"><div class="empty">打密碼撳「開啟」先會見到</div></div>
-      <div class="tag-row" style="border-top:1px solid #eee;margin-top:6px;padding-top:10px;">
-        <span style="font-size:13px;font-weight:700;">每</span>
-        <input id="newFreqN" type="number" min="1" max="365" value="2" style="width:66px;flex:none;" />
-        <select id="newFreqUnit" style="width:88px;flex:none;">
-          <option value="d">日</option>
-          <option value="m" selected>個月</option>
-          <option value="y">年</option>
-        </select>
-        <input id="newFreqLabel" type="text" placeholder="顯示名稱（例：每 2 個月（電費））" />
-        <button type="button" id="addFreqRowBtn" class="mini">＋ 加</button>
-      </div>
-      <button id="saveFreqsBtn" class="secondary" style="margin-top:8px;">💾 儲存所有週期選項（即時同步主頁）</button>
-      <div class="hint">儲存後，主頁「⏰ 日子 → 新增重要日子」同上面「帳單管理」嘅週期選單都會即時同步更新（0 Netlify deploy）。</div>
-    </details>
-
-    <details class="card settings-fold">
-      <summary>🏷️ 公告標籤</summary>
-      <div id="tagList"></div>
-      <button id="addTagBtn" class="secondary">＋ 新增標籤</button>
-      <div class="hint">剔「自動封存」嘅標籤：發一條新公告，同一標籤嘅舊公告就會自動搬去「封存」。例如 Articulate 出新版本，舊版本嘅公告會自動收埋。</div>
-    </details>
-
-    <details class="card settings-fold">
-      <summary>🧩 公告模板</summary>
-      <div id="tplList"></div>
-      <button id="addTplBtn" class="secondary">＋ 新增模板</button>
-      <div class="hint">喺「發佈」揀模板就會填好標題、內容、連結同標籤。亦可以喺「發佈」撳「存做模板」，將而家寫緊嘅內容存做模板。</div>
-    </details>
-
-    <details class="card settings-fold">
-      <summary>📱 已訂閱裝置</summary>
-      <div id="subList" class="empty">打密碼撳「開啟」先會見到</div>
-      <div class="hint">每部裝置喺 app 撳「開啟通知」就會出現喺度。換機或者重新加主屏幕之後會多咗一部新嘅，舊嗰部可以刪走。刪咗嘅裝置唔會再收到通知，要喺 app 再撳一次「開啟通知」先會返嚟。</div>
-    </details>
-
-    <details class="card settings-fold">
-      <summary>🦁 App icon</summary>
-      <div class="icon-preview">
-        <img id="iconNow" width="64" height="64" alt="而家嘅 icon" />
-        <div id="iconNowNote" class="hint" style="margin:0"></div>
-      </div>
-      <label>揀新圖（正方形最好；唔係正方形會由中間裁）</label>
-      <input id="iconFile" type="file" accept="image/*" />
-      <div id="iconNew" class="icon-preview" hidden>
-        <img id="iconNewImg" width="64" height="64" alt="新 icon 預覽" />
-        <div class="hint" style="margin:0">新 icon 預覽</div>
-      </div>
+      <label>說明（可選）</label>
+      <input id="gNewDesc" type="text" placeholder="兌換細節或者想同俊俊講嘅說話～" />
       <div class="btn-row">
-        <button id="iconSaveBtn" disabled>儲存新 icon</button>
-        <button id="iconResetBtn" class="secondary">還原預設</button>
+        <button id="gAddPrizeBtn">➕ 加入扭蛋獎池</button>
+        <button id="gCancelEditPrizeBtn" type="button" class="secondary" hidden>取消編輯</button>
       </div>
-      <div class="hint">⚠️ iPhone 只會喺「加入主屏幕」嗰陣讀一次 icon。換咗之後，要喺主屏幕刪咗獅子仔再重新加，先會見到新 icon；重新加之後要再撳一次「開啟通知」。</div>
-    </details>
-  </section>
+    </div>
+  </div>
 </div>
 
 <script>
 const $ = (id) => document.getElementById(id);
-function toggleAllSettings(open) {
-  document.querySelectorAll("#tab-settings details.settings-fold").forEach((d) => { d.open = open; });
-}
 const passwordEl = $("password");
-const titleEl = $("title");
-const bodyEl = $("body");
-const urlEl = $("url");
-const expiresAtEl = $("expiresAt");
-const pinnedEl = $("pinned");
-const resendEl = $("resend");
-const sendBtn = $("sendBtn");
 const statusEl = $("status");
 
-let data = { notices: [], tags: [], templates: [], iconUpdatedAt: null };
-let editing = null;          // 編輯緊嗰條公告
-let selectedTagId = null;    // 發佈表格揀咗嘅標籤
-let archTagFilter = "all";
+const DEFAULT_WEIGHTS_BY_RARITY = { common: 16, rare: 10, epic: 6, legendary: 3 };
+let gachaData = null;
+let editingPrizeId = null;
 
 const savedPw = localStorage.getItem("harrygacha_admin_pw");
 if (savedPw) passwordEl.value = savedPw;
 
-/* ---------- 小工具 ---------- */
 function setStatus(text, kind) {
   statusEl.textContent = text;
   statusEl.className = "status show " + kind;
@@ -653,1209 +192,35 @@ function escapeHtml(s) {
   return div.innerHTML;
 }
 
-function fmtDate(iso) {
-  return new Date(iso).toLocaleString("zh-HK", { timeZone: "Asia/Hong_Kong", year: "2-digit", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
-}
-function hkDate(iso) {
-  return new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Hong_Kong" });
-}
-function hkMonth(iso) {
-  const [y, m] = hkDate(iso).split("-");
-  return `${y} 年 ${Number(m)} 月`;
-}
-
-// 公告內容格式：「* 」或者「- 」開頭嘅行變項目清單，**字** 變粗體（先 escape 再轉，唔會執行任何 HTML）
-function formatBody(text) {
-  const inline = (s) => escapeHtml(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-  const out = [];
-  let list = null;
-  for (const line of String(text || "").split("\n")) {
-    const m = /^\s*[*\-•]\s+(.*)$/.exec(line);
-    if (m) {
-      (list = list || []).push(`<li>${inline(m[1])}</li>`);
-      continue;
-    }
-    if (list) {
-      out.push(`<ul>${list.join("")}</ul>`);
-      list = null;
-    }
-    out.push(line.trim() ? `<div>${inline(line)}</div>` : '<div class="gap"></div>');
-  }
-  if (list) out.push(`<ul>${list.join("")}</ul>`);
-  return out.join("");
-}
-
-function chipTextColor(hex) {
-  const n = parseInt(hex.slice(1), 16);
-  const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
-  return lum > 0.6 ? "#1a1a1a" : "#fff";
-}
-function tagById(id) { return data.tags.find((t) => t.id === id) || null; }
-function tagChip(tag) {
-  if (!tag || !/^#[0-9a-fA-F]{6}$/.test(tag.color)) return "";
-  return `<span class="tag" style="background:${tag.color};color:${chipTextColor(tag.color)}">${escapeHtml(tag.name)}</span>`;
-}
-
-async function api(path, payload) {
+async function gachaAdmin(op, extra = {}) {
   const password = passwordEl.value.trim();
   if (!password) throw new Error("先喺上面打密碼");
-  const res = await fetch(path, {
+  const res = await fetch("/api/gacha-admin", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ password, ...payload }),
+    body: JSON.stringify({ password, op, ...extra }),
   });
   const out = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(out.error || "HTTP " + res.status);
   localStorage.setItem("harrygacha_admin_pw", password);
   return out;
 }
-const admin = (op, extra = {}) => api("/api/notice-admin", { op, ...extra });
-const foodAdmin = (op, extra = {}) => api("/api/food-admin", { op, ...extra });
-const gachaAdmin = (op, extra = {}) => api("/api/gacha-admin", { op, ...extra });
 
-/* ---------- Tabs ---------- */
-const TABS = ["compose", "live", "archive", "gacha", "settings"];
-function showTab(name) {
-  if (!TABS.includes(name)) name = "compose";
-  TABS.forEach((t) => ($("tab-" + t).hidden = t !== name));
-  document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
-}
-document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
-
-/* ---------- 載入 ---------- */
-let gachaData = null;
-async function loadAll() {
+async function loadPrizes() {
   try {
-    [data, foodData, gachaData] = await Promise.all([
-      admin("list"),
-      foodAdmin("list"),
-      gachaAdmin("list").catch(() => null),
-    ]);
-    renderAll();
-    renderFoodAll();
-    renderGachaAdmin();
-    applyDraftTag();
+    gachaData = await gachaAdmin("list");
+    renderPrizeList();
   } catch (e) {
     setStatus("載入唔到：" + e.message, "err");
   }
 }
-$("unlockBtn").addEventListener("click", () => { clearStatus(); loadAll(); });
-passwordEl.addEventListener("keydown", (e) => { if (e.key === "Enter") { clearStatus(); loadAll(); } });
 
-function split() {
-  const now = Date.now();
-  const expired = (n) => n.expires_at && Date.parse(n.expires_at) <= now;
-  const live = [], archive = [];
-  for (const n of data.notices) (n.archived || expired(n) ? archive : live).push(n);
-  live.sort((a, b) => (b.pinned - a.pinned) || (Date.parse(b.created_at) - Date.parse(a.created_at)));
-  archive.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
-  return { live, archive };
-}
+$("unlockBtn").addEventListener("click", () => { clearStatus(); loadPrizes(); });
+passwordEl.addEventListener("keydown", (e) => { if (e.key === "Enter") { clearStatus(); loadPrizes(); } });
 
-function renderAll() {
-  const { live, archive } = split();
-  $("cLive").textContent = live.length || "";
-  $("cArch").textContent = archive.length || "";
-  renderList($("liveList"), live);
-  renderArchive(archive);
-  renderTagPicker();
-  renderTemplateSelect();
-  renderTagSettings();
-  renderDateCatSettings();
-  renderBillsAndDatesSettings();
-  renderDateFreqSettings();
-  renderTemplateSettings();
-  renderIcon();
-  renderSubs();
-}
-
-function noticeHtml(n, mode) {
-  const tag = tagById(n.tag_id);
-  const expired = n.expires_at && Date.parse(n.expires_at) <= Date.now();
-  const meta = [];
-  meta.push(`發佈 ${fmtDate(n.created_at)}`);
-  if (n.updated_at) meta.push(`改於 ${fmtDate(n.updated_at)}`);
-  if (n.archived && n.archived_at) meta.push(`封存 ${fmtDate(n.archived_at)}`);
-  if (n.expires_at) meta.push(`${expired ? "已過期" : "有效期至"} ${fmtDate(n.expires_at)}`);
-
-  const actions = {
-    live: [["edit", "編輯"], ["pin", n.pinned ? "取消置頂" : "置頂"], ["archive", "封存"], ["delete", "刪除"]],
-    archive: n.archived
-      ? [["unarchive", "還原到公告板"], ["edit", "編輯"], ["delete", "刪除"]]
-      : [["edit", "編輯（改有效期就會返去公告板）"], ["delete", "刪除"]],
-  }[mode];
-
-  return `
-  <div class="notice-item" data-id="${n.id}">
-    ${tagChip(tag)}
-    <div class="t">${n.pinned ? "📌 " : ""}${escapeHtml(n.title)}</div>
-    <div class="b">${formatBody(n.body)}</div>
-    ${n.url ? `<div class="link">${escapeHtml(n.url)}</div>` : ""}
-    <div class="meta">${meta.join(" · ")}</div>
-    <div class="row-actions">
-      ${actions.map(([act, label]) => `<button data-act="${act}" class="${act === "delete" ? "del" : ""}">${label}</button>`).join("")}
-    </div>
-  </div>`;
-}
-
-function renderList(el, list) {
-  el.className = list.length ? "" : "empty";
-  el.innerHTML = list.length ? list.map((n) => noticeHtml(n, "live")).join("") : "公告板而家冇公告";
-}
-
-function renderArchive(archive) {
-  $("archTags").innerHTML = [`<button class="chip-btn ${archTagFilter === "all" ? "active" : ""}" data-f="all">全部</button>`]
-    .concat(data.tags.map((t) =>
-      `<button class="chip-btn ${archTagFilter === String(t.id) ? "active" : ""}" data-f="${t.id}" style="background:${t.color};color:${chipTextColor(t.color)}">${escapeHtml(t.name)}</button>`))
-    .join("");
-
-  const q = $("archSearch").value.trim().toLowerCase();
-  const list = archive.filter((n) =>
-    (archTagFilter === "all" || String(n.tag_id) === archTagFilter) &&
-    (!q || (n.title + "\n" + n.body).toLowerCase().includes(q)));
-
-  const el = $("archList");
-  if (!list.length) {
-    el.className = "empty";
-    el.textContent = archive.length ? "搵唔到符合嘅公告" : "未有封存嘅公告";
-    return;
-  }
-  el.className = "";
-  let lastMonth = "";
-  el.innerHTML = list
-    .map((n) => {
-      const m = hkMonth(n.created_at);
-      const head = m !== lastMonth ? `<div class="month">${m}</div>` : "";
-      lastMonth = m;
-      return head + noticeHtml(n, "archive");
-    })
-    .join("");
-}
-$("archTags").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-f]");
-  if (!b) return;
-  archTagFilter = b.dataset.f;
-  renderArchive(split().archive);
-});
-$("archSearch").addEventListener("input", () => renderArchive(split().archive));
-
-/* ---------- 公告列表嘅掣 ---------- */
-document.querySelectorAll("#liveList, #archList").forEach((list) =>
-  list.addEventListener("click", async (e) => {
-    const btn = e.target.closest("button[data-act]");
-    if (!btn) return;
-    const id = Number(btn.closest(".notice-item").dataset.id);
-    const n = data.notices.find((x) => x.id === id);
-    if (!n) return;
-    const act = btn.dataset.act;
-
-    if (act === "edit") { startEdit(n); return; }
-    if (act === "delete" && !confirm(`刪除「${n.title}」？\n刪咗就救唔返。想留低紀錄可以用「封存」。`)) return;
-
-    btn.disabled = true;
-    try {
-      if (act === "pin") await admin("pin", { id, pinned: !n.pinned });
-      if (act === "archive") await admin("archive", { id, archived: true });
-      if (act === "unarchive") await admin("archive", { id, archived: false });
-      if (act === "delete") await admin("delete", { id });
-      setStatus({ pin: n.pinned ? "已取消置頂" : "📌 已置頂", archive: "已封存", unarchive: "已還原到公告板", delete: "已刪除" }[act], "ok");
-      if (editing && editing.id === id && act === "delete") stopEdit();
-      await loadAll();
-    } catch (err) {
-      setStatus("出錯：" + err.message, "err");
-      btn.disabled = false;
-    }
-  }));
-
-/* ---------- 發佈表格 ---------- */
-function renderTagPicker() {
-  $("tagPicker").innerHTML = [`<button class="chip-btn ${selectedTagId == null ? "active" : ""}" data-tag="">冇標籤</button>`]
-    .concat(data.tags.map((t) =>
-      `<button class="chip-btn ${selectedTagId === t.id ? "active" : ""}" data-tag="${t.id}" style="background:${t.color};color:${chipTextColor(t.color)}">${escapeHtml(t.name)}</button>`))
-    .join("");
-}
-$("tagPicker").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-tag]");
-  if (!b) return;
-  selectedTagId = b.dataset.tag ? Number(b.dataset.tag) : null;
-  renderTagPicker();
-});
-
-function renderTemplateSelect() {
-  const sel = $("templateSel");
-  const cur = sel.value;
-  sel.innerHTML = '<option value="">（唔用模板）</option>' +
-    data.templates.map((t) => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join("");
-  sel.value = data.templates.some((t) => String(t.id) === cur) ? cur : "";
-}
-$("templateSel").addEventListener("change", () => {
-  const t = data.templates.find((x) => String(x.id) === $("templateSel").value);
-  if (!t) return;
-  if ((titleEl.value || bodyEl.value) && !confirm("用模板會蓋過而家寫緊嘅標題同內容，繼續？")) {
-    $("templateSel").value = "";
-    return;
-  }
-  titleEl.value = t.title || "";
-  bodyEl.value = t.body || "";
-  urlEl.value = t.url || "";
-  selectedTagId = t.tag_id || null;
-  renderTagPicker();
-  fillVersion(t.tag_id);
-  titleEl.focus();
-});
-
-// 模板標題有「vX.Y.Z」：搵同一標籤最新一條有版本號嘅公告，預填下一個版本（最尾個數字 +1）
-const VERSION_RE = /v(\d+)\.(\d+)\.(\d+)/;
-function nextVersion(tagId) {
-  const latest = data.notices
-    .filter((n) => (!tagId || n.tag_id === tagId) && VERSION_RE.test(n.title))
-    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0];
-  if (!latest) return null;
-  const [, x, y, z] = VERSION_RE.exec(latest.title);
-  return { prev: `v${x}.${y}.${z}`, next: `v${x}.${y}.${Number(z) + 1}`, when: latest.created_at };
-}
-function fillVersion(tagId) {
-  const hint = $("versionHint");
-  hint.hidden = true;
-  if (!titleEl.value.includes("vX.Y.Z")) return;
-  const v = nextVersion(tagId);
-  if (!v) {
-    hint.hidden = false;
-    hint.textContent = "搵唔到上一個版本號，請自己將 vX.Y.Z 改做版本號。";
-    return;
-  }
-  titleEl.value = titleEl.value.replace("vX.Y.Z", v.next);
-  hint.hidden = false;
-  hint.textContent = `上一個版本係 ${v.prev}（${fmtDate(v.when)}），已經預填 ${v.next}。如果升咗週數，記得改中間個數字，最尾改返 0。`;
-}
-
-function clearForm() {
-  titleEl.value = "";
-  bodyEl.value = "";
-  urlEl.value = "";
-  expiresAtEl.value = "";
-  pinnedEl.checked = false;
-  resendEl.checked = false;
-  selectedTagId = null;
-  $("templateSel").value = "";
-  $("versionHint").hidden = true;
-  renderTagPicker();
-}
-
-function startEdit(n) {
-  editing = n;
-  showTab("compose");
-  clearStatus();
-  titleEl.value = n.title;
-  bodyEl.value = n.body;
-  urlEl.value = n.url || "";
-  expiresAtEl.value = n.expires_at ? hkDate(n.expires_at) : "";
-  pinnedEl.checked = !!n.pinned;
-  selectedTagId = n.tag_id || null;
-  renderTagPicker();
-
-  $("resendRow").hidden = false;
-  resendEl.checked = false;
-
-  $("cancelEditBtn").hidden = false;
-  $("editingBanner").hidden = false;
-  $("editingBanner").textContent = `✏️ 編輯緊：「${n.title}」`;
-  sendBtn.textContent = "儲存修改";
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-function stopEdit() {
-  editing = null;
-  clearForm();
-  $("resendRow").hidden = true;
-  $("cancelEditBtn").hidden = true;
-  $("editingBanner").hidden = true;
-  sendBtn.textContent = "發送俾所有人";
-}
-$("cancelEditBtn").addEventListener("click", stopEdit);
-
-sendBtn.addEventListener("click", async () => {
-  const title = titleEl.value.trim();
-  const body = bodyEl.value.trim();
-  const url = urlEl.value.trim() || undefined;
-  const expiresAt = expiresAtEl.value ? `${expiresAtEl.value}T23:59:59+08:00` : undefined;
-
-  if (!title || !body) return setStatus("標題同內容都要填", "err");
-
-  sendBtn.disabled = true;
-  const label = sendBtn.textContent;
-  sendBtn.textContent = "處理緊...";
-  try {
-    const fields = { title, body, url, expiresAt, pinned: pinnedEl.checked, tagId: selectedTagId };
-    if (editing) {
-      const r = await admin("update", { id: editing.id, ...fields, resend: resendEl.checked });
-      stopEdit();
-      setStatus(r.push ? `已儲存，並重新推送俾 ${r.push.sent} 部裝置` : "已儲存修改（冇再推送）", "ok");
-    } else {
-      const r = await api("/api/send", fields);
-      clearForm();
-      sendBtn.textContent = "發送俾所有人";
-      setStatus(`已推送俾 ${r.sent} 部裝置${r.failed ? `，${r.failed} 部失敗（可能已解除安裝）` : ""}${r.archived ? `；自動封存咗 ${r.archived} 條舊公告` : ""}`, "ok");
-    }
-    await loadAll();
-  } catch (e) {
-    setStatus("出錯：" + e.message, "err");
-    sendBtn.textContent = label;
-  } finally {
-    sendBtn.disabled = false;
-  }
-});
-
-$("saveTplBtn").addEventListener("click", async () => {
-  const name = prompt("模板叫咩名？（同名就會蓋過舊嗰個）", data.templates.find((t) => String(t.id) === $("templateSel").value)?.name || "");
-  if (!name || !name.trim()) return;
-  const existing = data.templates.find((t) => t.name === name.trim());
-  try {
-    await admin("saveTemplate", {
-      template: { id: existing?.id, name: name.trim(), title: titleEl.value, body: bodyEl.value, url: urlEl.value.trim() || null, tag_id: selectedTagId },
-    });
-    setStatus(`已存做模板「${name.trim()}」`, "ok");
-    await loadAll();
-  } catch (e) {
-    setStatus("出錯：" + e.message, "err");
-  }
-});
-
-/* ---------- 🍱 糧食 ---------- */
-let foodData = { today: hkDate(new Date().toISOString()), items: [], logs: [], catalog: [] };
-let foodEditing = null;      // 編輯緊嗰樣食物
-let expiresTouched = false;  // 自己揀過過期日，就唔再自動計
-let foodLogFilter = "all";
-const FOOD_CATS = ["蔬菜", "水果", "生肉海鮮", "加工肉", "蛋奶", "豆製品", "熟食", "麵包甜品", "飲品", "包裝食品", "其他"];
-
-function addDaysYmd(ymd, n) {
-  const d = new Date(ymd + "T00:00:00Z");
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
-function diffYmd(a, b) {
-  return Math.round((Date.parse(a + "T00:00:00Z") - Date.parse(b + "T00:00:00Z")) / 86400000);
-}
-function md(ymd) {
-  const [, m, d] = ymd.split("-");
-  return `${Number(m)}月${Number(d)}日`;
-}
-function whenText(d) {
-  if (d < 0) return `過咗期 ${-d} 日`;
-  if (d === 0) return "今日到期";
-  if (d === 1) return "聽日到期";
-  return `仲有 ${d} 日`;
-}
-function catById(id) { return foodData.catalog.find((c) => c.id === id) || null; }
-
-function renderFoodAll() {
-  renderCatalogSelect();
-  renderFoodActive();
-  renderFoodLog();
-  renderCatalogSettings();
-  const cf = $("cFood");
-  if (cf) cf.textContent = foodData.items.filter((i) => i.status === "active").length || "";
-}
-
-/* 入貨表格 */
-function renderCatalogSelect() {
-  const sel = $("fCatalog");
-  const cur = sel.value;
-  const groups = {};
-  for (const c of foodData.catalog) (groups[c.category] = groups[c.category] || []).push(c);
-  sel.innerHTML = '<option value="">（揀一樣，或者揀最底「自己輸入」）</option>' +
-    Object.entries(groups).map(([g, list]) =>
-      `<optgroup label="${escapeHtml(g)}">${list.map((c) =>
-        `<option value="${c.id}">${escapeHtml(c.emoji)} ${escapeHtml(c.name)}${c.default_days ? `（${escapeHtml(c.storage)} ${c.default_days} 日）` : "（跟包裝日期）"}</option>`).join("")}</optgroup>`).join("") +
-    '<option value="custom">✏️ 資料庫冇，自己輸入</option>';
-  sel.value = [...sel.options].some((o) => o.value === cur) ? cur : "";
-}
-
-function updateFoodHint() {
-  const c = catById(Number($("fCatalog").value));
-  const bought = $("fBought").value;
-  const hint = $("fHint");
-  if (!c) {
-    hint.textContent = $("fCatalog").value === "custom" ? "自己輸入：請喺日曆揀過期日。" : "";
-    return;
-  }
-  if (!c.default_days) {
-    hint.textContent = "呢樣跟包裝日期：請撳開「過期日」，揀包裝上面嘅日子。";
-    return;
-  }
-  const sug = bought ? addDaysYmd(bought, c.default_days) : null;
-  if (!expiresTouched && sug) $("fExpires").value = sug;
-  hint.textContent = sug
-    ? `建議：${c.storage}放 ${c.default_days} 日 → ${md(sug)}${expiresTouched && $("fExpires").value !== sug ? "（你自己揀咗另一日）" : ""}`
-    : "";
-}
-
-$("fCatalog").addEventListener("change", () => {
-  const c = catById(Number($("fCatalog").value));
-  expiresTouched = false;
-  if (c) {
-    $("fEmoji").value = c.emoji;
-    $("fName").value = c.name;
-    $("fStorage").value = c.storage;
-    if (!c.default_days) $("fExpires").value = "";
-  } else if ($("fCatalog").value === "custom") {
-    $("fEmoji").value = "🍽️";
-    $("fName").value = "";
-    $("fExpires").value = "";
-    $("fName").focus();
-  }
-  updateFoodHint();
-});
-$("fBought").addEventListener("change", updateFoodHint);
-$("fExpires").addEventListener("change", () => { expiresTouched = true; updateFoodHint(); });
-
-function clearFoodForm() {
-  $("fCatalog").value = "";
-  $("fEmoji").value = "🍽️";
-  $("fName").value = "";
-  $("fQty").value = "1";
-  $("fStorage").value = "雪櫃";
-  $("fBought").value = foodData.today;
-  $("fExpires").value = "";
-  $("fNote").value = "";
-  $("fHint").textContent = "";
-  expiresTouched = false;
-}
-
-function startFoodEdit(it) {
-  foodEditing = it;
-  showTab("food");
-  clearStatus();
-  $("fCatalog").value = it.catalog_id && catById(it.catalog_id) ? String(it.catalog_id) : "custom";
-  $("fEmoji").value = it.emoji;
-  $("fName").value = it.name;
-  $("fQty").value = String(it.qty);
-  $("fStorage").value = it.storage || "雪櫃";
-  $("fBought").value = it.bought_on;
-  $("fExpires").value = it.expires_on;
-  $("fNote").value = it.note || "";
-  expiresTouched = true;
-  updateFoodHint();
-  $("foodEditBanner").hidden = false;
-  $("foodEditBanner").textContent = `✏️ 編輯緊：${it.emoji} ${it.name}`;
-  $("fSaveBtn").textContent = "儲存修改";
-  $("fCancelBtn").hidden = false;
-  $("fQty").min = "0";
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-function stopFoodEdit() {
-  foodEditing = null;
-  clearFoodForm();
-  $("foodEditBanner").hidden = true;
-  $("fSaveBtn").textContent = "入貨";
-  $("fCancelBtn").hidden = true;
-  $("fQty").min = "1";
-}
-$("fCancelBtn").addEventListener("click", stopFoodEdit);
-
-$("fSaveBtn").addEventListener("click", async () => {
-  const catVal = $("fCatalog").value;
-  const c = catById(Number(catVal));
-  const item = {
-    id: foodEditing?.id,
-    name: $("fName").value.trim(),
-    emoji: $("fEmoji").value.trim() || "🍽️",
-    category: c ? c.category : foodEditing?.category || "其他",
-    storage: $("fStorage").value,
-    catalog_id: c ? c.id : null,
-    qty: Number($("fQty").value),
-    bought_on: $("fBought").value,
-    expires_on: $("fExpires").value,
-    note: $("fNote").value.trim(),
-  };
-  if (!item.name) return setStatus("要填食物名", "err");
-  if (!item.bought_on) return setStatus("要揀買咗日期", "err");
-  if (!item.expires_on) return setStatus("要揀過期日（撳開日曆揀）", "err");
-  if (item.expires_on < item.bought_on) return setStatus("過期日唔可以早過買嘅日子", "err");
-
-  $("fSaveBtn").disabled = true;
-  try {
-    await foodAdmin("saveItem", { item });
-    const wasEdit = !!foodEditing;
-    stopFoodEdit();
-    setStatus(wasEdit ? "已儲存修改" : `已入貨：${item.emoji} ${item.name}${item.qty > 1 ? ` ×${item.qty}` : ""}，${md(item.expires_on)} 到期`, "ok");
-    await loadAll();
-  } catch (e) {
-    setStatus("出錯：" + e.message, "err");
-  } finally {
-    $("fSaveBtn").disabled = false;
-  }
-});
-
-/* 現存 */
-function foodItemHtml(it, actions) {
-  const d = it.days_left;
-  const cls = it.status !== "active" ? "" : d < 0 ? "expired" : d <= 2 ? "soon" : "";
-  const status = it.status === "archived" ? `已封存 ${it.archived_at ? fmtDate(it.archived_at) : ""}`
-    : it.status === "done" ? "食晒／棄晒" : `<span class="when">${whenText(d)}</span>`;
-  return `
-  <div class="food-item ${cls}" data-fid="${it.id}">
-    <div class="fe">${escapeHtml(it.emoji)}</div>
-    <div class="fm">
-      <div class="fn">${escapeHtml(it.name)}${it.qty_initial > 1 || it.qty > 1 ? ` <span style="color:#888;font-weight:500">剩 ${it.qty}／${it.qty_initial}</span>` : ""}</div>
-      <div class="meta">${status} · 買 ${md(it.bought_on)} → 到期 ${md(it.expires_on)}${it.storage ? " · " + escapeHtml(it.storage) : ""}${it.note ? " · " + escapeHtml(it.note) : ""}</div>
-      <div class="row-actions">${actions.map(([a, l]) => `<button data-fact="${a}" class="${a === "delete" ? "del" : ""}">${l}</button>`).join("")}</div>
-    </div>
-  </div>`;
-}
-
-function renderFoodActive() {
-  const list = foodData.items.filter((i) => i.status === "active").sort((a, b) => a.days_left - b.days_left);
-  const el = $("fActiveList");
-  el.className = list.length ? "" : "empty";
-  el.innerHTML = list.length
-    ? list.map((it) => foodItemHtml(it, [["edit", "編輯"], ["archive", "封存"], ["delete", "刪除"]])).join("")
-    : "而家冇食物，喺上面入貨";
-}
-
-/* 紀錄 */
-function renderFoodLog() {
-  const now = new Date();
-  const ym = hkDate(now.toISOString()).slice(0, 7);
-  const month = foodData.logs.filter((l) => l.on_date.startsWith(ym));
-  const eaten = month.filter((l) => l.action === "eaten");
-  $("fStats").innerHTML = `
-    <div class="stat"><b>${eaten.length}</b><span>今個月食咗</span></div>
-    <div class="stat bad"><b>${eaten.filter((l) => l.days_over > 0).length}</b><span>過期先食</span></div>
-    <div class="stat bad"><b>${month.filter((l) => l.action === "discarded").length}</b><span>棄咗</span></div>`;
-
-  const archived = foodData.items.filter((i) => i.status === "archived");
-  const filters = [["all", "全部"], ["eaten", "食咗"], ["discarded", "棄咗"], ["over", "過期先食"], ["archived", `已封存（${archived.length}）`]];
-  $("fLogFilter").innerHTML = filters.map(([k, l]) =>
-    `<button class="chip-btn ${foodLogFilter === k ? "active" : ""}" data-ff="${k}">${l}</button>`).join("");
-
-  const el = $("fLogList");
-  if (foodLogFilter === "archived") {
-    el.className = archived.length ? "" : "empty";
-    el.innerHTML = archived.length
-      ? archived.map((it) => foodItemHtml(it, [["unarchive", "還原"], ["edit", "編輯"], ["delete", "刪除"]])).join("")
-      : "冇封存咗嘅食物";
-    return;
-  }
-  const logs = foodData.logs.filter((l) =>
-    foodLogFilter === "all" ? true
-    : foodLogFilter === "over" ? l.action === "eaten" && l.days_over > 0
-    : l.action === foodLogFilter);
-  el.className = logs.length ? "" : "empty";
-  el.innerHTML = logs.length
-    ? logs.map((l) => `
-      <div class="food-item" data-lid="${l.id}">
-        <div class="fe">${escapeHtml(l.emoji || "🍽️")}</div>
-        <div class="fm">
-          <div class="fn">${l.action === "eaten" ? "✓ 食咗" : "✗ 棄咗"} ${escapeHtml(l.name)}${l.days_over > 0 ? ` <span class="over">過期 ${l.days_over} 日</span>` : ""}</div>
-          <div class="meta">${md(l.on_date)} · ${escapeHtml(l.by_name || "未知")} · 到期日 ${md(l.expires_on)}${l.days_over < 0 ? `（提早 ${-l.days_over} 日）` : l.days_over === 0 ? "（到期當日）" : ""}</div>
-          <div class="row-actions"><button data-fact="deleteLog" class="del">刪除紀錄</button></div>
-        </div>
-      </div>`).join("")
-    : "冇紀錄";
-}
-$("fLogFilter").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-ff]");
-  if (!b) return;
-  foodLogFilter = b.dataset.ff;
-  renderFoodLog();
-});
-
-document.querySelectorAll("#fActiveList, #fLogList").forEach((list) =>
-  list.addEventListener("click", async (e) => {
-    const btn = e.target.closest("button[data-fact]");
-    if (!btn) return;
-    const act = btn.dataset.fact;
-    if (act === "deleteLog") {
-      const id = Number(btn.closest("[data-lid]").dataset.lid);
-      if (!confirm("刪除呢條紀錄？（食物數量唔會還原）")) return;
-      try {
-        await foodAdmin("deleteLog", { id });
-        setStatus("已刪除紀錄", "ok");
-        await loadAll();
-      } catch (err) { setStatus("出錯：" + err.message, "err"); }
-      return;
-    }
-    const id = Number(btn.closest("[data-fid]").dataset.fid);
-    const it = foodData.items.find((x) => x.id === id);
-    if (!it) return;
-    if (act === "edit") { startFoodEdit(it); return; }
-    if (act === "delete" && !confirm(`刪除「${it.name}」？\n食咗／棄咗嘅紀錄會留低。只係唔想見到可以用「封存」。`)) return;
-    btn.disabled = true;
-    try {
-      if (act === "archive") await foodAdmin("archiveItem", { id, archived: true });
-      if (act === "unarchive") await foodAdmin("archiveItem", { id, archived: false });
-      if (act === "delete") await foodAdmin("deleteItem", { id });
-      if (foodEditing && foodEditing.id === id) stopFoodEdit();
-      setStatus({ archive: "已封存（用戶頁唔會再見到，亦唔會再提醒）", unarchive: "已還原", delete: "已刪除" }[act], "ok");
-      await loadAll();
-    } catch (err) {
-      setStatus("出錯：" + err.message, "err");
-      btn.disabled = false;
-    }
-  }));
-
-/* 設定：糧食資料庫 */
-function catRowHtml(c) {
-  const cats = FOOD_CATS.includes(c.category) || !c.category ? FOOD_CATS : [...FOOD_CATS, c.category];
-  return `
-  <div class="cat-row" data-cid="${c.id || ""}">
-    <input class="cat-emoji" data-k="emoji" value="${escapeHtml(c.emoji || "🍽️")}" />
-    <input data-k="name" value="${escapeHtml(c.name || "")}" placeholder="食物名" />
-    <div class="cat-sub">
-      <select data-k="category">${cats.map((g) => `<option ${g === (c.category || "其他") ? "selected" : ""}>${escapeHtml(g)}</option>`).join("")}</select>
-      <select data-k="storage">${["雪櫃", "冰格", "室溫"].map((x) => `<option ${x === (c.storage || "雪櫃") ? "selected" : ""}>${x}</option>`).join("")}</select>
-      <input data-k="default_days" type="number" inputmode="numeric" min="1" value="${c.default_days ?? ""}" placeholder="日數（留空＝跟包裝）" />
-      <button class="mini" data-cact="save">儲存</button>
-      ${c.id ? '<button class="mini del" data-cact="del">刪除</button>' : ""}
-    </div>
-  </div>`;
-}
-function renderCatalogSettings() {
-  const el = $("catList");
-  if (!foodData.catalog.length) {
-    el.className = "empty";
-    el.textContent = "資料庫係空嘅";
-    return;
-  }
-  el.className = "";
-  let last = "";
-  el.innerHTML = foodData.catalog.map((c) => {
-    const head = c.category !== last ? `<div class="cat-group">${escapeHtml(c.category)}</div>` : "";
-    last = c.category;
-    return head + catRowHtml(c);
-  }).join("");
-}
-$("addCatBtn").addEventListener("click", () => {
-  if ($("catList").querySelector('.cat-row[data-cid=""]')) return;
-  if ($("catList").classList.contains("empty")) { $("catList").className = ""; $("catList").textContent = ""; }
-  $("catList").insertAdjacentHTML("afterbegin", catRowHtml({}));
-  $("catList").querySelector('.cat-row[data-cid=""] [data-k="name"]').focus();
-});
-$("catList").addEventListener("click", async (e) => {
-  const b = e.target.closest("[data-cact]");
-  if (!b) return;
-  const row = b.closest(".cat-row");
-  const id = row.dataset.cid ? Number(row.dataset.cid) : undefined;
-  const get = (k) => row.querySelector(`[data-k="${k}"]`).value.trim();
-  try {
-    if (b.dataset.cact === "del") {
-      if (!confirm(`喺資料庫刪除「${get("name")}」？\n已經入咗貨嘅食物唔受影響。`)) return;
-      await foodAdmin("deleteCatalog", { id });
-      setStatus("已刪除", "ok");
-    } else {
-      await foodAdmin("saveCatalog", { entry: { id, emoji: get("emoji"), name: get("name"), category: get("category"), storage: get("storage"), default_days: get("default_days") } });
-      setStatus("已儲存", "ok");
-    }
-    await loadAll();
-  } catch (err) {
-    setStatus("出錯：" + err.message, "err");
-  }
-});
-
-/* ---------- 設定：標籤 ---------- */
-function tagRowHtml(t) {
-  return `
-  <div class="tag-row" data-id="${t.id || ""}">
-    <input type="color" value="${t.color || "#F5A623"}" data-k="color" />
-    <input type="text" value="${escapeHtml(t.name || "")}" placeholder="標籤名，例如：生活" data-k="name" />
-    <button class="mini" data-tact="save">儲存</button>
-    ${t.id ? '<button class="mini del" data-tact="del">刪除</button>' : ""}
-    <label class="check"><input type="checkbox" data-k="auto_archive" ${t.auto_archive ? "checked" : ""} /> 自動封存同標籤嘅舊公告</label>
-  </div>`;
-}
-function renderTagSettings() {
-  $("tagList").innerHTML = data.tags.length ? data.tags.map(tagRowHtml).join("") : '<div class="empty">未有標籤</div>';
-}
-$("addTagBtn").addEventListener("click", () => {
-  if ($("tagList").querySelector('.tag-row[data-id=""]')) return;
-  const empty = $("tagList").querySelector(".empty");
-  if (empty) empty.remove();
-  $("tagList").insertAdjacentHTML("beforeend", tagRowHtml({}));
-  $("tagList").querySelector('.tag-row[data-id=""] input[type="text"]').focus();
-});
-$("tagList").addEventListener("click", async (e) => {
-  const b = e.target.closest("[data-tact]");
-  if (!b) return;
-  const row = b.closest(".tag-row");
-  const id = row.dataset.id ? Number(row.dataset.id) : undefined;
-  const get = (k) => row.querySelector(`[data-k="${k}"]`);
-  try {
-    if (b.dataset.tact === "del") {
-      const name = tagById(id)?.name;
-      if (!confirm(`刪除標籤「${name}」？\n用緊呢個標籤嘅公告同模板會變成冇標籤，公告本身唔會刪。`)) return;
-      await admin("deleteTag", { id });
-      setStatus("已刪除標籤", "ok");
-    } else {
-      await admin("saveTag", { tag: { id, name: get("name").value, color: get("color").value, auto_archive: get("auto_archive").checked } });
-      setStatus("已儲存標籤", "ok");
-    }
-    await loadAll();
-  } catch (err) {
-    setStatus("出錯：" + err.message, "err");
-  }
-});
-
-/* ---------- 設定：重要日子分類（免重新部署） ---------- */
-function dateCatRowHtml(c) {
-  return `
-  <div class="tag-row" data-id="${c.id || ""}">
-    <input type="text" data-k="emoji" value="${escapeHtml(c.emoji || "📌")}" style="width:52px;flex:none;text-align:center;" />
-    <input type="text" data-k="name" value="${escapeHtml(c.name || "")}" placeholder="分類名（例如：證件到期、旅行）" />
-    <input type="color" data-k="color" value="${escapeHtml(c.color || "#2563eb")}" />
-    <button class="mini" data-dcact="save">儲存</button>
-    ${c.id ? '<button class="mini del" data-dcact="del">刪</button>' : ""}
-  </div>`;
-}
-function renderDateCatSettings() {
-  const arr = data.dateCategories || [];
-  $("dateCatList").innerHTML = arr.length ? arr.map(dateCatRowHtml).join("") : '<div class="empty">未有自訂分類（如未建表請先喺 Supabase 行 supabase-schema-v7-dynamic-dates.sql）</div>';
-}
-$("addDateCatBtn").addEventListener("click", () => {
-  if ($("dateCatList").querySelector('.tag-row[data-id=""]')) return;
-  const empty = $("dateCatList").querySelector(".empty");
-  if (empty) empty.remove();
-  $("dateCatList").insertAdjacentHTML("beforeend", dateCatRowHtml({}));
-  $("dateCatList").querySelector('.tag-row[data-id=""] input[data-k="name"]').focus();
-});
-$("dateCatList").addEventListener("click", async (e) => {
-  const b = e.target.closest("[data-dcact]");
-  if (!b) return;
-  const row = b.closest(".tag-row");
-  const id = row.dataset.id ? Number(row.dataset.id) : undefined;
-  const get = (k) => row.querySelector(`[data-k="${k}"]`).value;
-  try {
-    if (b.dataset.dcact === "del") {
-      if (!confirm(`刪除倒數分類「${get("name")}」？（原有嘅重要日子紀錄唔會被刪除）`)) return;
-      await admin("deleteDateCategory", { id });
-      setStatus("已刪除重要日子分類", "ok");
-    } else {
-      await admin("saveDateCategory", { category: { id, emoji: get("emoji"), name: get("name"), color: get("color") } });
-      setStatus("已儲存重要日子分類（手機即刻自動同步！）", "ok");
-    }
-    await loadAll();
-  } catch (err) {
-    setStatus("出錯：" + err.message, "err");
-  }
-});
-
-/* ---------- 設定：帳單與重要日子（Bills Date & Frequency） ---------- */
-let billFilterMode = "Bills";
-function freqLabelByCode(code) {
-  const f = (data.dateFrequencies || []).find((x) => x.code === code);
-  if (f) return f.label;
-  if (code === "none") return "單次";
-  if (code === "monthly") return "每月";
-  if (code === "yearly") return "每年";
-  const m = /^every_(\d+)([dmy])$/.exec(code || "");
-  if (m) return `每 ${m[1]} ${{ d: "日", m: "個月", y: "年" }[m[2]]}`;
-  return code || "單次";
-}
-function billRowHtml(it) {
-  const cats = (data.dateCategories && data.dateCategories.length ? data.dateCategories.map((c) => c.name) : ["Bills", "思思", "俊俊", "思思+俊俊", "Anniversary", "證件到期"]);
-  if (it.category && !cats.includes(it.category)) cats.push(it.category);
-  const freqs = (data.dateFrequencies && data.dateFrequencies.length ? data.dateFrequencies : [{ code: "none", label: "單次" }, { code: "monthly", label: "每月" }, { code: "every_2m", label: "每 2 個月（電費/煤氣）" }, { code: "every_3m", label: "每季 / 每 3 個月（差餉）" }, { code: "every_4m", label: "每 4 個月（水費）" }, { code: "yearly", label: "每年" }]);
-  const hasCurFreq = freqs.some((f) => f.code === (it.repeat || "none"));
-  const freqOpts = (hasCurFreq ? freqs : [...freqs, { code: it.repeat, label: freqLabelByCode(it.repeat) }])
-    .map((f) => `<option value="${escapeHtml(f.code)}" ${f.code === (it.repeat || "none") ? "selected" : ""}>${escapeHtml(f.label)}</option>`)
-    .join("");
-  const catOpts = cats.map((c) => `<option value="${escapeHtml(c)}" ${c === (it.category || "Bills") ? "selected" : ""}>${escapeHtml(c)}</option>`).join("");
-  const leadStr = Array.isArray(it.lead_days) ? it.lead_days.join(",") : (it.lead_days || "7,3,1,0");
-  return `
-  <div class="cat-row" data-bdid="${it.id || ""}">
-    <input data-k="title" value="${escapeHtml(it.title || "")}" placeholder="帳單／日子名稱（例：中電電費、水費）" style="flex:1;min-width:150px;" />
-    <div class="cat-sub" style="margin-top:6px;">
-      <select data-k="category">${catOpts}</select>
-      <input data-k="target_date" type="date" value="${escapeHtml(it.target_date || "")}" />
-      <select data-k="repeat">${freqOpts}</select>
-      <input data-k="lead_days" type="text" value="${escapeHtml(leadStr)}" placeholder="提前幾日(7,3,1,0)" style="width:110px;" />
-      <input data-k="note" type="text" value="${escapeHtml(it.note || "")}" placeholder="備註（可選）" style="flex:1;min-width:120px;" />
-      <button class="mini" data-bdact="save">儲存</button>
-      ${it.id ? '<button class="mini del" data-bdact="del">刪</button>' : ""}
-    </div>
-  </div>`;
-}
-function renderBillsAndDatesSettings() {
-  const all = data.importantDates || [];
-  const filtered = billFilterMode === "ALL" ? all : all.filter((x) => x.category === billFilterMode);
-  const el = $("billDatesList");
-  el.className = filtered.length ? "" : "empty";
-  el.innerHTML = filtered.length
-    ? filtered.map(billRowHtml).join("")
-    : (billFilterMode === "Bills" ? "暫時未有 Bills 項目，撳下面「＋ 新增帳單 / 重要日子」加入！" : "未有重要日子");
-}
-$("billFilterChips").addEventListener("click", (e) => {
-  const b = e.target.closest("button[data-bf]");
-  if (!b) return;
-  billFilterMode = b.dataset.bf;
-  $("billFilterChips").querySelectorAll(".chip-btn").forEach((x) => x.classList.toggle("active", x === b));
-  renderBillsAndDatesSettings();
-});
-$("addBillDateBtn").addEventListener("click", () => {
-  const el = $("billDatesList");
-  if (el.querySelector('.cat-row[data-bdid=""]')) return;
-  if (el.classList.contains("empty")) { el.className = ""; el.textContent = ""; }
-  const todayStr = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Hong_Kong" });
-  el.insertAdjacentHTML("afterbegin", billRowHtml({ category: billFilterMode === "ALL" ? "Bills" : billFilterMode, target_date: todayStr, repeat: "monthly", lead_days: [7, 3, 1, 0] }));
-  el.querySelector('.cat-row[data-bdid=""] [data-k="title"]').focus();
-});
-$("billDatesList").addEventListener("click", async (e) => {
-  const b = e.target.closest("[data-bdact]");
-  if (!b) return;
-  const row = b.closest(".cat-row");
-  const id = row.dataset.bdid ? Number(row.dataset.bdid) : undefined;
-  const get = (k) => row.querySelector(`[data-k="${k}"]`).value.trim();
-  try {
-    if (b.dataset.bdact === "del") {
-      if (!confirm(`刪除「${get("title")}」？`)) return;
-      await admin("deleteImportantDate", { id });
-      setStatus("已刪除帳單／日子", "ok");
-    } else {
-      await admin("saveImportantDate", {
-        item: { id, title: get("title"), category: get("category"), target_date: get("target_date"), repeat: get("repeat"), lead_days: get("lead_days"), note: get("note") },
-      });
-      setStatus("已儲存帳單週期設定（手機即時同步！）", "ok");
-    }
-    await loadAll();
-  } catch (err) {
-    setStatus("出錯：" + err.message, "err");
-  }
-});
-
-/* ---------- 設定：自訂重複週期選項（Date / Bills Frequency Presets） ---------- */
-let draftFreqs = [];
-function renderDateFreqSettings() {
-  draftFreqs = (data.dateFrequencies || []).map((x) => ({ ...x }));
-  drawDraftFreqs();
-}
-function drawDraftFreqs() {
-  const el = $("dateFreqList");
-  el.className = draftFreqs.length ? "" : "empty";
-  el.innerHTML = draftFreqs.length
-    ? draftFreqs.map((f, idx) => `
-      <div class="tag-row" data-fidx="${idx}">
-        <span style="font-family:monospace;font-size:12px;color:#666;min-width:76px;">${escapeHtml(f.code)}</span>
-        <input type="text" data-fk="label" value="${escapeHtml(f.label)}" />
-        ${f.code === "none" ? '<span style="font-size:11px;color:#999;">預設</span>' : `<button type="button" class="mini del" data-fact="del">刪</button>`}
-      </div>`).join("")
-    : "未有週期選項";
-}
-$("dateFreqList").addEventListener("input", (e) => {
-  const row = e.target.closest("[data-fidx]");
-  if (!row) return;
-  draftFreqs[Number(row.dataset.fidx)].label = e.target.value;
-});
-$("dateFreqList").addEventListener("click", (e) => {
-  const b = e.target.closest('[data-fact="del"]');
-  if (!b) return;
-  const idx = Number(b.closest("[data-fidx]").dataset.fidx);
-  draftFreqs.splice(idx, 1);
-  drawDraftFreqs();
-});
-$("addFreqRowBtn").addEventListener("click", () => {
-  const n = Math.max(1, Math.min(365, parseInt($("newFreqN").value, 10) || 1));
-  const unit = $("newFreqUnit").value;
-  const code = (unit === "m" && n === 1) ? "monthly" : (unit === "y" && n === 1) ? "yearly" : `every_${n}${unit}`;
-  const unitZh = { d: "日", m: "個月", y: "年" }[unit];
-  const label = $("newFreqLabel").value.trim() || `每 ${n} ${unitZh}`;
-  const existing = draftFreqs.find((x) => x.code === code);
-  if (existing) existing.label = label;
-  else draftFreqs.push({ code, label });
-  $("newFreqLabel").value = "";
-  drawDraftFreqs();
-});
-$("saveFreqsBtn").addEventListener("click", async () => {
-  try {
-    await admin("saveDateFrequencies", { frequencies: draftFreqs });
-    setStatus("已儲存自訂週期選項（主頁與後台即時同步！）", "ok");
-    await loadAll();
-  } catch (err) {
-    setStatus("出錯：" + err.message, "err");
-  }
-});
-
-/* ---------- 設定：模板 ---------- */
-function tplHtml(t, open) {
-  const opts = ['<option value="">冇標籤</option>']
-    .concat(data.tags.map((g) => `<option value="${g.id}" ${g.id === t.tag_id ? "selected" : ""}>${escapeHtml(g.name)}</option>`))
-    .join("");
-  return `
-  <details class="tpl" data-id="${t.id || ""}" ${open ? "open" : ""}>
-    <summary>${escapeHtml(t.name || "新模板")}</summary>
-    <div class="tpl-body">
-      <label style="margin-top:0">模板名</label><input data-k="name" value="${escapeHtml(t.name || "")}" />
-      <label>標籤</label><select data-k="tag_id">${opts}</select>
-      <label>標題</label><input data-k="title" value="${escapeHtml(t.title || "")}" />
-      <label>內容</label><textarea data-k="body">${escapeHtml(t.body || "")}</textarea>
-      <label>連結</label><input data-k="url" value="${escapeHtml(t.url || "")}" />
-      <div class="btn-row">
-        <button data-pact="save">儲存模板</button>
-        ${t.id ? '<button class="secondary" data-pact="del">刪除</button>' : ""}
-      </div>
-    </div>
-  </details>`;
-}
-function renderTemplateSettings() {
-  $("tplList").innerHTML = data.templates.length ? data.templates.map((t) => tplHtml(t)).join("") : '<div class="empty">未有模板</div>';
-}
-$("addTplBtn").addEventListener("click", () => {
-  if ($("tplList").querySelector('details[data-id=""]')) return;
-  const empty = $("tplList").querySelector(".empty");
-  if (empty) empty.remove();
-  $("tplList").insertAdjacentHTML("beforeend", tplHtml({}, true));
-});
-$("tplList").addEventListener("click", async (e) => {
-  const b = e.target.closest("[data-pact]");
-  if (!b) return;
-  const box = b.closest("details");
-  const id = box.dataset.id ? Number(box.dataset.id) : undefined;
-  const get = (k) => box.querySelector(`[data-k="${k}"]`).value;
-  try {
-    if (b.dataset.pact === "del") {
-      if (!confirm(`刪除模板「${get("name")}」？`)) return;
-      await admin("deleteTemplate", { id });
-      setStatus("已刪除模板", "ok");
-    } else {
-      await admin("saveTemplate", {
-        template: { id, name: get("name"), title: get("title"), body: get("body"), url: get("url").trim() || null, tag_id: get("tag_id") ? Number(get("tag_id")) : null },
-      });
-      setStatus("已儲存模板", "ok");
-    }
-    await loadAll();
-  } catch (err) {
-    setStatus("出錯：" + err.message, "err");
-  }
-});
-
-/* ---------- 設定：已訂閱裝置 ---------- */
-function renderSubs() {
-  const subs = data.subs || [];
-  const el = $("subList");
-  el.className = subs.length ? "" : "empty";
-  el.innerHTML = subs.length
-    ? subs.map((s) => `
-      <div class="sub-row" data-id="${s.id}">
-        <div class="s-main">
-          <div><b>${escapeHtml(s.name || "?")}</b> · ${escapeHtml(s.device || "未知裝置（舊訂閱）")}</div>
-          <div class="meta">${escapeHtml(s.service)} 推送 · 訂閱於 ${fmtDate(s.created_at)}${s.updated_at && s.updated_at !== s.created_at ? ` · 更新 ${fmtDate(s.updated_at)}` : ""}</div>
-        </div>
-        <button class="mini del" data-sub="del">刪除</button>
-      </div>`).join("")
-    : "未有裝置訂閱通知";
-}
-$("subList").addEventListener("click", async (e) => {
-  const b = e.target.closest("[data-sub]");
-  if (!b) return;
-  const id = Number(b.closest(".sub-row").dataset.id);
-  const s = (data.subs || []).find((x) => x.id === id);
-  if (!confirm(`刪走「${s.name} · ${s.device || "未知裝置"}」？\n呢部機之後唔會再收到通知，要喺 app 再撳「開啟通知」先會返嚟。`)) return;
-  try {
-    await admin("deleteSub", { id });
-    setStatus("已刪走呢部裝置", "ok");
-    await loadAll();
-  } catch (err) {
-    setStatus("出錯：" + err.message, "err");
-  }
-});
-
-/* ---------- 封存：匯出版本紀錄 ---------- */
-$("exportBtn").addEventListener("click", () => {
-  const tag = archTagFilter === "all" ? null : tagById(Number(archTagFilter));
-  const now = Date.now();
-  const list = data.notices
-    .filter((n) => !tag || n.tag_id === tag.id)
-    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
-  if (!list.length) return setStatus("冇公告可以匯出", "err");
-
-  const state = (n) => n.archived ? "已封存" : n.expires_at && Date.parse(n.expires_at) <= now ? "已過期" : "公告板";
-  const lines = [
-    `# ${tag ? tag.name : "俊俊獎勵站"} 版本紀錄`,
-    "",
-    `匯出日期：${hkDate(new Date().toISOString())}（共 ${list.length} 條，新到舊）`,
-    "",
-  ];
-  for (const n of list) {
-    const t = tagById(n.tag_id);
-    lines.push(`## ${n.title}`, "");
-    lines.push(`- 日期：${fmtDate(n.created_at)}${n.updated_at ? `（改於 ${fmtDate(n.updated_at)}）` : ""}`);
-    if (t) lines.push(`- 標籤：${t.name}`);
-    lines.push(`- 狀態：${state(n)}`);
-    if (n.url) lines.push(`- 連結：${n.url}`);
-    lines.push("", n.body.trim(), "", "---", "");
-  }
-
-  const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `${tag ? tag.name : "俊俊獎勵站"}-版本紀錄-${hkDate(new Date().toISOString())}.md`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  setStatus(`已匯出 ${list.length} 條公告`, "ok");
-});
-
-/* ---------- 設定：App icon ---------- */
-let newIcons = null;
-function renderIcon() {
-  $("iconNow").src = "/api/icon?s=192&t=" + encodeURIComponent(data.iconUpdatedAt || "default");
-  $("iconNowNote").textContent = data.iconUpdatedAt ? `自訂 icon（${fmtDate(data.iconUpdatedAt)} 換）` : "而家用緊預設獅子 icon";
-}
-
-function squarePng(img, size) {
-  const c = document.createElement("canvas");
-  c.width = c.height = size;
-  const ctx = c.getContext("2d");
-  ctx.fillStyle = "#ffffff"; // iPhone 唔支援透明 icon，透明位會變黑，所以墊白底
-  ctx.fillRect(0, 0, size, size);
-  const s = Math.min(img.naturalWidth, img.naturalHeight);
-  ctx.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, size, size);
-  return c.toDataURL("image/png");
-}
-
-$("iconFile").addEventListener("change", () => {
-  const file = $("iconFile").files[0];
-  newIcons = null;
-  $("iconSaveBtn").disabled = true;
-  $("iconNew").hidden = true;
-  if (!file) return;
-  const img = new Image();
-  img.onload = () => {
-    newIcons = {};
-    for (const s of [180, 192, 512]) newIcons[s] = squarePng(img, s).split(",")[1];
-    $("iconNewImg").src = "data:image/png;base64," + newIcons[192];
-    $("iconNew").hidden = false;
-    $("iconSaveBtn").disabled = false;
-    URL.revokeObjectURL(img.src);
-  };
-  img.onerror = () => setStatus("讀唔到呢張圖", "err");
-  img.src = URL.createObjectURL(file);
-});
-
-$("iconSaveBtn").addEventListener("click", async () => {
-  if (!newIcons) return;
-  $("iconSaveBtn").disabled = true;
-  try {
-    await admin("setIcon", { icons: newIcons });
-    newIcons = null;
-    $("iconFile").value = "";
-    $("iconNew").hidden = true;
-    setStatus("已換 icon。記得喺主屏幕刪咗獅子仔再重新加，先會見到新 icon。", "ok");
-    await loadAll();
-  } catch (e) {
-    setStatus("出錯：" + e.message, "err");
-    $("iconSaveBtn").disabled = false;
-  }
-});
-
-$("iconResetBtn").addEventListener("click", async () => {
-  if (!confirm("還原返預設獅子 icon？")) return;
-  try {
-    await admin("resetIcon");
-    setStatus("已還原預設 icon", "ok");
-    await loadAll();
-  } catch (e) {
-    setStatus("出錯：" + e.message, "err");
-  }
-});
-
-/* ---------- 🥚 扭蛋後台（秘密驚喜蛋 / 送幣 / 獎池） ---------- */
-function renderGachaAdmin() {
-  if (!gachaData) {
-    $("gSecretList").textContent = "未載入（如剛建立功能，請先執行 Supabase SQL）";
-    $("gPrizeList").textContent = "未載入";
-    return;
-  }
-  const queued = (gachaData.secretEggs || []).filter((e) => !e.consumed_at);
-  $("cGacha").textContent = queued.length || "";
-
-  const harryStreak = gachaData.brush?.byPerson?.["俊俊"]?.stats?.currentStreak ?? gachaData.brush?.stats?.currentStreak ?? 0;
-  $("gStats").innerHTML = `
-    <div class="stat"><b>${gachaData.coins ?? 0}</b><span>扭蛋幣餘額</span></div>
-    <div class="stat"><b>${queued.length}</b><span>待抽驚喜蛋</span></div>
-    <div class="stat"><b>${harryStreak} 日</b><span>俊俊連刷</span></div>`;
-
-  const curTimerSec = Number(gachaData.brush?.timerSec) || 120;
-  $("gTimerSec").value = String(curTimerSec);
-  updateTimerPreview();
-
-  const curFusePct = gachaData.fuseLegendaryPct ?? 5;
-  $("gFusePct").value = String(curFusePct);
-  updateFusePreview();
-
-  const ru = gachaData.rateUp || {};
-  if ($("gRateUpActive")) {
-    $("gRateUpActive").checked = Boolean(ru.enabled);
-    $("gRateUpTitle").value = ru.title || "🔥 俊俊返工加油・紫金雙倍 UP！";
-    $("gRateUpDesc").value = ru.description || "";
-    $("gRateUpMult").value = String(ru.multiplier || 2);
-    $("gRateUpEnd").value = ru.endsAt || "";
-  }
-
-  const curTiers = Array.isArray(gachaData.brush?.tiers) && gachaData.brush.tiers.length === 3
-    ? gachaData.brush.tiers
-    : [
-        { minPct: 100, emoji: "👑", title: "滿分牙仔之神" },
-        { minPct: 90, emoji: "✨", title: "閃亮牙仔大師" },
-        { minPct: 80, emoji: "🦷", title: "乖乖護齒達人" },
-      ];
-  $("gTiersList").innerHTML = curTiers.map((t, idx) => `
-    <div class="f-row" data-tidx="${idx}" style="margin-bottom:8px;align-items:center;">
-      <input data-tk="emoji" class="f-emoji-in" value="${escapeHtml(t.emoji)}" placeholder="👑" />
-      <input data-tk="minPct" type="number" inputmode="numeric" min="1" max="100" value="${t.minPct}" style="flex:0 0 76px;text-align:center;" />
-      <span style="flex:0 0 auto;font-size:13px;font-weight:700;color:#888;">%</span>
-      <input data-tk="title" value="${escapeHtml(t.title)}" placeholder="稱號名稱" />
-    </div>`).join("");
-
-  // Shield management panel (俊俊專屬；思思由原獅子仔管理)
-  const spEl = $("gShieldPanel");
-  const bp = gachaData.brush?.byPerson || {};
-  spEl.className = "";
-  spEl.innerHTML = ["俊俊"].map((p) => {
-    const st = bp[p]?.stats || {};
-    const left = st.shieldsRemainingThisMonth ?? 1;
-    const quota = st.monthlyShieldQuota ?? 1;
-    const usedDates = (st.shieldedDatesThisMonth || []).join(", ");
-    return `
-      <div class="food-item" data-sperson="${p}">
-        <div class="fe">${p === "思思" ? "🌸" : "🦁"}</div>
-        <div class="fm">
-          <div class="fn">${p} · 本月剩餘 ${left} / ${quota} 個保護盾</div>
-          <div class="meta">${usedDates ? "本月已用於：" + escapeHtml(usedDates) : "本月未有使用紀錄"}</div>
-          <div class="row-actions">
-            <button data-shact="grant">🛡️ +1 返還／送盾</button>
-            ${usedDates ? '<button data-shact="clear" class="del">🧹 清除本月盾牌標記</button>' : ""}
-          </div>
-        </div>
-      </div>`;
-  }).join("");
-
-  // Secret preset select
-  const sel = $("gSecretPreset");
-  const cur = sel.value;
-  sel.innerHTML = '<option value="">（自己寫一個特別驚喜）</option>' +
-    (gachaData.prizes || []).map((p) => `<option value="${p.id}">${escapeHtml(p.emoji)} ${escapeHtml(p.title)}</option>`).join("");
-  sel.value = cur;
-
-  // Secret egg queue list
-  const sEl = $("gSecretList");
-  const eggs = gachaData.secretEggs || [];
-  sEl.className = eggs.length ? "" : "empty";
-  sEl.innerHTML = eggs.length
-    ? eggs.map((e) => `
-      <div class="food-item" data-seid="${e.id}">
-        <div class="fe">${escapeHtml(e.emoji)}</div>
-        <div class="fm">
-          <div class="fn">${escapeHtml(e.title)} ${e.consumed_at ? '<span class="tag" style="background:#e6f7ed;color:#0a7a3d;">已被俊俊抽中 ✓</span>' : '<span class="tag" style="background:#fff4e5;color:#a15c00;">排隊中・下次必中</span>'}</div>
-          <div class="meta">${e.description ? escapeHtml(e.description) + " · " : ""}${e.note ? "💌 " + escapeHtml(e.note) + " · " : ""}${e.consumed_at ? "抽出於 " + fmtDate(e.consumed_at) : "建立於 " + fmtDate(e.created_at)}</div>
-          ${!e.consumed_at ? '<div class="row-actions"><button data-gact="delSecret" class="del">取消呢粒秘密蛋</button></div>' : ""}
-        </div>
-      </div>`).join("")
-    : "暫時未有排隊中嘅秘密驚喜蛋";
-
-  // Prize pool list
+function renderPrizeList() {
   const pEl = $("gPrizeList");
-  const prizes = gachaData.prizes || [];
+  const prizes = (gachaData && gachaData.prizes) || [];
   const rLbl = { common: "🟢 普通", rare: "🔵 稀有", epic: "🟣 史詩", legendary: "👑 傳說" };
   const rPills = [
     ["common", "🟢 普通", "#dcfce7", "#15803d"],
@@ -1866,7 +231,7 @@ function renderGachaAdmin() {
   pEl.className = prizes.length ? "" : "empty";
   pEl.innerHTML = prizes.length
     ? prizes.map((p, idx) => `
-      <div class="food-item" data-gpid="${p.id}" style="opacity:${p.active ? 1 : 0.5}">
+      <div class="food-item" data-gpid="${p.id}" style="opacity:${p.active ? 1 : 0.48}">
         <div class="fe">${escapeHtml(p.emoji)}</div>
         <div class="fm">
           <div class="fn">${escapeHtml(p.title)} <span style="font-size:12px;color:#888;font-weight:500;">${rLbl[p.rarity] || ""} · 權重 ${p.weight}</span></div>
@@ -1885,223 +250,25 @@ function renderGachaAdmin() {
           </div>
         </div>
       </div>`).join("")
-    : "獎池暫時係空嘅";
+    : "獎池暫時係空嘅，喺下面新增第一個獎品啦！";
 }
-
-$("gSecretPreset").addEventListener("change", () => {
-  const pid = Number($("gSecretPreset").value);
-  const p = (gachaData?.prizes || []).find((x) => x.id === pid);
-  if (!p) return;
-  $("gSecretEmoji").value = p.emoji || "💝";
-  $("gSecretTitle").value = p.title || "";
-  $("gSecretRarity").value = p.rarity || "legendary";
-  $("gSecretDesc").value = p.description || "";
-});
-
-$("gQueueSecretBtn").addEventListener("click", async () => {
-  const title = $("gSecretTitle").value.trim();
-  if (!title) return setStatus("要先填寫驚喜蛋名稱呀！", "err");
-  $("gQueueSecretBtn").disabled = true;
-  try {
-    gachaData = await gachaAdmin("queueSecretEgg", {
-      prizeId: $("gSecretPreset").value ? Number($("gSecretPreset").value) : null,
-      emoji: $("gSecretEmoji").value.trim() || "💝",
-      title,
-      rarity: $("gSecretRarity").value,
-      description: $("gSecretDesc").value.trim(),
-      note: $("gSecretNote").value.trim(),
-    });
-    $("gSecretPreset").value = "";
-    $("gSecretTitle").value = "";
-    $("gSecretDesc").value = "";
-    $("gSecretNote").value = "";
-    renderGachaAdmin();
-    setStatus(`💝 已偷偷放好秘密驚喜蛋「${title}」，俊俊下一次扭蛋必定抽中！`, "ok");
-  } catch (e) {
-    setStatus("出錯：" + e.message, "err");
-  } finally {
-    $("gQueueSecretBtn").disabled = false;
-  }
-});
-
-$("gSecretList").addEventListener("click", async (e) => {
-  const b = e.target.closest('[data-gact="delSecret"]');
-  if (!b) return;
-  const id = Number(b.closest("[data-seid]").dataset.seid);
-  if (!confirm("確定取消呢粒尚未抽出嘅秘密驚喜蛋？")) return;
-  try {
-    gachaData = await gachaAdmin("deleteSecretEgg", { id });
-    renderGachaAdmin();
-    setStatus("已取消秘密驚喜蛋", "ok");
-  } catch (err) { setStatus("出錯：" + err.message, "err"); }
-});
-
-function updateTimerPreview() {
-  const sec = Math.max(20, Math.min(600, Math.round(Number($("gTimerSec").value) || 120)));
-  const base = Math.floor(sec / 4);
-  const rem = sec % 4;
-  const q = [0, 1, 2, 3].map((i) => base + (i < rem ? 1 : 0));
-  const mins = Math.floor(sec / 60);
-  const sRem = sec % 60;
-  const totalTxt = mins > 0 ? (sRem ? `${mins} 分 ${sRem} 秒` : `${mins} 分鐘`) : `${sec} 秒`;
-  $("gTimerPreview").textContent = `總長 ${totalTxt} → 自動除 4 區：左上 ${q[0]} 秒・右上 ${q[1]} 秒・左下 ${q[2]} 秒・右下 ${q[3]} 秒`;
-  $("gTimerPresets").querySelectorAll("[data-tsec]").forEach((b) => b.classList.toggle("active", Number(b.dataset.tsec) === sec));
-}
-$("gTimerSec").addEventListener("input", updateTimerPreview);
-$("gTimerPresets").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-tsec]");
-  if (!b) return;
-  $("gTimerSec").value = b.dataset.tsec;
-  updateTimerPreview();
-});
-$("gSaveTimerBtn").addEventListener("click", async () => {
-  const seconds = Math.max(20, Math.min(600, Math.round(Number($("gTimerSec").value) || 120)));
-  $("gSaveTimerBtn").disabled = true;
-  try {
-    gachaData = await gachaAdmin("saveBrushTimer", { seconds });
-    renderGachaAdmin();
-    setStatus(`⏱️ 已更新刷牙計時器為 ${seconds} 秒（自動平分 4 區，前台即時同步！）`, "ok");
-  } catch (e) {
-    setStatus("出錯：" + e.message, "err");
-  } finally {
-    $("gSaveTimerBtn").disabled = false;
-  }
-});
-
-function updateFusePreview() {
-  const crit = Math.max(0, Math.min(100, Math.round(Number($("gFusePct").value) || 0)));
-  $("gFusePreview").textContent = `目前設定：綠×3→藍（${crit}% 跳紫）｜藍×3→紫（${crit}% 跳金）｜紫×3→100% 金`;
-  $("gFusePresets").querySelectorAll("[data-fpct]").forEach((b) => b.classList.toggle("active", Number(b.dataset.fpct) === crit));
-}
-$("gFusePct").addEventListener("input", updateFusePreview);
-$("gFusePresets").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-fpct]");
-  if (!b) return;
-  $("gFusePct").value = b.dataset.fpct;
-  updateFusePreview();
-});
-$("gSaveFuseBtn").addEventListener("click", async () => {
-  const legendaryPct = Math.max(0, Math.min(100, Math.round(Number($("gFusePct").value) || 0)));
-  $("gSaveFuseBtn").disabled = true;
-  try {
-    gachaData = await gachaAdmin("saveFuseRate", { legendaryPct });
-    renderGachaAdmin();
-    setStatus(`♻️ 已更新 3 合 1 合成暴擊跳級機率為 ${legendaryPct}%！`, "ok");
-  } catch (e) {
-    setStatus("出錯：" + e.message, "err");
-  } finally {
-    $("gSaveFuseBtn").disabled = false;
-  }
-});
-
-const RATE_UP_PRESETS = {
-  work: { title: "🔥 俊俊返工加油・紫金雙倍 UP！", desc: "返工做嘢辛苦晒！限時紫金大獎機率加倍，放工即刻扭蛋慶祝 ✨" },
-  holiday: { title: "🎉 節日限定・紫金雙倍 UP！", desc: "特別日子當然要加碼寵俊俊！限時紫金驚喜機率提升中 💝" },
-  project: { title: "🏗️ 搞掂大 Project・紫金雙倍 UP！", desc: "搞掂晒單大工程好叻！獎勵紫金雙倍歐氣加持 🚀" },
-};
-$("gRateUpPresets").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-rup]");
-  if (!b) return;
-  const preset = RATE_UP_PRESETS[b.dataset.rup];
-  if (!preset) return;
-  $("gRateUpTitle").value = preset.title;
-  $("gRateUpDesc").value = preset.desc;
-  $("gRateUpPresets").querySelectorAll("[data-rup]").forEach((x) => x.classList.toggle("active", x === b));
-});
-
-$("gSaveRateUpBtn").addEventListener("click", async () => {
-  $("gSaveRateUpBtn").disabled = true;
-  try {
-    gachaData = await gachaAdmin("saveRateUp", {
-      active: $("gRateUpActive").checked,
-      title: $("gRateUpTitle").value.trim() || "🔥 限時紫金雙倍 UP！",
-      description: $("gRateUpDesc").value.trim(),
-      multiplier: Number($("gRateUpMult").value) || 2,
-      endsAt: $("gRateUpEnd").value.trim(),
-    });
-    renderGachaAdmin();
-    setStatus($("gRateUpActive").checked ? "🔥 已開啟限時紫金 UP 活動！前台即時顯示橫幅並提升機率！" : "已關閉限時 UP 活動", "ok");
-  } catch (e) {
-    setStatus("出錯：" + e.message, "err");
-  } finally {
-    $("gSaveRateUpBtn").disabled = false;
-  }
-});
-
-$("gSaveTiersBtn").addEventListener("click", async () => {
-  const rows = [...$("gTiersList").querySelectorAll("[data-tidx]")];
-  const tiers = rows.map((r) => ({
-    emoji: r.querySelector('[data-tk="emoji"]').value.trim() || "🦷",
-    minPct: Math.max(1, Math.min(100, Math.round(Number(r.querySelector('[data-tk="minPct"]').value) || 80))),
-    title: r.querySelector('[data-tk="title"]').value.trim() || "護齒達人",
-  }));
-  $("gSaveTiersBtn").disabled = true;
-  try {
-    gachaData = await gachaAdmin("saveBrushTiers", { tiers });
-    renderGachaAdmin();
-    setStatus("🏆 已更新刷牙月結 3 級稱號（前台月曆＋每月 1 號推播即時同步！）", "ok");
-  } catch (e) {
-    setStatus("出錯：" + e.message, "err");
-  } finally {
-    $("gSaveTiersBtn").disabled = false;
-  }
-});
-
-$("gShieldPanel").addEventListener("click", async (e) => {
-  const b = e.target.closest("[data-shact]");
-  if (!b) return;
-  const person = b.closest("[data-sperson]").dataset.sperson;
-  const act = b.dataset.shact;
-  try {
-    if (act === "grant") {
-      gachaData = await gachaAdmin("grantShield", { person, delta: 1 });
-      setStatus(`🛡️ 已為 ${person} 返還／增加 +1 個本月保護盾！`, "ok");
-    } else if (act === "clear") {
-      if (!confirm(`清除 ${person} 本月所有保護盾標記？（連勝會按實刷日重新計，額度即刻回復）`)) return;
-      gachaData = await gachaAdmin("clearMonthShields", { person });
-      setStatus(`🧹 已清除 ${person} 本月保護盾標記並回復額度！`, "ok");
-    }
-    renderGachaAdmin();
-  } catch (err) {
-    setStatus("出錯：" + err.message, "err");
-  }
-});
-
-$("gGiftBtn").addEventListener("click", async () => {
-  const delta = Number($("gGiftDelta").value) || 1;
-  const reason = $("gGiftReason").value.trim() || "🌸 思思愛心加碼送扭蛋俾俊俊～";
-  $("gGiftBtn").disabled = true;
-  try {
-    gachaData = await gachaAdmin("giftCoins", { delta, reason });
-    $("gGiftReason").value = "";
-    renderGachaAdmin();
-    setStatus(`🎁 已送出 +${delta} 粒扭蛋幣並推播通知俊俊（俊俊現有 ${gachaData.coins} 粒）`, "ok");
-  } catch (e) {
-    setStatus("出錯：" + e.message, "err");
-  } finally {
-    $("gGiftBtn").disabled = false;
-  }
-});
-
-const DEFAULT_WEIGHTS_BY_RARITY = { common: 16, rare: 10, epic: 6, legendary: 3 };
-let editingPrizeId = null;
 
 $("gNewRarity").addEventListener("change", () => {
   if (!editingPrizeId && $("gAutoWeight")?.checked) {
-    $("gNewWeight").value = String(DEFAULT_WEIGHTS_BY_RARITY[$("gNewRarity").value] || 14);
+    $("gNewWeight").value = String(DEFAULT_WEIGHTS_BY_RARITY[$("gNewRarity").value] || 16);
   }
 });
 
 function resetPrizeForm() {
   editingPrizeId = null;
   $("gPrizeEditBanner").hidden = true;
-  $("gPrizeFormHeading").textContent = "➕ 新增常駐獎品";
+  $("gPrizeFormHeading").textContent = "➕ 新增獎品";
   $("gAddPrizeBtn").textContent = "➕ 加入扭蛋獎池";
   $("gCancelEditPrizeBtn").hidden = true;
   $("gNewEmoji").value = "🎁";
   $("gNewTitle").value = "";
   $("gNewRarity").value = "common";
-  $("gNewWeight").value = "14";
+  $("gNewWeight").value = "16";
   $("gNewDesc").value = "";
 }
 
@@ -2118,12 +285,12 @@ $("gAddPrizeBtn").addEventListener("click", async () => {
       emoji: $("gNewEmoji").value.trim() || "🎁",
       title,
       rarity: $("gNewRarity").value,
-      weight: Number($("gNewWeight").value) || 14,
+      weight: Number($("gNewWeight").value) || 16,
       description: $("gNewDesc").value.trim(),
     });
     resetPrizeForm();
-    renderGachaAdmin();
-    setStatus(isEdit ? `✅ 已更新獎品：${title}` : `已加入獎池：${title}`, "ok");
+    renderPrizeList();
+    setStatus(isEdit ? `✅ 已更新獎品：${title}` : `✅ 已加入獎池：${title}`, "ok");
   } catch (e) {
     setStatus("出錯：" + e.message, "err");
   } finally {
@@ -2152,7 +319,7 @@ $("gPrizeList").addEventListener("click", async (e) => {
       });
       const rNames = { common: "🟢 普通", rare: "🔵 稀有", epic: "🟣 史詩", legendary: "👑 傳說" };
       setStatus(`已將「${p.title}」改為 ${rNames[nextR] || nextR}（權重 ${nextW}）！`, "ok");
-      renderGachaAdmin();
+      renderPrizeList();
     } else if (b.dataset.gact === "moveUp" || b.dataset.gact === "moveDown") {
       const list = [...(gachaData?.prizes || [])];
       const idx = list.findIndex((x) => x.id === id);
@@ -2161,7 +328,7 @@ $("gPrizeList").addEventListener("click", async (e) => {
       [list[idx], list[swapIdx]] = [list[swapIdx], list[idx]];
       gachaData = await gachaAdmin("reorderPrizes", { orderedIds: list.map((x) => x.id) });
       setStatus("✅ 已更新獎池及圖鑑排序！", "ok");
-      renderGachaAdmin();
+      renderPrizeList();
     } else if (b.dataset.gact === "editPrize") {
       editingPrizeId = p.id;
       $("gPrizeEditBanner").textContent = `✏️ 編輯緊獎品：${p.emoji} ${p.title}`;
@@ -2172,64 +339,27 @@ $("gPrizeList").addEventListener("click", async (e) => {
       $("gNewEmoji").value = p.emoji || "🎁";
       $("gNewTitle").value = p.title || "";
       $("gNewRarity").value = p.rarity || "common";
-      $("gNewWeight").value = String(p.weight || 14);
+      $("gNewWeight").value = String(p.weight || 16);
       $("gNewDesc").value = p.description || "";
       $("gPrizeEditBanner").scrollIntoView({ behavior: "smooth", block: "center" });
     } else if (b.dataset.gact === "togglePrize") {
       gachaData = await gachaAdmin("togglePrize", { id, active: !p.active });
       setStatus(p.active ? "已暫停獎品" : "已重新啟用獎品", "ok");
-      renderGachaAdmin();
+      renderPrizeList();
     } else if (b.dataset.gact === "delPrize") {
       if (!confirm(`從獎池刪除「${p.title}」？`)) return;
       gachaData = await gachaAdmin("deletePrize", { id });
       if (editingPrizeId === id) resetPrizeForm();
       setStatus("已從獎池移除", "ok");
-      renderGachaAdmin();
+      renderPrizeList();
     }
-  } catch (err) { setStatus("出錯：" + err.message, "err"); }
+  } catch (err) {
+    setStatus("出錯：" + err.message, "err");
+  }
 });
 
-/* ---------- 草稿連結 ---------- */
-// admin.html#d=<base64url JSON>：草稿喺連結入面，唔使部署（2026-10-04）。
-// 舊式 ?draft=<名>（讀 /drafts/<名>.json，每份草稿都要部署）已經刪走。
-function draftFromHash() {
-  const m = /[#&]d=([A-Za-z0-9_-]+)/.exec(location.hash);
-  if (!m) return null;
-  const b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
-  const bin = atob(b64 + "===".slice((b64.length + 3) % 4));
-  return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
-}
-let pendingDraftTag = null;
-function applyDraftTag() {
-  const t = pendingDraftTag && data.tags.find((x) => x.name === pendingDraftTag);
-  if (!t) return;
-  selectedTagId = t.id;
-  pendingDraftTag = null;
-  renderTagPicker();
-}
-
-function loadDraft() {
-  let d = null;
-  try { d = draftFromHash(); } catch (e) { setStatus("草稿連結讀唔到：" + e.message, "err"); return; }
-  if (!d) return;
-  titleEl.value = d.title || "";
-  bodyEl.value = d.body || "";
-  urlEl.value = d.url || "";
-  expiresAtEl.value = d.expiresAt || "";
-  if (d.tag) {
-    pendingDraftTag = d.tag; // 未開啟（未載入標籤）就等 loadAll 之後先揀
-    applyDraftTag();
-  }
-  showTab("compose");
-  setStatus(`已載入草稿「${d.title || ""}」：檢查一次，${passwordEl.value ? "" : "打密碼撳「開啟」，"}撳「發送俾所有人」`, "ok");
-}
-
 (async function init() {
-  showTab("compose");
-  renderTagPicker();
-  clearFoodForm();
-  if (passwordEl.value) await loadAll();
-  loadDraft();
+  if (passwordEl.value) await loadPrizes();
 })();
 </script>
 </body>
