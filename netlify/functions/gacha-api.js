@@ -2040,6 +2040,20 @@ exports.handler = async (event) => {
         throw vErr;
       }
 
+      // Mirror the special Gym voucher to 思思獎勵站 (gacha_vouchers) so both wallets show it!
+      try {
+        await sb.from("gacha_vouchers").insert({
+          code,
+          prize_id: null,
+          title: g.prizeTitle,
+          emoji: "🏆",
+          rarity: "legendary",
+          description: "💞 雙人做Gym成功特別大獎！兩個人一齊努力達成目標！",
+          note: `🏋️ 第 ${g.round} 輪雙人做Gym成功特別大獎（俊俊 ${g.harryCount} 次 × 思思 ${g.lunaCount} 次）`,
+          drawn_by: actor,
+        });
+      } catch (_) {}
+
       const { data: gRow, error: gErr } = await sb.from("hr_app_settings").select("value").eq("key", "gacha_gym_state").maybeSingle();
       if (gErr) throw gErr;
       const gymCfg = parseGymState(gRow?.value);
