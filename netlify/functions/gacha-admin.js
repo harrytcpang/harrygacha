@@ -1,9 +1,10 @@
-// 思思後台專屬 — 俊俊扭蛋獎池、思思送扭蛋幣 & 俊俊保護盾管理 API（需 ADMIN_PASSWORD）
+// 思思後台專屬 — 俊俊扭蛋獎池、送扭蛋、保護盾、特別懸賞、刮刮卡內容庫 & 雙人做 Gym 管理 API（需 ADMIN_PASSWORD）
 const { getSupabase } = require("./_supabase");
 const { checkPassword } = require("./_notices");
 const { _internals } = require("./gacha-api");
 
 const ALLOWED_RARITIES = new Set(["common", "rare", "epic", "legendary"]);
+const ALLOWED_SCRATCH_TYPES = new Set(["egg", "buff_rare_plus", "buff_pity_2", "voucher", "note", "mystery_high"]);
 
 function json(statusCode, payload) {
   return {
@@ -20,13 +21,17 @@ function clampInt(val, min, max, fallback) {
 }
 
 async function listAdminGacha(sb) {
-  const state = await _internals.fetchFullState(sb, new Date(), { includePrizes: true });
+  const state = await _internals.fetchFullState(sb, new Date(), { includePrizes: true, includeScratchPool: true });
   return {
     ok: true,
     coins: state.coins,
     unusedVoucherCount: state.unusedVoucherCount,
     prizes: state.prizes,
     brush: state.brush,
+    quests: state.quests,
+    scratch: state.scratch,
+    scratchPool: state.scratchPool || [],
+    gym: state.gym,
   };
 }
 
@@ -51,7 +56,7 @@ exports.handler = async (event) => {
       return json(200, await listAdminGacha(sb));
     }
 
-    // 1. 思思愛心送扭蛋幣（＋自動推播俾俊俊）
+    // 1. 思思愛心送扭蛋（＋自動推播俾俊俊）
     if (op === "giftCoins") {
       const delta = clampInt(body.delta, 1, 20, 1);
       const reason = String(body.reason || "").trim().slice(0, 140) || "🌸 思思愛心加碼送扭蛋俾俊俊～";
@@ -136,33 +141,23 @@ exports.handler = async (event) => {
       const effDate = _internals.resolveBrushTarget({ slotRaw: "auto" }).dateStr;
       const monthKey = `${person}:${effDate.slice(0, 7)}`;
 
-      const { data: curRow } = await sb
+      const { data: curRow, error: curErr } = await sb
         .from("hr_app_settings")
         .select("value")
         .eq("key", "brush_bonus_shields")
         .maybeSingle();
+      if (curErr) throw curErr;
       let map = {};
       try {
         const parsed = JSON.parse((curRow && curRow.value) || "{}");
         if (parsed && typeof parsed === "object") map = parsed;
       } catch (_) {}
 
-      const nextVal = Math.max(0, Math.min(10, (Number(map[monthKey]) || 0) + delta));
-      map[monthKey] = nextVal;
-
-      const { error } = await sb.from("hr_app_settings").upsert(
-        {
-          key: "brush_bonus_shields",
-          value: JSON.stringify(map),
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "key" }
-      );
-      if (error) throw error;
+      map[monthKey] = Math.max(0, Math.min(10, (Number(map[monthKey]) || 0) + delta));
+      await _internals.upsertSetting(sb, "brush_bonus_shields", map);
       return json(200, await listAdminGacha(sb));
     }
 
-    // 4. 清除俊俊本月已標記嘅保護盾日期
     if (op === "clearMonthShields") {
       const person = _internals.normalizePerson(body.person);
       const effDate = _internals.resolveBrushTarget({ slotRaw: "auto" }).dateStr;
@@ -172,8 +167,213 @@ exports.handler = async (event) => {
         .update({ shielded_at: null, updated_at: new Date().toISOString() })
         .eq("person", person)
         .gte("brush_date", `${monthPrefix}-01`)
-        .lte("brush_date", `${monthPrefix}-31`);
+        .lt("brush_date", _internals.nextMonthStart(monthPrefix));
       if (error) throw error;
+      return json(200, await listAdminGacha(sb));
+    }
+
+    // 4. 思思特別懸賞管理（發布／驗收通過或駁回／設定獎勵方式／刪除）
+    if (op === "createQuest") {
+      const title = String(body.title || "").trim().slice(0, 100);
+      if (!title) return json(400, { error: "請填寫特別懸賞標題" });
+      const emoji = String(body.emoji || "🌟").trim().slice(0, 16) || "🌟";
+      const description = String(body.description || "").trim().slice(0, 380);
+      const limitHours = clampInt(body.limitHours, 0, 720, 0);
+      const expiresAt = limitHours > 0 ? new Date(Date.now() + limitHours * 3600 * 1000).toISOString() : null;
+
+      if (body.rewardMode && ["choice", "egg", "scratch"].includes(body.rewardMode)) {
+        const { data: qmRow, error: qmErr } = await sb.from("hr_app_settings").select("value").eq("key", "gacha_quest_meta").maybeSingle();
+        if (qmErr) throw qmErr;
+        const meta = _internals.parseQuestMeta(qmRow?.value);
+        meta.rewardMode = body.rewardMode;
+        await _internals.upsertSetting(sb, "gacha_quest_meta", meta);
+      }
+
+      const { error } = await sb.from("hr_gacha_quests").insert({
+        emoji,
+        title,
+        description,
+        expires_at: expiresAt,
+        status: "open",
+      });
+      if (error) throw error;
+
+      await _internals.sendGentlePush(
+        sb,
+        "🌟 思思發布咗特別懸賞突襲！",
+        `${emoji} ${title}${limitHours > 0 ? `（限時 ${limitHours} 小時！）` : ""}`,
+        "/gacha.html?tab=gacha",
+        "Harry"
+      );
+      return json(200, await listAdminGacha(sb));
+    }
+
+    if (op === "reviewQuest") {
+      const id = Number(body.id);
+      if (!Number.isFinite(id)) return json(400, { error: "無效懸賞編號" });
+      const decision = String(body.decision || "").trim().toLowerCase();
+      if (!["approve", "reject"].includes(decision)) return json(400, { error: "無效驗收動作" });
+      const reviewNote = String(body.reviewNote || "").trim().slice(0, 220);
+
+      const { data: q, error: qErr } = await sb.from("hr_gacha_quests").select("*").eq("id", id).maybeSingle();
+      if (qErr) throw qErr;
+      if (!q) return json(404, { error: "搵唔到呢個懸賞" });
+      if (q.status !== "submitted") return json(400, { error: "呢個懸賞目前唔係待驗收狀態" });
+
+      const nextStatus = decision === "approve" ? "approved" : "rejected";
+      const finalNote = reviewNote || (decision === "approve" ? "思思認證通過 ⭐ 好叻仔！" : "未夠標準喎，補做再交多次啦 😜");
+      // Atomic status transition guard prevents double-click approving the same quest twice!
+      const { data: updatedQ, error: uErr } = await sb
+        .from("hr_gacha_quests")
+        .update({
+          status: nextStatus,
+          review_note: finalNote,
+          reviewed_at: new Date().toISOString(),
+        })
+        .eq("id", id)
+        .eq("status", "submitted")
+        .select("id")
+        .maybeSingle();
+      if (uErr) throw uErr;
+      if (!updatedQ) return json(409, { error: "呢個懸賞剛剛已經審批過啦，請重新整理！" });
+
+      let nextStamps = 0;
+      if (decision === "approve") {
+        const { data: qmRow, error: qmErr } = await sb.from("hr_app_settings").select("value").eq("key", "gacha_quest_meta").maybeSingle();
+        if (qmErr) throw qmErr;
+        const meta = _internals.parseQuestMeta(qmRow?.value);
+        meta.stamps += 1;
+        meta.totalApproved += 1;
+        nextStamps = meta.stamps;
+        await _internals.upsertSetting(sb, "gacha_quest_meta", meta);
+
+        await _internals.sendGentlePush(
+          sb,
+          "✅ 思思驗收通過特別懸賞！",
+          `「${q.emoji} ${q.title}」：${finalNote}（目前集點 ${Math.min(3, nextStamps)}/3${nextStamps >= 3 ? "，快去領獎！" : ""}）`,
+          "/gacha.html?tab=gacha",
+          "Harry"
+        );
+      } else {
+        await _internals.sendGentlePush(
+          sb,
+          "😜 特別懸賞被思思退回啦",
+          `「${q.emoji} ${q.title}」— 思思話：${finalNote}`,
+          "/gacha.html?tab=gacha",
+          "Harry"
+        );
+      }
+
+      return json(200, await listAdminGacha(sb));
+    }
+
+    if (op === "saveQuestRewardMode") {
+      const rewardMode = ["choice", "egg", "scratch"].includes(body.rewardMode) ? body.rewardMode : "choice";
+      const { data: qmRow, error: qmErr } = await sb.from("hr_app_settings").select("value").eq("key", "gacha_quest_meta").maybeSingle();
+      if (qmErr) throw qmErr;
+      const meta = _internals.parseQuestMeta(qmRow?.value);
+      meta.rewardMode = rewardMode;
+      await _internals.upsertSetting(sb, "gacha_quest_meta", meta);
+      return json(200, await listAdminGacha(sb));
+    }
+
+    if (op === "deleteQuest") {
+      const id = Number(body.id);
+      if (!Number.isFinite(id)) return json(400, { error: "無效懸賞編號" });
+      const { error } = await sb.from("hr_gacha_quests").delete().eq("id", id);
+      if (error) throw error;
+      return json(200, await listAdminGacha(sb));
+    }
+
+    // 5. 思思幸運刮刮卡管理（贈送刮刮卡／增刪改內容庫）
+    if (op === "giftScratchCard") {
+      const delta = clampInt(body.delta, 1, 10, 1);
+      const reason = String(body.reason || "").trim().slice(0, 120) || "🌸 思思送你幸運刮刮卡！";
+      const { data: sbRow, error: sbErr } = await sb.from("hr_app_settings").select("value").eq("key", "gacha_scratch_balance").maybeSingle();
+      if (sbErr) throw sbErr;
+      const bal = _internals.parseScratchBalance(sbRow?.value);
+      bal.cards += delta;
+      await _internals.upsertSetting(sb, "gacha_scratch_balance", bal);
+
+      await _internals.sendGentlePush(
+        sb,
+        "🃏 思思送咗幸運刮刮卡俾你！",
+        `${reason}（+${delta} 張，現有 ${bal.cards} 張等你開刮 ✨）`,
+        "/gacha.html?tab=gacha",
+        "Harry"
+      );
+      return json(200, await listAdminGacha(sb));
+    }
+
+    if (op === "saveScratchItem") {
+      const id = body.id ? Number(body.id) : null;
+      const title = String(body.title || "").trim().slice(0, 80);
+      if (!title) return json(400, { error: "請填寫刮出名稱" });
+      const emoji = String(body.emoji || "🎁").trim().slice(0, 16) || "🎁";
+      const description = String(body.description || "").trim().slice(0, 220);
+      const rewardType = ALLOWED_SCRATCH_TYPES.has(body.rewardType) ? body.rewardType : "voucher";
+      const defaultVal = rewardType === "buff_pity_2" ? 2 : rewardType === "note" ? 0 : 1;
+      const rewardValue = clampInt(body.rewardValue, 0, 10, defaultVal);
+      const weight = clampInt(body.weight, 1, 100, 12);
+
+      if (id && Number.isFinite(id)) {
+        const { error } = await sb
+          .from("hr_gacha_scratch_pool")
+          .update({ emoji, title, description, reward_type: rewardType, reward_value: rewardValue, weight })
+          .eq("id", id);
+        if (error) throw error;
+      } else {
+        const { error } = await sb
+          .from("hr_gacha_scratch_pool")
+          .insert({ emoji, title, description, reward_type: rewardType, reward_value: rewardValue, weight, active: true });
+        if (error) throw error;
+      }
+      return json(200, await listAdminGacha(sb));
+    }
+
+    if (op === "toggleScratchItem") {
+      const id = Number(body.id);
+      const { error } = await sb.from("hr_gacha_scratch_pool").update({ active: Boolean(body.active) }).eq("id", id);
+      if (error) throw error;
+      return json(200, await listAdminGacha(sb));
+    }
+
+    if (op === "deleteScratchItem") {
+      const id = Number(body.id);
+      const { error } = await sb.from("hr_gacha_scratch_pool").delete().eq("id", id);
+      if (error) throw error;
+      return json(200, await listAdminGacha(sb));
+    }
+
+    // 6. 雙人做 Gym 挑戰設定（改大獎名／目標次數／匯合模式／開新一輪）
+    if (op === "saveGymConfig") {
+      const { data: gRow, error: gErr } = await sb.from("hr_app_settings").select("value").eq("key", "gacha_gym_state").maybeSingle();
+      if (gErr) throw gErr;
+      const gymCfg = _internals.parseGymState(gRow?.value);
+      const prizeTitle = String(body.prizeTitle || "").trim().slice(0, 80);
+      if (prizeTitle) gymCfg.prizeTitle = prizeTitle;
+      const rawTotal = clampInt(body.totalTarget, 4, 30, gymCfg.totalTarget);
+      gymCfg.totalTarget = rawTotal % 2 === 0 ? rawTotal : rawTotal + 1;
+      gymCfg.mode = body.mode === "carry" ? "carry" : "split";
+      await _internals.upsertSetting(sb, "gacha_gym_state", gymCfg);
+      return json(200, await listAdminGacha(sb));
+    }
+
+    if (op === "startNewGymRound") {
+      const { data: gRow, error: gErr } = await sb.from("hr_app_settings").select("value").eq("key", "gacha_gym_state").maybeSingle();
+      if (gErr) throw gErr;
+      const gymCfg = _internals.parseGymState(gRow?.value);
+      gymCfg.round += 1;
+      const prizeTitle = String(body.prizeTitle || "").trim().slice(0, 80);
+      if (prizeTitle) gymCfg.prizeTitle = prizeTitle;
+      await _internals.upsertSetting(sb, "gacha_gym_state", gymCfg);
+
+      await _internals.sendGentlePush(
+        sb,
+        `🏋️ 第 ${gymCfg.round} 輪雙人做 Gym 挑戰開始！`,
+        `今輪特別大獎：「${gymCfg.prizeTitle}」（目標 ${gymCfg.totalTarget} 次），一齊向中間進發 💪`,
+        "/gacha.html?tab=gym"
+      );
       return json(200, await listAdminGacha(sb));
     }
 

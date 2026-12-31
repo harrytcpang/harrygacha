@@ -1291,12 +1291,233 @@
   .empty-state { text-align: center; color: var(--muted); padding: 22px 10px; font-size: 14px; }
   .muted-sm { font-size: 12px; color: var(--muted); }
 
+  /* ==================== NEW v2: INFO POPOVER, GYM, QUESTS, SCRATCH & SPECIAL VOUCHER ==================== */
+  #confettiCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 120; }
+  .info-btn {
+    width: 21px; height: 21px; border-radius: 50%;
+    border: 1.5px solid var(--line); background: var(--sunken); color: var(--muted);
+    font-size: 11.5px; font-weight: 900;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; flex: none; padding: 0; font-family: inherit;
+  }
+  .info-popover {
+    display: none; background: var(--sunken); border: 1px solid var(--line);
+    border-radius: 12px; padding: 9px 12px; font-size: 12.5px; color: var(--ink);
+    margin-bottom: 12px; line-height: 1.55;
+  }
+  .info-popover.open { display: block; }
+
+  /* Dual Gym Converging Progress Bar & Compact Calendar */
+  .gym-arena {
+    background: linear-gradient(135deg, rgba(36,159,146,0.08) 0%, #FFFDF8 50%, rgba(232,93,117,0.08) 100%);
+    border: 1.5px solid var(--line); border-radius: 18px; padding: 15px; margin-bottom: 12px;
+  }
+  .gym-prize-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .gym-prize-title { font-size: 15.5px; font-weight: 900; }
+  .gym-duel-scores { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; margin-bottom: 8px; }
+  .gym-side { display: flex; flex-direction: column; gap: 1px; }
+  .gym-side.right { align-items: flex-end; text-align: right; }
+  .gym-who { font-size: 12.5px; font-weight: 800; color: var(--muted); }
+  .gym-count { font-size: 25px; font-weight: 900; line-height: 1.1; }
+  .gym-count.harry { color: var(--mint); }
+  .gym-count.luna { color: var(--berry); }
+  .gym-mid-stat {
+    font-size: 12px; font-weight: 800; color: #8A5300;
+    background: var(--butter-soft); border: 1px solid #F3CA74;
+    padding: 4px 10px; border-radius: 99px; white-space: nowrap;
+  }
+  .dual-track-wrap {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    margin: 12px 0 14px;
+  }
+  .track-half {
+    height: 22px; background: var(--sunken); border: 1px solid var(--line);
+    position: relative; overflow: hidden;
+  }
+  .track-half.left { border-radius: 99px 0 0 99px; border-right: 0; }
+  .track-half.right { border-radius: 0 99px 99px 0; border-left: 0; }
+  .fill-left {
+    position: absolute; left: 0; top: 0; bottom: 0;
+    background: linear-gradient(90deg, #1B8D81, #42D6C5);
+    transition: width 0.4s cubic-bezier(.22, 1, .36, 1);
+  }
+  .fill-right {
+    position: absolute; right: 0; top: 0; bottom: 0;
+    background: linear-gradient(270deg, #D94865, #FF849D);
+    transition: width 0.4s cubic-bezier(.22, 1, .36, 1);
+  }
+  .track-ticks { position: absolute; inset: 0; display: flex; pointer-events: none; }
+  .track-ticks span { flex: 1; border-right: 1px dashed rgba(255,255,255,0.45); }
+  .track-ticks span:last-child { border-right: 0; }
+  .center-trophy {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--paper); border: 3px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; z-index: 2; margin: 0 -8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.09); transition: all 0.25s ease;
+  }
+  .center-trophy.unlocked {
+    border-color: var(--butter);
+    background: linear-gradient(135deg, #FFF7DC, #FFE194);
+    box-shadow: 0 0 0 6px rgba(245,166,35,0.22), 0 8px 20px rgba(245,166,35,0.36);
+    animation: trophyPulse 1.5s infinite;
+  }
+  @keyframes trophyPulse { 0%, 100% { transform: scale(1.05); } 50% { transform: scale(1.14); } }
+  .gym-quick-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+  .quick-tag {
+    border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+    border-radius: 99px; padding: 5px 11px; font-size: 12px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  .quick-tag.active { background: var(--mint-soft); border-color: var(--mint); color: #166E64; }
+  .gym-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .gym-cal-cell {
+    aspect-ratio: 1 / 1; border-radius: 11px; border: 1.5px solid var(--line);
+    background: var(--paper); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 2px;
+    font-size: 12px; font-weight: 800; color: var(--ink); cursor: pointer; padding: 2px;
+    font-family: inherit;
+  }
+  .gym-cal-cell.empty { border: 0; background: transparent; cursor: default; }
+  .gym-cal-cell.future { opacity: 0.35; cursor: default; }
+  .gym-cal-cell.today { border-color: var(--butter); }
+  .gym-cal-cell.selected { border-color: var(--berry); box-shadow: 0 0 0 2px var(--berry-soft); }
+  .gym-cal-cell.both { background: linear-gradient(135deg, #DFF5F1 0%, #FFEAF0 100%); border-color: #E85D75; }
+  .gym-cal-cell.harry-only { background: #E9FBF8; border-color: #7AD6CB; }
+  .gym-cal-cell.luna-only { background: #FFF0F4; border-color: #F4A7B8; }
+  .gym-dots { font-size: 10px; line-height: 1; min-height: 11px; }
+  .gym-log-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--sunken); border-radius: 12px; padding: 8px 11px; font-size: 12.5px; margin-bottom: 6px;
+  }
+  .gym-undo-btn { border: 0; background: transparent; color: var(--muted); font-size: 13px; font-weight: 800; cursor: pointer; min-width: 36px; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; }
+  .gym-undo-btn:hover { color: var(--berry-deep); background: rgba(232,93,117,0.1); }
+
+  /* Special Bounty Quests */
+  .stamp-meter {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--sunken); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px;
+  }
+  .stamp-dots { display: flex; gap: 7px; }
+  .stamp-slot {
+    width: 34px; height: 34px; border-radius: 10px;
+    border: 2px dashed var(--line); background: var(--paper);
+    display: flex; align-items: center; justify-content: center; font-size: 16px;
+  }
+  .stamp-slot.filled { border-style: solid; border-color: var(--butter); background: var(--butter-soft); }
+  .quest-item {
+    border: 1.5px solid var(--line); border-radius: 14px; padding: 12px;
+    background: var(--paper); margin-bottom: 9px;
+  }
+  .quest-item.urgent { border-color: #F3A2B3; background: linear-gradient(180deg, #FFF7F9, #FFFDF8); }
+  .quest-item.submitted { border-color: #F3CA74; }
+  .quest-item.approved { border-color: #86EFAC; opacity: 0.85; }
+  .quest-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+  .quest-title { font-size: 14.5px; font-weight: 900; }
+  .quest-timer {
+    font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px;
+    background: var(--berry-soft); color: var(--berry-deep); white-space: nowrap;
+  }
+  .quest-feedback { background: var(--sunken); border-radius: 10px; padding: 7px 10px; font-size: 12px; margin: 6px 0 8px; }
+
+  /* Scratch Card Launcher & Enlarged Pop-out Modal */
+  .scratch-deck-box {
+    position: relative; border-radius: 16px; padding: 18px 14px; text-align: center;
+    background: linear-gradient(145deg, #FFF7E0 0%, #F4E1B2 52%, #EAD094 100%);
+    border: 2px solid #DFB763; box-shadow: 0 8px 20px rgba(223,183,99,0.24);
+    color: #3D2804; overflow: hidden; margin-bottom: 10px;
+  }
+  .scratch-deck-box::after {
+    content: ""; position: absolute; top: -60%; left: -50%; width: 55%; height: 220%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,0.45), transparent);
+    transform: rotate(22deg); animation: foilShimmer 3.8s infinite; pointer-events: none;
+  }
+  @keyframes foilShimmer { 0% { left: -60%; } 45%, 100% { left: 130%; } }
+  .buff-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .buff-chip {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 800;
+    padding: 4px 10px; border-radius: 99px; background: var(--butter-soft);
+    border: 1.5px solid #F3CA74; color: #8A5300;
+  }
+
+  .scratch-modal-card {
+    width: 100%; max-width: 410px; background: var(--paper);
+    border: 2px solid #E5B95C; border-radius: 24px; padding: 18px;
+    box-shadow: 0 0 0 8px rgba(245,166,35,0.18), 0 26px 64px rgba(0,0,0,0.4);
+    animation: cardFlyIn 0.46s cubic-bezier(.18, 1.18, .32, 1);
+  }
+  @keyframes cardFlyIn {
+    0% { opacity: 0; transform: scale(0.58) translateY(42px) rotate(-4deg); }
+    65% { opacity: 1; transform: scale(1.03) translateY(-4px) rotate(0.8deg); }
+    100% { opacity: 1; transform: scale(1) translateY(0) rotate(0); }
+  }
+  .big-scratch-stage {
+    position: relative; width: 100%; height: 244px; border-radius: 18px; overflow: hidden;
+    border: 2.5px solid #E5B95C;
+    background: linear-gradient(145deg, #FFFDF5 0%, #FFF1CC 100%);
+    user-select: none; -webkit-user-select: none; margin: 12px 0;
+  }
+  .scratch-under {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; padding: 18px; gap: 7px;
+  }
+  .scratch-emoji { font-size: 52px; line-height: 1; }
+  .scratch-emoji.bounce { animation: prizeBounce 0.56s cubic-bezier(.2, 1.4, .4, 1); }
+  @keyframes prizeBounce {
+    0% { transform: scale(0.6); } 50% { transform: scale(1.26) rotate(-6deg); }
+    75% { transform: scale(0.95) rotate(3deg); } 100% { transform: scale(1) rotate(0); }
+  }
+  .scratch-prize-title { font-size: 19px; font-weight: 900; color: var(--ink); }
+  .scratch-prize-desc { font-size: 13px; color: var(--muted); max-width: 290px; }
+  .reveal-flash {
+    position: absolute; inset: 0;
+    background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(255,233,150,0.5) 55%, transparent 75%);
+    opacity: 0; pointer-events: none; z-index: 4;
+  }
+  .reveal-flash.boom { animation: flashBoom 0.6s ease-out; }
+  @keyframes flashBoom { 0% { opacity: 0.95; transform: scale(0.6); } 100% { opacity: 0; transform: scale(1.45); } }
+  #scratchCanvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    touch-action: none; cursor: crosshair; z-index: 2;
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+  #scratchCanvas.cleared { opacity: 0; transform: scale(1.06); pointer-events: none; }
+  #sparkleCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+
+  .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+  .choice-card {
+    border: 2px solid var(--line); background: var(--sunken); border-radius: 16px;
+    padding: 15px 10px; text-align: center; cursor: pointer; font-family: inherit; color: var(--ink);
+  }
+  .choice-card:active { transform: scale(0.97); }
+
+  /* SPECIAL COLOR: 雙人做Gym成功特別大獎 Voucher Card */
+  .ticket.gym-special, .stage-ticket.gym-special {
+    border: 2px solid transparent !important;
+    background:
+      linear-gradient(135deg, #D9FAF4 0%, #FFF7FB 48%, #FFE2EC 100%) padding-box,
+      linear-gradient(125deg, #249F92 0%, #F5A623 50%, #E85D75 100%) border-box !important;
+    box-shadow: 0 10px 24px rgba(232, 93, 117, 0.16), 0 4px 12px rgba(36, 159, 146, 0.16);
+    position: relative; overflow: hidden;
+  }
+  .ticket.gym-special::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.45) 50%, transparent 75%);
+    transform: translateX(-120%); animation: holoSweep 4.2s ease-in-out infinite; pointer-events: none;
+  }
+  @keyframes holoSweep { 0%, 20% { transform: translateX(-120%); } 55%, 100% { transform: translateX(130%); } }
+  .r-gym-special {
+    background: linear-gradient(90deg, #249F92 0%, #E85D75 100%);
+    color: #fff; border: 0; box-shadow: 0 2px 8px rgba(232, 93, 117, 0.3);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
 </style>
 </head>
 <body>
+<canvas id="confettiCanvas"></canvas>
 
 <header class="topbar">
   <div class="top-inner">
@@ -1534,16 +1755,17 @@
         </div>
 
         <div class="spin-cta-wrap">
+          <div class="buff-strip" id="gachaBuffStrip" style="justify-content:center;"></div>
           <input id="spinNote" placeholder="可選備註（例如：搞掂個大 Project / 今日辛苦返工！）" maxlength="100" />
           <div class="spin-btn-row">
             <button class="btn btn-berry spin-main-btn" id="spinBtn" onclick="spinGacha()">
-              🥚 扭 1 粒（1 幣）
+              🥚 扭 1 粒（1 🥚）
             </button>
             <button class="btn spin-ten-btn" id="spinTenBtn" onclick="spinGachaTen()">
-              🎰 十連抽！（9 幣）
+              🎰 十連抽！（9 🥚）
             </button>
           </div>
-          <div class="muted-sm" style="text-align:center;">餘 <b><span id="spinBtnCoins">0</span> 粒</b>扭蛋幣・十連抽特惠 <b>9 粒抽 10 次</b>兼必出 🟣 史詩+！</div>
+          <div class="muted-sm" style="text-align:center;">餘 <b><span id="spinBtnCoins">0</span> 粒 🥚</b>・十連抽特惠 <b>9 粒抽 10 次</b>兼必出 🟣 史詩+！</div>
 
           <!-- 🎯 10 抽保底進度條 -->
           <div class="pity-box" id="pityBarBox">
@@ -1556,6 +1778,51 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- 🎯 思思特別懸賞（不定期 Pop-up・思思驗收・3 換 1） -->
+    <div class="card" id="secQuest">
+      <div class="card-head">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <h2 class="card-title">🎯 思思特別懸賞</h2>
+          <button class="info-btn" type="button" onclick="toggleInfoBox('infoQuestBox')" aria-label="懸賞說明">i</button>
+        </div>
+        <button class="btn btn-soft btn-sm" id="btnViewQuestPopup" onclick="openLatestQuestPopup()">🌟 突襲通知</button>
+      </div>
+      <div class="info-popover" id="infoQuestBox">
+        思思會不定期喺後台出限時特別懸賞，開頁即彈出通知！俊俊交功課由思思驗收即集 1 印，<strong>集滿 3 個印章即可換領 +1 粒 🥚 扭蛋 或 +1 張 🃏 刮刮卡</strong>！
+      </div>
+      <div class="stamp-meter">
+        <div>
+          <div style="font-size:13px;font-weight:900;">集滿 3 個懸賞換大禮</div>
+          <div class="muted-sm" id="questStampText">目前進度 0 / 3</div>
+        </div>
+        <div class="stamp-dots" id="questStampDots"></div>
+      </div>
+      <button class="btn btn-berry btn-full" id="btnClaimQuestReward" style="display:none;margin-bottom:10px;background:var(--butter);color:#2B1A00;" onclick="onClickClaimQuestReward()">
+        🎁 已集滿 3 個！立即領取 🥚 扭蛋／🃏 刮刮卡
+      </button>
+      <div id="questList"></div>
+    </div>
+
+    <!-- 🃏 思思幸運刮刮卡（點擊放大彈出開刮！） -->
+    <div class="card" id="secScratch">
+      <div class="card-head">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <h2 class="card-title">🃏 思思幸運刮刮卡</h2>
+          <button class="info-btn" type="button" onclick="toggleInfoBox('infoScratchBox')" aria-label="刮刮卡說明">i</button>
+        </div>
+        <span class="streak-goal-chip" id="scratchCountChip">剩餘 0 張</span>
+      </div>
+      <div class="info-popover" id="infoScratchBox">
+        點擊「✨ 抽一張開刮」會彈出放大刮刮卡，用手指直接刮開金色塗層！有機會中 🥚 扭蛋、扭蛋升級 Buff、甜蜜互動小券、思思紙條或神秘高階盲盒。完成 3 個特別懸賞或思思贈送即可獲得！
+      </div>
+      <div class="scratch-deck-box">
+        <div style="font-size:36px;line-height:1;margin-bottom:6px;">🃏✨</div>
+        <div style="font-size:15.5px;font-weight:900;margin-bottom:10px;" id="scratchDeckTitle">幸運刮刮卡等你開</div>
+        <button class="btn btn-lavender" id="btnLaunchScratch" onclick="openScratchCardModal()">✨ 抽一張開刮</button>
+      </div>
+      <div id="scratchHistoryList"></div>
     </div>
 
     <div class="card">
@@ -1639,36 +1906,106 @@
     </div>
   </section>
 
-  <!-- ==================== TAB 4: 拍拖食咩／去邊 ==================== -->
-  <section id="panel-date" class="panel">
+  <!-- ==================== TAB 2: 🏋️ 雙人做 Gym 挑戰（獨立分頁！） ==================== -->
+  <section id="panel-gym" class="panel">
     <div class="card">
       <div class="card-head">
-        <div>
-          <h2 class="card-title">🎡 今晚食咩／放假去邊</h2>
-          <p class="card-sub">自動讀取獅子仔收藏庫，亦可即時手打幾個心水選項轉！</p>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <h2 class="card-title">🏋️ 雙人做 Gym 挑戰</h2>
+          <button class="info-btn" type="button" onclick="toggleInfoBox('infoGymBox')" aria-label="做 Gym 規則">i</button>
         </div>
-        <a class="btn btn-soft btn-sm" href="/restaurants.html" style="text-decoration:none;">完整名單 ›</a>
+        <span class="streak-goal-chip" id="gymRoundBadge">第 1 輪</span>
+      </div>
+      <div class="info-popover" id="infoGymBox">
+        俊俊由左邊出發、思思由右邊出發，一人一邊向中間大獎進發！目前規則：<strong id="infoGymModeText"></strong>。達標即解鎖專屬特別色「雙人做Gym成功特別大獎」券！
       </div>
 
-      <div class="filter-pills">
-        <button class="pill-btn active" data-dm="food" onclick="setDateMode('food', this)">🍽️ 搵食</button>
-        <button class="pill-btn" data-dm="outing" onclick="setDateMode('outing', this)">🗺️ 出街</button>
-        <button class="pill-btn" data-dm="movie" onclick="setDateMode('movie', this)">🎬 睇戲</button>
-        <button class="pill-btn" data-dm="custom" onclick="setDateMode('custom', this)">⚡ 即興自填</button>
-      </div>
+      <div class="gym-arena">
+        <div class="gym-prize-head">
+          <div class="gym-prize-title" id="gymPrizeTitle">🥩 雙人慶功燒肉大餐</div>
+          <span class="duo-tag ok" id="gymModePill">各 5 次匯合</span>
+        </div>
 
-      <div id="customDateWrap" style="display:none;margin-bottom:10px;">
-        <textarea id="customDateInput" rows="3" placeholder="用逗號或換行分開選項" oninput="drawDateWheel()">壽司郎, 譚仔, 打邊爐, 泰國菜, 拉麵, 睇戲再食甜品</textarea>
-      </div>
+        <div class="gym-duel-scores">
+          <div class="gym-side">
+            <span class="gym-who">🦁 俊俊</span>
+            <span class="gym-count harry"><span id="gymHarryCnt">0</span><span style="font-size:13px;color:var(--muted);" id="gymHarryGoal">/5</span></span>
+          </div>
+          <div class="gym-mid-stat" id="gymTotalText">合共 0 / 10 次</div>
+          <div class="gym-side right">
+            <span class="gym-who">🌸 思思</span>
+            <span class="gym-count luna"><span id="gymLunaCnt">0</span><span style="font-size:13px;color:var(--muted);" id="gymLunaGoal">/5</span></span>
+          </div>
+        </div>
 
-      <div class="wheel-box">
-        <div class="wheel-pointer"></div>
-        <canvas id="dateWheel" width="560" height="560"></canvas>
-        <button class="btn btn-berry" style="margin-top:14px;border-radius:99px;padding:12px 28px;font-size:15.5px;" id="dateSpinBtn" onclick="spinDateWheel()">
-          🦁 交俾獅子仔決定！
+        <div class="dual-track-wrap">
+          <div class="track-half left">
+            <div class="fill-left" id="gymFillLeft" style="width:0%;"></div>
+            <div class="track-ticks" id="gymTicksLeft"></div>
+          </div>
+          <div class="center-trophy" id="gymTrophy" title="雙人做Gym成功特別大獎">🏆</div>
+          <div class="track-half right">
+            <div class="fill-right" id="gymFillRight" style="width:0%;"></div>
+            <div class="track-ticks" id="gymTicksRight"></div>
+          </div>
+        </div>
+
+        <button class="btn btn-full" id="btnClaimGymPrize" style="display:none;margin-bottom:10px;background:var(--butter);color:#2B1A00;" onclick="claimGymPrize()">
+          🏆 領取雙人做Gym成功特別大獎！
         </button>
-        <div class="wheel-result" id="dateResult"></div>
+
+        <div class="gym-quick-tags" id="gymTagBar">
+          <button type="button" class="quick-tag active" data-workout="🏋️ 重訓" onclick="pickGymWorkout(this)">🏋️ 重訓</button>
+          <button type="button" class="quick-tag" data-workout="🏃 帶氧跑步" onclick="pickGymWorkout(this)">🏃 帶氧</button>
+          <button type="button" class="quick-tag" data-workout="🧘 核心／拉筋" onclick="pickGymWorkout(this)">🧘 核心</button>
+          <button type="button" class="quick-tag" data-workout="🔥 全身流汗" onclick="pickGymWorkout(this)">🔥 全身</button>
+        </div>
+        <input id="gymNoteInput" placeholder="備註（可留空，例如：練背 45 分鐘）" maxlength="120" style="margin-bottom:9px;" />
+        <div class="row2">
+          <button class="btn btn-mint" id="btnGymHarry" onclick="gymCheckin('俊俊')">🦁 俊俊做咗 Gym +1</button>
+          <button class="btn btn-berry" id="btnGymLuna" onclick="gymCheckin('思思')">🌸 思思做咗 Gym +1</button>
+        </div>
       </div>
+    </div>
+
+    <!-- 📅 精簡雙色做 Gym 月曆（🟢 俊俊 / 🌸 思思 / 💞 同日操，點日期可補打！） -->
+    <div class="card">
+      <div class="month-bar">
+        <button class="btn btn-soft btn-sm" onclick="shiftGymMonth(-1)">‹ 上月</button>
+        <div class="month-label" id="gymMonthLabel">2026 年 12 月</div>
+        <button class="btn btn-soft btn-sm" id="gymNextMonthBtn" onclick="shiftGymMonth(1)">下月 ›</button>
+      </div>
+      <div class="muted-sm" id="gymMonthStats" style="text-align:center;margin-bottom:9px;">本月：俊俊 0 次 · 思思 0 次 · 💞 同日操 0 日</div>
+      <div class="cal-weekdays">
+        <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+      </div>
+      <div class="gym-cal-grid" id="gymCalGrid"></div>
+      <div class="muted-sm" style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;">
+        <span>🟢 俊俊</span><span>🌸 思思</span><span>💞 雙人同日操</span><span>・撳日期可查看或補打</span>
+      </div>
+      <div class="day-editor" id="gymDayEditor">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <b id="gymEditDateTitle">2026-12-31</b>
+          <button class="btn btn-soft btn-sm" onclick="closeGymDayEditor()">收起</button>
+        </div>
+        <div id="gymEditDayLogs" style="margin-bottom:8px;"></div>
+        <div class="row2">
+          <button class="btn btn-mint btn-sm" onclick="gymCheckin('俊俊', selectedGymDate)">🦁 補打俊俊 +1</button>
+          <button class="btn btn-berry btn-sm" onclick="gymCheckin('思思', selectedGymDate)">🌸 補打思思 +1</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="margin-bottom:8px;">
+        <h2 class="card-title">📋 最近做 Gym 紀錄</h2>
+        <span class="muted-sm" id="gymHallSummary">已達成 0 輪</span>
+      </div>
+      <div id="gymLogList"></div>
+      <details id="gymHallDetails" style="margin-top:10px;display:none;">
+        <summary style="font-size:13px;font-weight:800;cursor:pointer;color:var(--muted);">🏅 查看雙人做 Gym 達成紀念牆 ▾</summary>
+        <div id="gymHallList" style="margin-top:8px;"></div>
+      </details>
     </div>
   </section>
 
@@ -1778,27 +2115,91 @@
   </section>
 </main>
 
-<!-- Bottom Navigation (5 Tabs) -->
+<!-- Bottom Navigation (5 Tabs: 刷牙仔 / 做 Gym / 扭蛋機 / 兌換券 / 設定) -->
 <nav class="bottom-nav">
   <div class="nav-inner">
     <button class="nav-btn active mint-tab" data-tab="brush" onclick="switchTab('brush')">
       <span class="ico">🪥</span><span>刷牙仔</span>
     </button>
+    <button class="nav-btn" data-tab="gym" onclick="switchTab('gym')">
+      <span class="ico">🏋️</span><span>做 Gym</span>
+    </button>
     <button class="nav-btn" data-tab="gacha" onclick="switchTab('gacha')">
       <span class="ico">🥚</span><span>扭蛋機</span>
+      <span class="nav-badge" id="gachaNavBadge">0</span>
     </button>
     <button class="nav-btn" data-tab="vouchers" onclick="switchTab('vouchers')">
       <span class="ico">🎟️</span><span>兌換券</span>
       <span class="nav-badge" id="voucherNavBadge">0</span>
-    </button>
-    <button class="nav-btn" data-tab="date" onclick="switchTab('date')">
-      <span class="ico">🎡</span><span>食咩去邊</span>
     </button>
     <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
       <span class="ico">⚙️</span><span>設定</span>
     </button>
   </div>
 </nav>
+
+<!-- 🃏 放大彈出刮刮卡視窗（帶閃粉粒子＋刮沙音效＋揭曉動畫） -->
+<div class="modal-backdrop" id="scratchModal" role="dialog" aria-modal="true">
+  <div class="scratch-modal-card" id="scratchModalCard">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <span class="duo-tag ok-pm" style="font-size:12.5px;">🃏 思思幸運刮刮卡</span>
+      <span class="muted-sm" style="font-weight:800;" id="scratchPctText">刮開進度：0%</span>
+    </div>
+    <div class="big-scratch-stage" id="scratchStage">
+      <div class="scratch-under">
+        <div class="scratch-emoji" id="scratchEmoji">✨</div>
+        <div class="scratch-prize-title" id="scratchTitle">刮開睇驚喜</div>
+        <div class="scratch-prize-desc" id="scratchDesc"></div>
+      </div>
+      <div class="reveal-flash" id="revealFlash"></div>
+      <canvas id="scratchCanvas"></canvas>
+      <canvas id="sparkleCanvas"></canvas>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-soft btn-full" id="btnInstantReveal" onclick="finalizeScratchReveal()">⚡ 一鍵全開</button>
+      <button class="btn btn-berry btn-full" id="btnScratchAgain" style="display:none;" onclick="openScratchCardModal()">🃏 再抽一張</button>
+      <button class="btn btn-mint btn-full" id="btnScratchDone" style="display:none;" onclick="closeScratchModal()">✨ 收下獎勵</button>
+    </div>
+  </div>
+</div>
+
+<!-- 🌟 思思特別懸賞突襲 Pop-up -->
+<div class="modal-backdrop" id="questPopupModal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeQuestPopup()">
+  <div class="reveal-card" style="text-align:center;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <span class="duo-tag" style="background:var(--berry-soft);color:var(--berry-deep);">🌟 思思特別懸賞突襲！</span>
+      <span class="quest-timer" id="popQuestTimer">✨ 思思特派</span>
+    </div>
+    <div style="font-size:48px;line-height:1.1;margin:6px 0;" id="popQuestEmoji">🌟</div>
+    <div class="reveal-title" id="popQuestTitle">特別懸賞</div>
+    <p class="reveal-desc" id="popQuestDesc"></p>
+    <div style="background:var(--sunken);border-radius:12px;padding:9px 12px;font-size:12.5px;margin-bottom:14px;">
+      思思驗收即集 <b>+1 印</b>（集滿 3 印換 <b>🥚 扭蛋</b> 或 <b>🃏 刮刮卡</b>！）
+    </div>
+    <button class="btn btn-berry btn-full" style="margin-bottom:8px;" onclick="acceptQuestPopup()">🔥 收到！去特別懸賞區</button>
+    <button class="btn btn-soft btn-full" onclick="closeQuestPopup()">遲啲再睇</button>
+  </div>
+</div>
+
+<!-- 🎁 集滿 3 個懸賞二選一領獎 Modal -->
+<div class="modal-backdrop" id="rewardChoiceModal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeRewardChoiceModal()">
+  <div class="reveal-card" style="text-align:center;">
+    <div style="font-size:44px;margin-bottom:4px;">🎉</div>
+    <div class="reveal-title">集滿 3 個特別懸賞啦！</div>
+    <p class="reveal-desc">揀一份你最想要嘅獎勵：</p>
+    <div class="choice-grid">
+      <button class="choice-card" onclick="claimQuestReward('egg')">
+        <div style="font-size:34px;margin-bottom:5px;">🥚</div>
+        <div style="font-size:14.5px;font-weight:900;">+1 粒扭蛋</div>
+      </button>
+      <button class="choice-card" onclick="claimQuestReward('scratch')">
+        <div style="font-size:34px;margin-bottom:5px;">🃏</div>
+        <div style="font-size:14.5px;font-weight:900;">+1 張刮刮卡</div>
+      </button>
+    </div>
+    <button class="btn btn-soft btn-full" onclick="closeRewardChoiceModal()">稍後再揀</button>
+  </div>
+</div>
 
 <!-- 實體木柄蓋章儀式視窗 -->
 <div class="stamp-stage-bg" id="stampModal" onclick="if(event.target===this && !isStamping) closeStampModal()">
@@ -1992,8 +2393,7 @@
 
 <script>
 const API_URL = "/api/gacha-api";
-const SPOTS_URL = "/api/spots?scope=local";
-const LOCAL_DEMO_KEY = "harry_gacha_demo_v1";
+const LOCAL_DEMO_KEY = "harry_gacha_demo_v2";
 
 let appState = null;
 let offlineMode = false;
@@ -2025,10 +2425,19 @@ let timerInterval = null;
 let wakeLockSentinel = null;
 let voiceEnabled = localStorage.getItem("brush_voice") !== "off";
 
-let dateMode = "food";
-let spotsCache = [];
-let wheelAngle = 0;
-let spinningWheel = false;
+let gymViewYear = null;
+let gymViewMonth = null;
+let selectedGymDate = null;
+let selectedGymWorkout = "🏋️ 重訓";
+let activeScratchLog = null;
+let pendingScratchState = null;
+let scratchRevealed = false;
+let scratchDrawing = false;
+let scratchLastPt = null;
+let scratchSparks = [];
+let scratchSparkRaf = null;
+let lastDustSoundAt = 0;
+let busyAction = false;
 
 const RARITY_MAP = {
   common: { label: "🟢 普通", cls: "r-common" },
@@ -2105,7 +2514,7 @@ function fmtHkShortDate(iso) {
   return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
 }
 function esc(s) {
-  return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
 let toastTimer = null;
@@ -2230,6 +2639,76 @@ function showPartnerBrushTip() {
   showToast(`🌸 思思喺「獅子仔」打卡（目前連刷 ${lSt} 日），呢度即時同步睇比拼！`, 3400);
 }
 
+function toggleInfoBox(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle("open");
+}
+
+function playScratchDustSound() {
+  if (!soundEnabled) return;
+  const nowMs = performance.now();
+  if (nowMs - lastDustSoundAt < 75) return;
+  lastDustSoundAt = nowMs;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const len = Math.floor(audioCtx.sampleRate * 0.032);
+    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "highpass";
+    filter.frequency.value = 1800;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.055, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+    src.connect(filter); filter.connect(g); g.connect(audioCtx.destination);
+    src.start(now);
+  } catch (_) {}
+}
+
+function launchConfetti() {
+  const canvas = document.getElementById("confettiCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const colors = ["#E85D75", "#249F92", "#F5A623", "#7C5CFA", "#FFD166"];
+  const parts = Array.from({ length: 68 }, () => ({
+    x: canvas.width * (0.2 + Math.random() * 0.6),
+    y: canvas.height * 0.36,
+    vx: (Math.random() - 0.5) * 11,
+    vy: -Math.random() * 10 - 3,
+    size: 6 + Math.random() * 6,
+    rot: Math.random() * Math.PI * 2,
+    vrot: (Math.random() - 0.5) * 0.24,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    life: 72 + Math.random() * 28,
+  }));
+  let f = 0;
+  function tick() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let alive = false;
+    for (const p of parts) {
+      if (p.life <= 0) continue;
+      alive = true;
+      p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.rot += p.vrot; p.life--;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.color; ctx.globalAlpha = Math.min(1, p.life / 25);
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+      ctx.restore();
+    }
+    if (alive && f++ < 130) requestAnimationFrame(tick);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  tick();
+}
+
 function switchTab(tab) {
   document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
   document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
@@ -2237,7 +2716,7 @@ function switchTab(tab) {
   const btn = document.querySelector(`.nav-btn[data-tab="${tab}"]`);
   if (panel) panel.classList.add("active");
   if (btn) btn.classList.add("active");
-  if (tab === "date") drawDateWheel();
+  if (tab === "gym" && appState) renderGymTab();
 }
 
 /* ==================== LOCAL DEMO FALLBACK ==================== */
@@ -2261,6 +2740,9 @@ function makeDefaultDemoState() {
     ledger: [
       { id: 1, delta: 2, reason: "🎉 思思送俾俊俊嘅開張見面禮（預覽模式）", source_type: "welcome", source_ref: "hr_init_welcome_2", actor: "思思", created_at: new Date().toISOString() },
     ],
+    quests: { stamps: 0, rewardMode: "choice", totalApproved: 0, items: [] },
+    scratch: { cards: 1, buffs: [], pityBonus: 0, unrevealed: null, history: [] },
+    gym: { round: 1, prizeTitle: "🥩 雙人慶功燒肉大餐", totalTarget: 10, mode: "split", claimedRound: 0, claimedThisRound: false, hall: [], harryCount: 0, lunaCount: 0, totalDone: 0, unlocked: false, logs: [] },
     brush: {
       todayHk: today,
       yesterdayHk: yesterday,
@@ -2559,6 +3041,76 @@ function handleOfflineAction(p) {
     recomputeDemoState(st);
     return { ok: true, fused: true, voucher: nv, isNewPokedexEntry: true, dexNo: "進化", state: st };
   }
+  if (p.action === "submit_quest") {
+    const q = (st.quests?.items || []).find((x) => x.id === p.id);
+    if (q) { q.status = "submitted"; q.submission_note = p.note || "已完成！"; }
+    recomputeDemoState(st);
+    return { ok: true, message: "📨 已交功課（預覽模式）", state: st };
+  }
+  if (p.action === "claim_quest_reward") {
+    if ((st.quests?.stamps || 0) < 3) throw new Error("未集滿 3 個懸賞呀！");
+    st.quests.stamps = Math.max(0, st.quests.stamps - 3);
+    if (p.choice === "scratch") {
+      st.scratch.cards = (st.scratch.cards || 0) + 1;
+      recomputeDemoState(st);
+      return { ok: true, message: "🃏 已領取 +1 張幸運刮刮卡！", state: st };
+    }
+    st.ledger.unshift({ id: Date.now(), delta: 1, reason: "🎯 集滿 3 個思思特別懸賞獎勵！", source_type: "bonus", actor: p.actor || currentActor, created_at: nowIso });
+    recomputeDemoState(st);
+    return { ok: true, message: "🥚 已領取 +1 粒扭蛋！", state: st };
+  }
+  if (p.action === "draw_scratch") {
+    if (!st.scratch) st.scratch = { cards: 1, buffs: [], pityBonus: 0, unrevealed: null, history: [] };
+    if (st.scratch.unrevealed) return { ok: true, resumed: true, log: st.scratch.unrevealed, state: st };
+    if ((st.scratch.cards || 0) < 1) throw new Error("目前未有刮刮卡呀～");
+    st.scratch.cards -= 1;
+    const demoPool = [
+      { emoji: "🥚", title: "幸運 +1 粒扭蛋", description: "即刻入帳 +1 粒 🥚 扭蛋！", reward_type: "egg", reward_value: 1 },
+      { emoji: "⚡", title: "下次扭蛋升級 Buff", description: "下次單抽保底至少 🔵 稀有起跳！", reward_type: "buff_rare_plus", reward_value: 1 },
+      { emoji: "🫂", title: "思思 30 秒充電抱抱券", description: "隨時出示，思思即刻送一個大抱抱！", reward_type: "voucher", reward_value: 1 },
+      { emoji: "💌", title: "思思秘密打氣紙條", description: "「俊俊今日都好努力呀 💛」", reward_type: "note", reward_value: 0 },
+    ];
+    const chosen = demoPool[Math.floor(Math.random() * demoPool.length)];
+    const log = { id: Date.now(), ...chosen, revealed_at: null, created_at: nowIso };
+    if (chosen.reward_type === "egg") st.ledger.unshift({ id: Date.now(), delta: 1, reason: `🃏 刮刮卡刮中「${chosen.title}」`, source_type: "bonus", actor: currentActor, created_at: nowIso });
+    else if (chosen.reward_type === "buff_rare_plus") st.scratch.buffs.push("rare_plus");
+    else if (chosen.reward_type === "voucher") st.vouchers.unshift({ id: Date.now(), code: "SCR-" + String(Date.now()).slice(-4), title: chosen.title, emoji: chosen.emoji, rarity: "rare", description: chosen.description, note: "🃏 刮刮卡獲得！", drawn_by: currentActor, drawn_at: nowIso, redeemed_at: null });
+    st.scratch.unrevealed = log;
+    recomputeDemoState(st);
+    return { ok: true, resumed: false, log, state: st };
+  }
+  if (p.action === "reveal_scratch") {
+    if (st.scratch?.unrevealed) {
+      const done = { ...st.scratch.unrevealed, revealed_at: nowIso };
+      st.scratch.unrevealed = null;
+      st.scratch.history.unshift(done);
+    }
+    recomputeDemoState(st);
+    return { ok: true, state: st };
+  }
+  if (p.action === "gym_checkin" || p.action === "gym_undo" || p.action === "gym_claim_prize") {
+    if (!st.gym) st.gym = { round: 1, prizeTitle: "🥩 雙人慶功燒肉大餐", totalTarget: 10, mode: "split", claimedRound: 0, claimedThisRound: false, hall: [], harryCount: 0, lunaCount: 0, totalDone: 0, unlocked: false, logs: [] };
+    if (p.action === "gym_checkin") {
+      st.gym.logs.unshift({ id: Date.now(), round_no: st.gym.round, person, gym_date: p.date || getHkDateStr(0), workout: p.workout || "🏋️ 重訓", note: p.note || "", created_at: nowIso });
+    } else if (p.action === "gym_undo") {
+      st.gym.logs = st.gym.logs.filter((x) => x.id !== p.id);
+    } else if (p.action === "gym_claim_prize") {
+      if (!st.gym.unlocked || st.gym.claimedThisRound) throw new Error("未達標或已領取");
+      st.gym.claimedRound = st.gym.round;
+      st.gym.claimedThisRound = true;
+      st.gym.hall.unshift({ round: st.gym.round, prizeTitle: st.gym.prizeTitle, harryCount: st.gym.harryCount, lunaCount: st.gym.lunaCount, claimedAt: getHkDateStr(0) });
+      st.vouchers.unshift({ id: Date.now(), code: `GYM-R${st.gym.round}`, title: st.gym.prizeTitle, emoji: "🏆", rarity: "legendary", description: "💞 雙人做Gym成功特別大獎！", note: `🏋️ 第 ${st.gym.round} 輪`, drawn_by: currentActor, drawn_at: nowIso, redeemed_at: null });
+    }
+    const rLogs = st.gym.logs.filter((l) => Number(l.round_no) === st.gym.round);
+    st.gym.harryCount = rLogs.filter((l) => l.person === "俊俊").length;
+    st.gym.lunaCount = rLogs.filter((l) => l.person === "思思").length;
+    st.gym.totalDone = st.gym.harryCount + st.gym.lunaCount;
+    const half = Math.max(1, Math.floor((st.gym.totalTarget || 10) / 2));
+    st.gym.unlocked = st.gym.mode === "split" ? (st.gym.harryCount >= half && st.gym.lunaCount >= half) : (st.gym.totalDone >= st.gym.totalTarget);
+    recomputeDemoState(st);
+    const msg = p.action === "gym_undo" ? "已撤銷做 Gym 紀錄" : p.action === "gym_claim_prize" ? `🏆 已領取雙人做Gym成功特別大獎「${st.gym.prizeTitle}」！` : `🏋️ ${person} 做 Gym +1！`;
+    return { ok: true, message: msg, state: st };
+  }
   return { ok: true, state: st };
 }
 
@@ -2597,18 +3149,6 @@ function initMonthIfNeeded() {
   viewMonth = Number(today.slice(5, 7));
 }
 
-async function loadSpots() {
-  try {
-    if (location.protocol === "file:") return;
-    const res = await fetch(SPOTS_URL, { cache: "no-store" });
-    const data = await res.json();
-    if (data && data.ok && Array.isArray(data.items)) {
-      spotsCache = data.items;
-      drawDateWheel();
-    }
-  } catch (_) {}
-}
-
 /* ==================== RENDERING ==================== */
 function bumpCoins() {
   const pill = document.getElementById("coinPill");
@@ -2625,9 +3165,21 @@ function renderAll() {
   badge.textContent = unusedCount;
   badge.classList.toggle("show", unusedCount > 0);
 
+  const qItems = appState.quests?.items || [];
+  const openQ = qItems.filter((q) => q.status === "open" || q.status === "rejected").length;
+  const gachaAlerts = openQ + ((appState.quests?.stamps || 0) >= 3 ? 1 : 0);
+  const gBadge = document.getElementById("gachaNavBadge");
+  if (gBadge) {
+    gBadge.textContent = gachaAlerts;
+    gBadge.classList.toggle("show", gachaAlerts > 0);
+  }
+
   renderBrushTab();
+  renderGymTab();
   renderGachaTab();
+  renderQuestsAndScratch();
   renderVouchersTab();
+  maybeShowUnseenQuestPopup();
 }
 
 function getPersonBrush(person) {
@@ -3804,10 +4356,11 @@ function renderVouchersTab() {
   const all = appState.vouchers || [];
   const unused = all.filter((v) => !v.redeemed_at);
   const redeemed = all.filter((v) => Boolean(v.redeemed_at));
+  const isGymVoucher = (v) => String(v.code || "").startsWith("GYM-");
   const countsByTier = {
-    common: unused.filter((v) => v.rarity === "common"),
-    rare: unused.filter((v) => v.rarity === "rare"),
-    epic: unused.filter((v) => v.rarity === "epic"),
+    common: unused.filter((v) => v.rarity === "common" && !isGymVoucher(v)),
+    rare: unused.filter((v) => v.rarity === "rare" && !isGymVoucher(v)),
+    epic: unused.filter((v) => v.rarity === "epic" && !isGymVoucher(v)),
   };
   document.getElementById("vfUnused").textContent = unused.length;
   document.getElementById("vfRedeemed").textContent = redeemed.length;
@@ -3875,13 +4428,16 @@ function renderVouchersTab() {
   }
 
   wrap.innerHTML = shown.map((v) => {
-    const rm = RARITY_MAP[v.rarity] || RARITY_MAP.common;
+    const isGym = isGymVoucher(v);
+    const rm = isGym
+      ? { label: "💞 雙人做Gym成功特別大獎", cls: "r-gym-special" }
+      : (RARITY_MAP[v.rarity] || RARITY_MAP.common);
     const isUsed = Boolean(v.redeemed_at);
     const isFusedOut = isUsed && v.redeemed_by === "♻️ 3合1進化合成";
-    const pickable = fuseMode && !isUsed && v.rarity === fuseTier;
+    const pickable = fuseMode && !isUsed && !isGym && v.rarity === fuseTier;
     const picked = fuseSelectedIds.includes(v.id);
     return `
-      <div class="ticket ${esc(v.rarity)} ${isUsed ? "redeemed" : ""} ${pickable ? "fuse-pickable" : ""} ${picked ? "fuse-selected" : ""}" ${pickable ? `onclick="toggleFusePick(${v.id})"` : ""}>
+      <div class="ticket ${isGym ? "gym-special" : esc(v.rarity)} ${isUsed ? "redeemed" : ""} ${pickable ? "fuse-pickable" : ""} ${picked ? "fuse-selected" : ""}" ${pickable ? `onclick="toggleFusePick(${v.id})"` : ""}>
         ${isUsed && !isFusedOut ? `<div class="ticket-seal-pos">${buildSealHtml(v.stamp_style || stampStyle, fmtDotDate(v.redeemed_at))}</div>` : ""}
         ${isFusedOut ? `<div class="ticket-seal-pos"><div class="seal seal-rect" style="color:#6D28D9;border-color:#6D28D9;"><div class="s-main" style="font-size:13px;">♻️ 已合成</div><div class="s-sub" style="border-color:#6D28D9;">${fmtDotDate(v.redeemed_at)}</div></div></div>` : ""}
         <div class="ticket-top">
@@ -3915,8 +4471,9 @@ function openStampModal(id) {
   if (!v) return;
   stampingVoucherId = id;
   isStamping = false;
+  const isGym = String(v.code || "").startsWith("GYM-");
 
-  document.getElementById("stageTicket").className = `stage-ticket ${v.rarity || "common"}`;
+  document.getElementById("stageTicket").className = `stage-ticket ${isGym ? "gym-special" : (v.rarity || "common")}`;
   document.getElementById("stEmoji").textContent = v.emoji || "🎁";
   document.getElementById("stTitle").textContent = v.title;
   document.getElementById("stCode").textContent = `#${v.code}`;
@@ -4080,96 +4637,588 @@ async function saveBrushNotifPrefs() {
   }
 }
 
-/* ==================== TAB 4: DATE WHEEL ==================== */
-const WHEEL_COLORS = ["#FF9EB5", "#FFD166", "#7BDFF2", "#B59CFF", "#80ED99", "#FFAD87", "#F9C74F", "#90BE6D"];
-
-function setDateMode(m, btn) {
-  dateMode = m;
-  document.querySelectorAll("[data-dm]").forEach((b) => b.classList.remove("active"));
-  if (btn) btn.classList.add("active");
-  document.getElementById("customDateWrap").style.display = m === "custom" ? "block" : "none";
-  document.getElementById("dateResult").classList.remove("show");
-  drawDateWheel();
+/* ==================== TAB 2: 🏋️ 雙人做 Gym 挑戰 + 精簡雙色月曆 ==================== */
+function pickGymWorkout(btn) {
+  selectedGymWorkout = btn.dataset.workout || "🏋️ 重訓";
+  document.querySelectorAll("#gymTagBar .quick-tag").forEach((b) => b.classList.toggle("active", b === btn));
 }
 
-function getDateItems() {
-  if (dateMode === "custom") {
-    return document.getElementById("customDateInput").value
-      .split(/[\n,，、]+/).map((s) => s.trim()).filter(Boolean).map((name) => ({ name }));
+function initGymMonthIfNeeded() {
+  if (gymViewYear !== null) return;
+  const today = appState?.brush?.todayHk || getHkDateStr(0);
+  gymViewYear = Number(today.slice(0, 4));
+  gymViewMonth = Number(today.slice(5, 7));
+}
+
+function shiftGymMonth(delta) {
+  initGymMonthIfNeeded();
+  gymViewMonth += delta;
+  if (gymViewMonth < 1) { gymViewMonth = 12; gymViewYear -= 1; }
+  if (gymViewMonth > 12) { gymViewMonth = 1; gymViewYear += 1; }
+  selectedGymDate = null;
+  document.getElementById("gymDayEditor").classList.remove("show");
+  renderGymCalendar();
+}
+
+function closeGymDayEditor() {
+  selectedGymDate = null;
+  document.getElementById("gymDayEditor").classList.remove("show");
+  renderGymCalendar();
+}
+
+function selectGymCalDate(dStr) {
+  selectedGymDate = selectedGymDate === dStr ? null : dStr;
+  renderGymCalendar();
+  renderGymDayEditor();
+}
+
+function renderGymDayEditor() {
+  const box = document.getElementById("gymDayEditor");
+  if (!selectedGymDate) { box.classList.remove("show"); return; }
+  box.classList.add("show");
+  document.getElementById("gymEditDateTitle").textContent = `📅 ${selectedGymDate} 做 Gym 紀錄`;
+  const logs = (appState?.gym?.logs || []).filter((l) => String(l.gym_date).slice(0, 10) === selectedGymDate);
+  document.getElementById("gymEditDayLogs").innerHTML = logs.length
+    ? logs.map((l) => `
+      <div class="gym-log-item">
+        <span><b>${l.person === "思思" ? "🌸 思思" : "🦁 俊俊"}</b> ${esc(l.workout)}${l.note ? " · " + esc(l.note) : ""}</span>
+        <button class="gym-undo-btn" onclick="undoGymLog(${l.id})">✕</button>
+      </div>`).join("")
+    : `<div class="muted-sm" style="padding:4px 0;">呢日未有做 Gym 打卡，可以直接補打 👇</div>`;
+}
+
+function renderGymCalendar() {
+  initGymMonthIfNeeded();
+  const todayHk = appState?.brush?.todayHk || getHkDateStr(0);
+  const curY = Number(todayHk.slice(0, 4));
+  const curM = Number(todayHk.slice(5, 7));
+  document.getElementById("gymMonthLabel").textContent = `${gymViewYear} 年 ${gymViewMonth} 月`;
+  const nextBtn = document.getElementById("gymNextMonthBtn");
+  if (nextBtn) nextBtn.disabled = gymViewYear > curY || (gymViewYear === curY && gymViewMonth >= curM);
+
+  const monthPrefix = `${gymViewYear}-${String(gymViewMonth).padStart(2, "0")}`;
+  const logs = (appState?.gym?.logs || []).filter((l) => String(l.gym_date).slice(0, 7) === monthPrefix);
+  const byDate = {};
+  let mHarry = 0, mLuna = 0;
+  for (const l of logs) {
+    const d = String(l.gym_date).slice(0, 10);
+    if (!byDate[d]) byDate[d] = { harry: 0, luna: 0 };
+    if (l.person === "思思") { byDate[d].luna += 1; mLuna += 1; }
+    else { byDate[d].harry += 1; mHarry += 1; }
   }
-  const filtered = spotsCache.filter((s) => (s.kind || "food") === dateMode && s.status !== "avoid");
-  if (filtered.length > 0) return filtered;
-  if (dateMode === "food") return [{ name: "壽司郎" }, { name: "譚仔三哥" }, { name: "打邊爐" }, { name: "泰國菜" }, { name: "日式拉麵" }, { name: "茶餐廳" }];
-  if (dateMode === "outing") return [{ name: "西九海濱散步" }, { name: "尖沙咀睇海嘆茶" }, { name: "逛特色 Café" }, { name: "南豐紗廠行街" }, { name: "行山輕鬆路線" }];
-  return [{ name: "戲院揀最新上映" }, { name: "屋企 Netflix 戲院" }, { name: "宮崎駿重溫夜" }, { name: "懸疑推理片" }];
-}
+  const bothDays = Object.values(byDate).filter((x) => x.harry > 0 && x.luna > 0).length;
+  document.getElementById("gymMonthStats").textContent = `本月：🦁 俊俊 ${mHarry} 次 · 🌸 思思 ${mLuna} 次 · 💞 同日操 ${bothDays} 日`;
 
-function drawDateWheel() {
-  const canvas = document.getElementById("dateWheel");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  const items = getDateItems();
-  const cx = canvas.width / 2, cy = canvas.height / 2, r = cx - 10;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  if (!items.length) {
-    ctx.fillStyle = "#E7F1EE"; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#5F707D"; ctx.font = "bold 24px sans-serif"; ctx.textAlign = "center";
-    ctx.fillText("先輸入至少兩個選項", cx, cy + 8);
-    return;
-  }
-
-  const slice = (Math.PI * 2) / items.length;
-  items.forEach((it, idx) => {
-    const start = wheelAngle + idx * slice, end = start + slice;
-    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, start, end); ctx.closePath();
-    ctx.fillStyle = WHEEL_COLORS[idx % WHEEL_COLORS.length]; ctx.fill();
-    ctx.lineWidth = 3; ctx.strokeStyle = "#FFFDF8"; ctx.stroke();
-
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(start + slice / 2);
-    ctx.textAlign = "right"; ctx.fillStyle = "#1F2933"; ctx.font = "bold 22px 'PingFang HK', sans-serif";
-    const label = it.name.length > 9 ? it.name.slice(0, 8) + "…" : it.name;
-    ctx.fillText(label, r - 22, 8);
-    ctx.restore();
-  });
-
-  ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2);
-  ctx.fillStyle = "#FFFDF8"; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = "#1F2933"; ctx.stroke();
-  ctx.font = "26px sans-serif"; ctx.textAlign = "center"; ctx.fillText("🦁", cx, cy + 9);
-}
-
-function spinDateWheel() {
-  const items = getDateItems();
-  if (spinningWheel || items.length < 1) return;
-  spinningWheel = true;
-  document.getElementById("dateSpinBtn").disabled = true;
-  document.getElementById("dateResult").classList.remove("show");
-
-  const startAngle = wheelAngle;
-  const extra = Math.PI * 2 * (5 + Math.random() * 3) + Math.random() * Math.PI * 2;
-  const duration = 3100, t0 = performance.now();
-
-  function frame(now) {
-    const p = Math.min(1, (now - t0) / duration);
-    wheelAngle = startAngle + extra * (1 - Math.pow(1 - p, 3));
-    drawDateWheel();
-    if (p < 1) requestAnimationFrame(frame);
-    else {
-      wheelAngle = wheelAngle % (Math.PI * 2);
-      const slice = (Math.PI * 2) / items.length;
-      const idx = Math.floor(((Math.PI * 1.5 - wheelAngle + Math.PI * 4) % (Math.PI * 2)) / slice) % items.length;
-      const winner = items[idx];
-      playWinSound();
-      const box = document.getElementById("dateResult");
-      const meta = [winner.area && winner.area !== "—" ? winner.area : "", winner.budget || ""].filter(Boolean).join(" · ");
-      box.innerHTML = `<div style="font-size:12.5px;color:#8A5300;font-weight:700;">🎉 獅子仔決定就係：</div><div style="font-size:21px;font-weight:900;margin:4px 0;">${esc(winner.name)}</div>${meta ? `<div class="muted-sm">${esc(meta)}</div>` : ""}`;
-      box.classList.add("show");
-      spinningWheel = false;
-      document.getElementById("dateSpinBtn").disabled = false;
+  const firstDow = (new Date(Date.UTC(gymViewYear, gymViewMonth - 1, 1)).getUTCDay() + 6) % 7; // Mon=0..Sun=6
+  const daysInMonth = new Date(Date.UTC(gymViewYear, gymViewMonth, 0)).getUTCDate();
+  const cells = [];
+  for (let i = 0; i < firstDow; i++) cells.push('<div class="gym-cal-cell empty"></div>');
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dStr = `${monthPrefix}-${String(day).padStart(2, "0")}`;
+    const isFuture = diffDays(dStr, todayHk) < 0;
+    const rec = byDate[dStr];
+    let cls = "gym-cal-cell";
+    let dots = "";
+    if (isFuture) cls += " future";
+    if (dStr === todayHk) cls += " today";
+    if (dStr === selectedGymDate) cls += " selected";
+    if (rec) {
+      if (rec.harry > 0 && rec.luna > 0) { cls += " both"; dots = "💞"; }
+      else if (rec.harry > 0) { cls += " harry-only"; dots = "🟢"; }
+      else if (rec.luna > 0) { cls += " luna-only"; dots = "🌸"; }
     }
+    cells.push(`<button type="button" class="${cls}" ${isFuture ? "disabled" : `onclick="selectGymCalDate('${dStr}')"`}><span>${day}</span><span class="gym-dots">${dots}</span></button>`);
   }
-  requestAnimationFrame(frame);
+  document.getElementById("gymCalGrid").innerHTML = cells.join("");
 }
+
+function renderGymTab() {
+  const g = appState?.gym || { round: 1, prizeTitle: "🥩 雙人慶功燒肉大餐", totalTarget: 10, mode: "split", claimedThisRound: false, hall: [], harryCount: 0, lunaCount: 0, totalDone: 0, unlocked: false, logs: [] };
+  const half = Math.max(1, Math.floor((g.totalTarget || 10) / 2));
+
+  document.getElementById("gymRoundBadge").textContent = `第 ${g.round} 輪`;
+  document.getElementById("gymPrizeTitle").textContent = g.prizeTitle;
+  document.getElementById("gymModePill").textContent = g.mode === "split" ? `各 ${half} 次匯合` : `合計 ${g.totalTarget} 次`;
+  document.getElementById("infoGymModeText").textContent = g.mode === "split"
+    ? `各自做滿 ${half} 次向中間匯合（合共 ${g.totalTarget} 次）`
+    : `合計做滿 ${g.totalTarget} 次即達標（勤力嗰個可以幫手 Carry）`;
+
+  document.getElementById("gymHarryCnt").textContent = g.harryCount;
+  document.getElementById("gymLunaCnt").textContent = g.lunaCount;
+  document.getElementById("gymHarryGoal").textContent = g.mode === "split" ? `/${half}` : " 次";
+  document.getElementById("gymLunaGoal").textContent = g.mode === "split" ? `/${half}` : " 次";
+  document.getElementById("gymTotalText").textContent = `合共 ${g.totalDone} / ${g.totalTarget} 次`;
+
+  let leftPct = Math.min(100, (g.harryCount / half) * 100);
+  let rightPct = Math.min(100, (g.lunaCount / half) * 100);
+  if (g.mode === "carry" && g.totalDone >= g.totalTarget) { leftPct = 100; rightPct = 100; }
+  document.getElementById("gymFillLeft").style.width = `${leftPct}%`;
+  document.getElementById("gymFillRight").style.width = `${rightPct}%`;
+
+  const ticks = Array.from({ length: half }, () => "<span></span>").join("");
+  document.getElementById("gymTicksLeft").innerHTML = ticks;
+  document.getElementById("gymTicksRight").innerHTML = ticks;
+  document.getElementById("gymTrophy").classList.toggle("unlocked", Boolean(g.unlocked));
+
+  const claimBtn = document.getElementById("btnClaimGymPrize");
+  claimBtn.style.display = (g.unlocked && !g.claimedThisRound) ? "inline-flex" : "none";
+
+  const logs = g.logs || [];
+  document.getElementById("gymLogList").innerHTML = logs.length
+    ? logs.slice(0, 10).map((l) => `
+      <div class="gym-log-item">
+        <div>
+          <b>${l.person === "思思" ? "🌸 思思" : "🦁 俊俊"}</b>
+          <span>${esc(l.workout)}${l.note ? " · " + esc(l.note) : ""}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:5px;flex:none;">
+          <span class="muted-sm">${String(l.gym_date).slice(5)}</span>
+          <button class="gym-undo-btn" onclick="undoGymLog(${l.id})" title="撤銷">✕</button>
+        </div>
+      </div>`).join("")
+    : '<div class="empty-state" style="padding:12px 0;">未有做 Gym 紀錄，今日一齊開始第 1 次啦 💪</div>';
+
+  const hall = g.hall || [];
+  document.getElementById("gymHallSummary").textContent = `已達成 ${hall.length} 輪`;
+  const hDet = document.getElementById("gymHallDetails");
+  if (hall.length) {
+    hDet.style.display = "block";
+    document.getElementById("gymHallList").innerHTML = hall.map((h) => `
+      <div class="gym-log-item">
+        <span>🏆 <b>第 ${h.round} 輪</b> · ${esc(h.prizeTitle)}</span>
+        <span class="muted-sm">${esc(h.claimedAt || "")}</span>
+      </div>`).join("");
+  } else {
+    hDet.style.display = "none";
+  }
+
+  renderGymCalendar();
+  renderGymDayEditor();
+}
+
+async function gymCheckin(person, customDate = null) {
+  if (busyAction) return;
+  const todayHk = appState?.brush?.todayHk || getHkDateStr(0);
+  const targetDate = customDate || todayHk;
+  const sameDayCnt = (appState?.gym?.logs || []).filter(
+    (l) => l.person === person && String(l.gym_date).slice(0, 10) === targetDate
+  ).length;
+  if (sameDayCnt > 0) {
+    if (!confirm(`${person} 喺 ${targetDate === todayHk ? "今日" : targetDate} 已經打過 ${sameDayCnt} 次 Gym 卡，確定再記多一次？`)) return;
+  }
+  const noteEl = document.getElementById("gymNoteInput");
+  const note = (noteEl?.value || "").trim();
+  busyAction = true;
+  try {
+    const res = await apiPost({ action: "gym_checkin", person, date: targetDate, workout: selectedGymWorkout, note });
+    if (noteEl) noteEl.value = "";
+    appState = res.state;
+    renderAll();
+    if (appState.gym?.unlocked && !appState.gym?.claimedThisRound) {
+      playWinSound();
+      launchConfetti();
+    } else {
+      playPopSound();
+    }
+    showToast(res.message);
+  } catch (err) {
+    showToast("⚠️ " + err.message);
+  } finally {
+    busyAction = false;
+  }
+}
+
+async function undoGymLog(id) {
+  if (busyAction) return;
+  if (!confirm("確定撤銷呢一次做 Gym 打卡紀錄？")) return;
+  busyAction = true;
+  try {
+    const res = await apiPost({ action: "gym_undo", id });
+    appState = res.state;
+    renderAll();
+    showToast(res.message);
+  } catch (err) {
+    showToast("⚠️ " + err.message);
+  } finally {
+    busyAction = false;
+  }
+}
+
+async function claimGymPrize() {
+  if (busyAction) return;
+  busyAction = true;
+  try {
+    const res = await apiPost({ action: "gym_claim_prize", actor: currentActor });
+    appState = res.state;
+    renderAll();
+    playWinSound();
+    launchConfetti();
+    showToast(res.message, 3800);
+    switchTab("vouchers");
+  } catch (err) {
+    showToast("⚠️ " + err.message);
+  } finally {
+    busyAction = false;
+  }
+}
+
+/* ==================== 🎯 SPECIAL QUESTS + 🃏 POP-OUT SCRATCH CARDS ==================== */
+function fmtQuestRemain(expiresAt) {
+  if (!expiresAt) return "不限時";
+  const diff = Date.parse(expiresAt) - Date.now();
+  if (diff <= 0) return "已截止";
+  const hrs = Math.floor(diff / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  return hrs >= 24 ? `剩 ${Math.floor(hrs / 24)} 日 ${hrs % 24} 小時` : `剩 ${hrs} 小時 ${String(mins).padStart(2, "0")} 分`;
+}
+
+function getSeenQuestIds() {
+  try { return JSON.parse(localStorage.getItem("hr_seen_quests") || "[]"); } catch (_) { return []; }
+}
+function markQuestSeen(id) {
+  const seen = getSeenQuestIds();
+  if (!seen.includes(id)) {
+    seen.push(id);
+    localStorage.setItem("hr_seen_quests", JSON.stringify(seen.slice(-50)));
+  }
+}
+
+function maybeShowUnseenQuestPopup() {
+  const items = appState?.quests?.items || [];
+  const seen = getSeenQuestIds();
+  const unseen = items.find((q) => q.status === "open" && !seen.includes(q.id));
+  if (unseen && !document.getElementById("questPopupModal").classList.contains("open")) {
+    openQuestPopupModal(unseen);
+  }
+}
+
+function openLatestQuestPopup() {
+  const items = appState?.quests?.items || [];
+  const target = items.find((q) => q.status === "open" || q.status === "rejected");
+  if (!target) { showToast("目前未有進行中嘅思思特別懸賞，等思思隨時突襲出題～"); return; }
+  openQuestPopupModal(target);
+}
+
+function openQuestPopupModal(q) {
+  markQuestSeen(q.id);
+  document.getElementById("popQuestEmoji").textContent = q.emoji || "🌟";
+  document.getElementById("popQuestTitle").textContent = q.title;
+  document.getElementById("popQuestDesc").textContent = q.description || "思思向你發出限時特別挑戰！";
+  document.getElementById("popQuestTimer").textContent = q.expires_at ? `⏳ ${fmtQuestRemain(q.expires_at)}` : "✨ 思思特派";
+  document.getElementById("questPopupModal").classList.add("open");
+}
+function closeQuestPopup() { document.getElementById("questPopupModal").classList.remove("open"); }
+function acceptQuestPopup() {
+  closeQuestPopup();
+  switchTab("gacha");
+  setTimeout(() => document.getElementById("secQuest")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+}
+
+function renderQuestsAndScratch() {
+  // Active Gacha Buffs Strip
+  const sc = appState?.scratch || { cards: 0, buffs: [], pityBonus: 0, unrevealed: null, history: [] };
+  const buffTags = [];
+  const rareCnt = (sc.buffs || []).filter((b) => b === "rare_plus").length;
+  if (rareCnt > 0) buffTags.push(`<span class="buff-chip">⚡ 已套用：下抽保底 🔵 稀有起跳 ×${rareCnt}</span>`);
+  if ((sc.pityBonus || 0) > 0) buffTags.push(`<span class="buff-chip">🔥 已套用保底加速 +${sc.pityBonus}</span>`);
+  const buffEl = document.getElementById("gachaBuffStrip");
+  if (buffEl) buffEl.innerHTML = buffTags.join("");
+
+  // Special Quests
+  const qData = appState?.quests || { stamps: 0, rewardMode: "choice", items: [] };
+  const stamps = Math.min(3, qData.stamps || 0);
+  document.getElementById("questStampText").textContent = stamps >= 3 ? "已集滿 3 / 3！可以領獎啦 🎉" : `目前進度 ${stamps} / 3`;
+  document.getElementById("questStampDots").innerHTML = [0, 1, 2].map((i) => `<div class="stamp-slot ${i < stamps ? "filled" : ""}">${i < stamps ? "⭐" : "○"}</div>`).join("");
+  document.getElementById("btnClaimQuestReward").style.display = (qData.stamps || 0) >= 3 ? "inline-flex" : "none";
+
+  const items = qData.items || [];
+  document.getElementById("questList").innerHTML = items.length
+    ? items.slice(0, 8).map((q) => {
+      const cls = q.status === "open" && q.expires_at ? "urgent" : q.status;
+      let badge = "";
+      if (q.status === "open") badge = q.expires_at ? `<span class="quest-timer">⏳ ${fmtQuestRemain(q.expires_at)}</span>` : '<span class="duo-tag ok">進行中</span>';
+      else if (q.status === "submitted") badge = '<span class="duo-tag" style="background:var(--butter-soft);color:#8A5300;">⏳ 待思思驗收</span>';
+      else if (q.status === "approved") badge = '<span class="duo-tag ok">✅ 思思認證</span>';
+      else if (q.status === "rejected") badge = '<span class="quest-timer">😜 思思退回</span>';
+      else badge = '<span class="duo-tag">⌛ 已截止</span>';
+
+      let bodyHtml = "";
+      if (q.status === "open" || q.status === "rejected") {
+        bodyHtml = `
+          ${q.status === "rejected" && q.review_note ? `<div class="quest-feedback" style="color:var(--berry-deep);">🌸 思思話：${esc(q.review_note)}</div>` : ""}
+          <div style="display:flex;gap:7px;margin-top:6px;">
+            <input id="qSubIn-${q.id}" placeholder="寫句完成回報俾思思睇…" value="${esc(q.submission_note || "")}" />
+            <button class="btn btn-berry btn-sm" style="flex:none;" onclick="submitQuest(${q.id})">交功課</button>
+          </div>`;
+      } else if (q.status === "submitted") {
+        bodyHtml = `<div class="quest-feedback">📝 回報：${esc(q.submission_note || "已完成任務！")}</div>`;
+      } else if (q.status === "approved") {
+        bodyHtml = `<div class="quest-feedback">🌸 思思評語：${esc(q.review_note || "驗收通過 ⭐")}</div>`;
+      }
+      return `
+        <div class="quest-item ${cls}">
+          <div class="quest-head"><div class="quest-title">${esc(q.emoji)} ${esc(q.title)}</div>${badge}</div>
+          ${q.description ? `<div class="muted-sm" style="margin-bottom:4px;">${esc(q.description)}</div>` : ""}
+          ${bodyHtml}
+        </div>`;
+    }).join("")
+    : '<div class="empty-state" style="padding:12px 0;">暫時未有特別懸賞，等思思隨時突襲出題～</div>';
+
+  // Scratch Card Launcher
+  const cardCnt = sc.cards || 0;
+  const hasUnrev = Boolean(sc.unrevealed);
+  document.getElementById("scratchCountChip").textContent = `剩餘 ${cardCnt} 張`;
+  const scBtn = document.getElementById("btnLaunchScratch");
+  if (hasUnrev) {
+    document.getElementById("scratchDeckTitle").textContent = "你有 1 張未刮完嘅刮刮卡！";
+    scBtn.disabled = false;
+    scBtn.textContent = "✨ 繼續開刮";
+  } else if (cardCnt > 0) {
+    document.getElementById("scratchDeckTitle").textContent = `有 ${cardCnt} 張幸運刮刮卡等你開`;
+    scBtn.disabled = false;
+    scBtn.textContent = "✨ 抽一張開刮";
+  } else {
+    document.getElementById("scratchDeckTitle").textContent = "集滿 3 個特別懸賞即可換新刮刮卡";
+    scBtn.disabled = true;
+    scBtn.textContent = "✨ 抽一張開刮";
+  }
+
+  const hist = sc.history || [];
+  document.getElementById("scratchHistoryList").innerHTML = hist.length
+    ? hist.slice(0, 5).map((h) => `
+      <div class="gym-log-item">
+        <span><b>${esc(h.emoji)} ${esc(h.title)}</b></span>
+        <span class="muted-sm">${fmtHkShortDate(h.revealed_at || h.created_at)}</span>
+      </div>`).join("")
+    : "";
+}
+
+async function submitQuest(id) {
+  if (busyAction) return;
+  const note = (document.getElementById(`qSubIn-${id}`)?.value || "").trim();
+  busyAction = true;
+  try {
+    const res = await apiPost({ action: "submit_quest", id, note, actor: currentActor });
+    appState = res.state;
+    renderAll();
+    playPopSound();
+    showToast(res.message);
+  } catch (err) {
+    showToast("⚠️ " + err.message);
+  } finally {
+    busyAction = false;
+  }
+}
+
+function onClickClaimQuestReward() {
+  const mode = appState?.quests?.rewardMode || "choice";
+  if (mode === "egg" || mode === "scratch") claimQuestReward(mode);
+  else document.getElementById("rewardChoiceModal").classList.add("open");
+}
+function closeRewardChoiceModal() { document.getElementById("rewardChoiceModal").classList.remove("open"); }
+
+async function claimQuestReward(choice) {
+  if (busyAction) return;
+  closeRewardChoiceModal();
+  busyAction = true;
+  try {
+    const res = await apiPost({ action: "claim_quest_reward", choice, actor: currentActor });
+    appState = res.state;
+    renderAll();
+    playWinSound();
+    launchConfetti();
+    bumpCoins();
+    showToast(res.message, 3400);
+  } catch (err) {
+    showToast("⚠️ " + err.message);
+  } finally {
+    busyAction = false;
+  }
+}
+
+/* ==================== 🃏 ENLARGED POP-OUT SCRATCH CARD + SPARKLES ==================== */
+function spawnScratchSparks(x, y) {
+  for (let i = 0; i < 4; i++) {
+    scratchSparks.push({
+      x, y,
+      vx: (Math.random() - 0.5) * 4.6,
+      vy: (Math.random() - 0.5) * 4.6 - 1.1,
+      r: 1.5 + Math.random() * 2.4,
+      life: 18 + Math.random() * 12,
+      color: Math.random() > 0.4 ? "#FFE380" : "#FFFFFF",
+    });
+  }
+  if (!scratchSparkRaf) runScratchSparkLoop();
+}
+
+function runScratchSparkLoop() {
+  const sc = document.getElementById("sparkleCanvas");
+  if (!sc) return;
+  const ctx = sc.getContext("2d");
+  ctx.clearRect(0, 0, sc.width, sc.height);
+  scratchSparks = scratchSparks.filter((p) => p.life > 0);
+  for (const p of scratchSparks) {
+    p.x += p.vx; p.y += p.vy; p.vy += 0.12; p.life--;
+    ctx.save(); ctx.globalAlpha = Math.max(0, p.life / 24);
+    ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }
+  if (scratchSparks.length) scratchSparkRaf = requestAnimationFrame(runScratchSparkLoop);
+  else scratchSparkRaf = null;
+}
+
+function initScratchCanvas() {
+  const stage = document.getElementById("scratchStage");
+  const canvas = document.getElementById("scratchCanvas");
+  const spCanvas = document.getElementById("sparkleCanvas");
+  const rect = stage.getBoundingClientRect();
+  const cssW = Math.max(280, Math.round(rect.width || 360));
+  const cssH = Math.max(220, Math.round(rect.height || 244));
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(cssH * dpr);
+  spCanvas.width = cssW;
+  spCanvas.height = cssH;
+  canvas.classList.remove("cleared");
+
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.globalCompositeOperation = "source-over";
+  const grad = ctx.createLinearGradient(0, 0, cssW, cssH);
+  grad.addColorStop(0, "#D6BD8D");
+  grad.addColorStop(0.32, "#F6E4B9");
+  grad.addColorStop(0.65, "#C7AA73");
+  grad.addColorStop(1, "#ECD5A4");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, cssW, cssH);
+
+  ctx.fillStyle = "rgba(255,255,255,0.35)";
+  for (let i = 0; i < 52; i++) {
+    ctx.beginPath(); ctx.arc((i * 67) % cssW, (i * 43) % cssH, (i % 3) + 1.4, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = "rgba(86, 58, 12, 0.8)";
+  ctx.font = "900 18px -apple-system, 'PingFang HK', sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("✨ 用手指刮開睇獎品 ✨", cssW / 2, cssH / 2 + 6);
+}
+
+async function openScratchCardModal() {
+  if (busyAction) return;
+  busyAction = true;
+  try {
+    const res = await apiPost({ action: "draw_scratch", actor: currentActor });
+    // Defer applying state to background UI until scratch reveal so we NEVER spoil the prize!
+    pendingScratchState = res.state;
+    activeScratchLog = res.log;
+    scratchRevealed = false;
+    scratchLastPt = null;
+    scratchSparks = [];
+
+    document.getElementById("scratchEmoji").classList.remove("bounce");
+    document.getElementById("revealFlash").classList.remove("boom");
+    document.getElementById("scratchEmoji").textContent = activeScratchLog.emoji || "🎁";
+    document.getElementById("scratchTitle").textContent = activeScratchLog.title;
+    document.getElementById("scratchDesc").textContent = activeScratchLog.description || "";
+    document.getElementById("scratchPctText").textContent = "刮開進度：0%";
+    document.getElementById("btnInstantReveal").style.display = "inline-flex";
+    document.getElementById("btnScratchAgain").style.display = "none";
+    document.getElementById("btnScratchDone").style.display = "none";
+
+    const cardEl = document.getElementById("scratchModalCard");
+    cardEl.style.animation = "none";
+    void cardEl.offsetWidth;
+    cardEl.style.animation = "";
+
+    document.getElementById("scratchModal").classList.add("open");
+    requestAnimationFrame(() => initScratchCanvas());
+  } catch (err) {
+    showToast("⚠️ " + err.message);
+  } finally {
+    busyAction = false;
+  }
+}
+
+let scratchCovTick = 0;
+function scratchAtPos(clientX, clientY) {
+  if (!activeScratchLog || scratchRevealed) return;
+  const canvas = document.getElementById("scratchCanvas");
+  const rect = canvas.getBoundingClientRect();
+  const cssX = clientX - rect.left;
+  const cssY = clientY - rect.top;
+  const ctx = canvas.getContext("2d");
+  ctx.globalCompositeOperation = "destination-out";
+  ctx.lineWidth = 46;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  if (scratchLastPt) {
+    ctx.moveTo(scratchLastPt.x, scratchLastPt.y);
+    ctx.lineTo(cssX, cssY);
+    ctx.stroke();
+  } else {
+    ctx.arc(cssX, cssY, 23, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  scratchLastPt = { x: cssX, y: cssY };
+  spawnScratchSparks(cssX, cssY);
+  playScratchDustSound();
+
+  if (++scratchCovTick % 3 !== 0) return;
+  const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  let cleared = 0;
+  const step = 128;
+  const samples = Math.floor(data.length / step);
+  for (let i = 3; i < data.length; i += step) if (data[i] < 40) cleared++;
+  const pct = Math.min(100, Math.round((cleared / Math.max(1, samples)) * 100));
+  document.getElementById("scratchPctText").textContent = `刮開進度：${pct}%`;
+  if (pct >= 52) finalizeScratchReveal();
+}
+
+async function finalizeScratchReveal() {
+  if (!activeScratchLog || scratchRevealed) return;
+  scratchRevealed = true;
+  document.getElementById("scratchCanvas").classList.add("cleared");
+  document.getElementById("revealFlash").classList.add("boom");
+  document.getElementById("scratchEmoji").classList.add("bounce");
+  document.getElementById("scratchPctText").textContent = "刮開進度：100% 🎉";
+  document.getElementById("btnInstantReveal").style.display = "none";
+  document.getElementById("btnScratchDone").style.display = "inline-flex";
+  playWinSound();
+  launchConfetti();
+  try { if (navigator.vibrate) navigator.vibrate([35, 25, 45]); } catch (_) {}
+
+  try {
+    const res = await apiPost({ action: "reveal_scratch", id: activeScratchLog.id, actor: currentActor });
+    appState = res.state;
+    pendingScratchState = null;
+    renderAll();
+    document.getElementById("btnScratchAgain").style.display = (appState.scratch?.cards || 0) > 0 ? "inline-flex" : "none";
+    bumpCoins();
+  } catch (err) {
+    if (pendingScratchState) { appState = pendingScratchState; pendingScratchState = null; renderAll(); }
+    showToast("⚠️ 同步刮卡紀錄時網絡稍慢，請稍後重新整理確認");
+  }
+}
+
+function closeScratchModal() {
+  document.getElementById("scratchModal").classList.remove("open");
+  activeScratchLog = null;
+  scratchLastPt = null;
+}
+
+(function bindScratchCanvasEvents() {
+  const c = document.getElementById("scratchCanvas");
+  if (!c) return;
+  c.addEventListener("pointerdown", (e) => {
+    if (!activeScratchLog || scratchRevealed) return;
+    scratchDrawing = true;
+    scratchLastPt = null;
+    c.setPointerCapture(e.pointerId);
+    scratchAtPos(e.clientX, e.clientY);
+  });
+  c.addEventListener("pointermove", (e) => { if (scratchDrawing) scratchAtPos(e.clientX, e.clientY); });
+  c.addEventListener("pointerup", () => { scratchDrawing = false; scratchLastPt = null; });
+  c.addEventListener("pointercancel", () => { scratchDrawing = false; scratchLastPt = null; });
+})();
 
 function copyText(elId, okMsg) {
   const txt = document.getElementById(elId).textContent;
@@ -4188,12 +5237,15 @@ function copyText(elId, okMsg) {
   document.getElementById("shortcutUrlBox").textContent = `${origin}${API_URL}`;
 
   const qTab = new URLSearchParams(location.search).get("tab");
-  if (qTab && ["brush", "gacha", "vouchers", "date", "settings"].includes(qTab)) switchTab(qTab);
+  if (qTab === "date") switchTab("gym");
+  else if (qTab && ["brush", "gym", "gacha", "vouchers", "settings"].includes(qTab)) switchTab(qTab);
 
   loadState(false);
-  loadSpots();
   loadBrushNotifPrefs();
   setInterval(() => { if (appState) renderBrushTab(); }, 30000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && !offlineMode) loadState(false);
+  });
 })();
 </script>
 </body>

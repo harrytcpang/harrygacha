@@ -123,8 +123,18 @@ function diffDays(dateA, dateB) {
   return Math.round((b - a) / 86400000);
 }
 
+function nextMonthStart(monthPrefix) {
+  const [y, m] = String(monthPrefix).split("-").map(Number);
+  const ny = m === 12 ? y + 1 : y;
+  const nm = m === 12 ? 1 : m + 1;
+  return `${ny}-${String(nm).padStart(2, "0")}-01`;
+}
+
 function isValidDateStr(s) {
-  return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
+  if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y, m, d] = s.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
 }
 
 /**
@@ -308,10 +318,79 @@ function parseDailyFortune(raw, todayHk) {
   }
 }
 
-function makeVoucherCode(hkDateStr) {
+function parseQuestMeta(raw) {
+  const def = { stamps: 0, rewardMode: "choice", totalApproved: 0 };
+  if (!raw) return def;
+  try {
+    const o = JSON.parse(raw);
+    return {
+      stamps: Math.max(0, Math.min(99, Math.round(Number(o.stamps) || 0))),
+      rewardMode: ["choice", "egg", "scratch"].includes(o.rewardMode) ? o.rewardMode : "choice",
+      totalApproved: Math.max(0, Math.round(Number(o.totalApproved) || 0)),
+    };
+  } catch (_) {
+    return def;
+  }
+}
+
+function parseScratchBalance(raw) {
+  const def = { cards: 0, buffs: [], pityBonus: 0 };
+  if (!raw) return def;
+  try {
+    const o = JSON.parse(raw);
+    return {
+      cards: Math.max(0, Math.min(999, Math.round(Number(o.cards) || 0))),
+      buffs: Array.isArray(o.buffs) ? o.buffs.filter((x) => typeof x === "string").slice(0, 20) : [],
+      pityBonus: Math.max(0, Math.min(9, Math.round(Number(o.pityBonus) || 0))),
+    };
+  } catch (_) {
+    return def;
+  }
+}
+
+function parseGymState(raw) {
+  const def = {
+    round: 1,
+    prizeTitle: "🥩 雙人慶功燒肉大餐",
+    totalTarget: 10,
+    mode: "split",
+    claimedRound: 0,
+    hall: [],
+  };
+  if (!raw) return def;
+  try {
+    const o = JSON.parse(raw);
+    const totalRaw = Math.max(4, Math.min(30, Math.round(Number(o.totalTarget) || 10)));
+    const totalTarget = totalRaw % 2 === 0 ? totalRaw : totalRaw + 1;
+    return {
+      round: Math.max(1, Math.round(Number(o.round) || 1)),
+      prizeTitle: String(o.prizeTitle || def.prizeTitle).trim().slice(0, 80) || def.prizeTitle,
+      totalTarget,
+      mode: o.mode === "carry" ? "carry" : "split",
+      claimedRound: Math.max(0, Math.round(Number(o.claimedRound) || 0)),
+      hall: Array.isArray(o.hall) ? o.hall.slice(0, 30) : [],
+    };
+  } catch (_) {
+    return def;
+  }
+}
+
+async function upsertSetting(sb, key, obj) {
+  const { error } = await sb.from("hr_app_settings").upsert(
+    {
+      key,
+      value: JSON.stringify(obj),
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "key" }
+  );
+  if (error) throw error;
+}
+
+function makeVoucherCode(hkDateStr, prefix = "HR") {
   const mmdd = hkDateStr.slice(5, 7) + hkDateStr.slice(8, 10);
   const rand = crypto.randomBytes(2).toString("hex").toUpperCase();
-  return `HR-${mmdd}-${rand}`;
+  return `${prefix}-${mmdd}-${rand}`;
 }
 
 async function sendGentlePush(sb, title, body, url = "/gacha.html", targetName = null) {
@@ -364,11 +443,11 @@ async function syncBrushMilestones(sb, stats) {
   return newlyAwarded;
 }
 
-async function fetchFullState(sb, now = new Date(), { includePrizes = false } = {}) {
+async function fetchFullState(sb, now = new Date(), { includePrizes = false, includeScratchPool = false } = {}) {
   const hk = getHkNow(now);
   const sinceBrush = addDays(hk.dateStr, -180);
 
-  const [prizesRes, ledgerRes, vouchersRes, brushRes, settingsRes] = await Promise.all([
+  const queries = [
     sb
       .from("hr_gacha_prizes")
       .select("*")
@@ -393,16 +472,59 @@ async function fetchFullState(sb, now = new Date(), { includePrizes = false } = 
     sb
       .from("hr_app_settings")
       .select("key, value")
-      .in("key", ["brush_bonus_shields", "gacha_daily_fortune"]),
-  ]);
+      .in("key", [
+        "brush_bonus_shields",
+        "gacha_daily_fortune",
+        "gacha_quest_meta",
+        "gacha_scratch_balance",
+        "gacha_gym_state",
+      ]),
+    sb
+      .from("hr_gacha_quests")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(40),
+    sb
+      .from("hr_gacha_scratch_logs")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(25),
+    sb
+      .from("hr_gym_logs")
+      .select("*")
+      .gte("gym_date", sinceBrush)
+      .order("gym_date", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(300),
+  ];
+  if (includeScratchPool) {
+    queries.push(
+      sb
+        .from("hr_gacha_scratch_pool")
+        .select("*")
+        .order("active", { ascending: false })
+        .order("id", { ascending: true })
+    );
+  }
+
+  const results = await Promise.all(queries);
+  const [prizesRes, ledgerRes, vouchersRes, brushRes, settingsRes, questsRes, scratchLogsRes, gymLogsRes, scratchPoolRes] = results;
 
   if (prizesRes.error) throw prizesRes.error;
   if (ledgerRes.error) throw ledgerRes.error;
   if (vouchersRes.error) throw vouchersRes.error;
   if (brushRes.error) throw brushRes.error;
+  if (settingsRes.error) throw settingsRes.error;
+  if (questsRes.error) throw questsRes.error;
+  if (scratchLogsRes.error) throw scratchLogsRes.error;
+  if (gymLogsRes.error) throw gymLogsRes.error;
+  if (includeScratchPool && scratchPoolRes?.error) throw scratchPoolRes.error;
 
   const settingsMap = {};
   for (const row of (!settingsRes.error && settingsRes.data) || []) settingsMap[row.key] = row.value;
+  const questMeta = parseQuestMeta(settingsMap.gacha_quest_meta);
+  const scratchBal = parseScratchBalance(settingsMap.gacha_scratch_balance);
+  const gymCfg = parseGymState(settingsMap.gacha_gym_state);
   const timerSec = 120;
   const fuseLegendaryPct = 5;
   const brushTiers = DEFAULT_BRUSH_TIERS;
@@ -514,10 +636,14 @@ async function fetchFullState(sb, now = new Date(), { includePrizes = false } = 
     };
   });
 
-  // Mythical / Secret entries (e.g. custom one-off admin secret eggs) appear ONLY after drawn!
+  // Mythical / Secret entries (exclude GYM- and SCR- non-gacha vouchers so Pokédex stays pure!)
+  const isNonGachaVoucher = (v) => {
+    const c = String(v.code || "");
+    return c.startsWith("GYM-") || c.startsWith("SCR-");
+  };
   const secretMap = new Map();
   for (const v of vouchers) {
-    if (matchedVoucherIds.has(v.id)) continue;
+    if (matchedVoucherIds.has(v.id) || isNonGachaVoucher(v)) continue;
     const key = v.title;
     const prev = secretMap.get(key);
     if (!prev) {
@@ -552,26 +678,28 @@ async function fetchFullState(sb, now = new Date(), { includePrizes = false } = 
     secretUnlockedCount: spIdx,
   };
 
-  // 🎯 10 抽保底進度：計算距離上次抽中「🟣 史詩 / 👑 傳說」已連續抽咗幾多次（不計 3 合 1 合成）
+  // 🎯 10 抽保底進度：計算距離上次抽中「🟣 史詩 / 👑 傳說」已連續抽咗幾多次（不計 3 合 1 合成及非扭蛋券），再計埋刮刮卡保底加速 Buff！
   const PITY_TARGET = 10;
-  let pityCount = 0;
+  let rawPityCount = 0;
   for (const v of vouchers) {
-    if (String(v.note || "").startsWith("♻️ 3 張")) continue;
+    if (String(v.note || "").startsWith("♻️ 3 張") || isNonGachaVoucher(v)) continue;
     if (v.rarity === "epic" || v.rarity === "legendary") break;
-    pityCount += 1;
-    if (pityCount >= PITY_TARGET - 1) break;
+    rawPityCount += 1;
+    if (rawPityCount >= PITY_TARGET - 1) break;
   }
+  const pityCount = Math.min(PITY_TARGET - 1, rawPityCount + (scratchBal.pityBonus || 0));
   const pity = {
     count: pityCount,
     target: PITY_TARGET,
     remaining: Math.max(1, PITY_TARGET - pityCount),
     isGuaranteedNext: pityCount >= PITY_TARGET - 1,
+    pityBonus: scratchBal.pityBonus || 0,
   };
 
   // 🏅 抽卡戰績統計
   const statVouchers = vouchers;
   const spinOnlyVouchers = statVouchers.filter(
-    (v) => !String(v.note || "").startsWith("♻️ 3 張")
+    (v) => !String(v.note || "").startsWith("♻️ 3 張") && !isNonGachaVoucher(v)
   );
   const sByR = { legendary: 0, epic: 0, rare: 0, common: 0 };
   const titleHits = new Map();
@@ -597,6 +725,26 @@ async function fetchFullState(sb, now = new Date(), { includePrizes = false } = 
     topPrize,
   };
 
+  // Build Quests, Scratch & Dual Gym state slices
+  const nowMs = now.getTime();
+  const questItems = ((!questsRes.error && questsRes.data) || []).map((q) => {
+    const expired = q.status === "open" && q.expires_at && Date.parse(q.expires_at) <= nowMs;
+    return { ...q, status: expired ? "expired" : q.status };
+  });
+
+  const scratchLogs = (!scratchLogsRes.error && scratchLogsRes.data) || [];
+  const unrevealedScratch = scratchLogs.find((l) => !l.revealed_at) || null;
+
+  const allGymLogs = (!gymLogsRes.error && gymLogsRes.data) || [];
+  const roundGymLogs = allGymLogs.filter((l) => Number(l.round_no) === gymCfg.round);
+  const gymHarryCount = roundGymLogs.filter((l) => l.person === "俊俊").length;
+  const gymLunaCount = roundGymLogs.filter((l) => l.person === "思思").length;
+  const gymHalf = Math.max(1, Math.floor(gymCfg.totalTarget / 2));
+  const gymTotalDone = gymHarryCount + gymLunaCount;
+  const gymUnlocked = gymCfg.mode === "split"
+    ? (gymHarryCount >= gymHalf && gymLunaCount >= gymHalf)
+    : (gymTotalDone >= gymCfg.totalTarget);
+
   const out = {
     ok: true,
     coins,
@@ -616,6 +764,33 @@ async function fetchFullState(sb, now = new Date(), { includePrizes = false } = 
     pokedexStats,
     vouchers,
     ledger: ledgerAll.slice(0, 40),
+    quests: {
+      stamps: questMeta.stamps,
+      rewardMode: questMeta.rewardMode,
+      totalApproved: questMeta.totalApproved,
+      items: questItems,
+    },
+    scratch: {
+      cards: scratchBal.cards,
+      buffs: scratchBal.buffs,
+      pityBonus: scratchBal.pityBonus,
+      unrevealed: unrevealedScratch,
+      history: scratchLogs.filter((l) => Boolean(l.revealed_at)).slice(0, 12),
+    },
+    gym: {
+      round: gymCfg.round,
+      prizeTitle: gymCfg.prizeTitle,
+      totalTarget: gymCfg.totalTarget,
+      mode: gymCfg.mode,
+      claimedRound: gymCfg.claimedRound,
+      claimedThisRound: gymCfg.claimedRound >= gymCfg.round,
+      hall: gymCfg.hall,
+      harryCount: gymHarryCount,
+      lunaCount: gymLunaCount,
+      totalDone: gymTotalDone,
+      unlocked: gymUnlocked,
+      logs: allGymLogs,
+    },
     brush: {
       todayHk: hk.dateStr,
       effectiveTodayHk,
@@ -638,6 +813,7 @@ async function fetchFullState(sb, now = new Date(), { includePrizes = false } = 
     serverTime: hk.iso,
   };
   if (includePrizes) out.prizes = allPrizes;
+  if (includeScratchPool) out.scratchPool = (!scratchPoolRes?.error && scratchPoolRes?.data) || [];
   return out;
 }
 
@@ -837,7 +1013,7 @@ exports.handler = async (event) => {
             .select("brush_date, morning_at, night_at, shielded_at")
             .eq("person", person)
             .gte("brush_date", `${monthPrefix}-01`)
-            .lte("brush_date", `${monthPrefix}-31`),
+            .lt("brush_date", nextMonthStart(monthPrefix)),
           sb
             .from("hr_app_settings")
             .select("value")
@@ -957,6 +1133,9 @@ exports.handler = async (event) => {
       if (!picked || picked.length !== 3) {
         return jsonRes(400, { ok: false, error: "有啲券已經用咗或搵唔到，請重新整理再揀 3 張！" });
       }
+      if (picked.some((v) => String(v.code || "").startsWith("GYM-"))) {
+        return jsonRes(400, { ok: false, error: "雙人做Gym成功特別大獎券係專屬紀念券，唔可以攞去合成呀 💞" });
+      }
       const srcRarity = picked[0].rarity;
       if (!["common", "rare", "epic"].includes(srcRarity)) {
         return jsonRes(400, { ok: false, error: "傳說大獎已經係最高級啦，唔使再合成呀 👑" });
@@ -1000,16 +1179,20 @@ exports.handler = async (event) => {
       const srcLabel = { common: "普通綠", rare: "稀有藍", epic: "史詩紫" }[srcRarity];
       const critHit = (srcRarity === "common" && chosen.rarity === "epic") || (srcRarity === "rare" && chosen.rarity === "legendary");
 
-      // Mark the 3 source vouchers as consumed by fusion
-      const { error: consumeErr } = await sb
+      // Mark the 3 source vouchers as consumed by fusion (atomic guard: must update all 3 rows!)
+      const { data: consumedRows, error: consumeErr } = await sb
         .from("hr_gacha_vouchers")
         .update({
           redeemed_at: now.toISOString(),
           redeemed_by: "♻️ 3合1進化合成",
         })
         .in("id", ids)
-        .is("redeemed_at", null);
+        .is("redeemed_at", null)
+        .select("id");
       if (consumeErr) throw consumeErr;
+      if (!consumedRows || consumedRows.length !== 3) {
+        return jsonRes(409, { ok: false, error: "有券剛剛已經被使用或合成咗，請重新整理再試！" });
+      }
 
       const { data: voucher, error: vErr } = await sb
         .from("hr_gacha_vouchers")
@@ -1068,11 +1251,28 @@ exports.handler = async (event) => {
       const highPool = (preState.prizes || []).filter(
         (p) => p.active && (p.rarity === "epic" || p.rarity === "legendary")
       );
+      const rarePlusPool = (preState.prizes || []).filter(
+        (p) => p.active && p.rarity !== "common"
+      );
+      const curScratchBal = {
+        cards: preState.scratch?.cards || 0,
+        buffs: [...(preState.scratch?.buffs || [])],
+        pityBonus: preState.scratch?.pityBonus || 0,
+      };
       let chosen = null;
       let pityTriggered = false;
+      let buffTriggered = false;
+      let balChanged = false;
+
       if (preState.pity && preState.pity.isGuaranteedNext && highPool.length > 0) {
         chosen = pickWeightedPrize(highPool);
         pityTriggered = true;
+      } else if (curScratchBal.buffs.includes("rare_plus") && rarePlusPool.length > 0) {
+        const bIdx = curScratchBal.buffs.indexOf("rare_plus");
+        curScratchBal.buffs.splice(bIdx, 1);
+        balChanged = true;
+        buffTriggered = true;
+        chosen = pickWeightedPrize(rarePlusPool);
       } else {
         chosen = pickWeightedPrize(preState.prizes);
       }
@@ -1080,8 +1280,18 @@ exports.handler = async (event) => {
       if (!chosen) {
         return jsonRes(400, { ok: false, error: "獎池暫時冇啟用中嘅獎品，先聯絡思思喺後台加獎呀！" });
       }
+      if ((chosen.rarity === "epic" || chosen.rarity === "legendary") && curScratchBal.pityBonus > 0) {
+        curScratchBal.pityBonus = 0;
+        balChanged = true;
+      }
+      if (balChanged) {
+        await upsertSetting(sb, "gacha_scratch_balance", curScratchBal);
+      }
 
       const code = makeVoucherCode(preState.brush.todayHk);
+      const finalNote = buffTriggered
+        ? (userNote ? `${userNote}｜⚡ 觸發刮刮卡升級 Buff！` : "⚡ 觸發刮刮卡升級 Buff！")
+        : userNote;
 
       const { error: coinErr } = await sb.from("hr_gacha_coin_ledger").insert({
         delta: -1,
@@ -1101,7 +1311,7 @@ exports.handler = async (event) => {
           emoji: chosen.emoji || "🎁",
           rarity: chosen.rarity || "common",
           description: chosen.description || "",
-          note: userNote,
+          note: finalNote,
           drawn_by: actor,
         })
         .select("*")
@@ -1119,7 +1329,7 @@ exports.handler = async (event) => {
       const state = await fetchFullState(sb, now);
       const dexMatch = (state.pokedex || []).find((d) => d.unlocked && d.title === voucher.title);
       const isNewPokedexEntry = Boolean(dexMatch && dexMatch.drawCount === 1);
-      return jsonRes(200, { ok: true, voucher, isNewPokedexEntry, dexNo: dexMatch?.dexNo || null, pityTriggered, state });
+      return jsonRes(200, { ok: true, voucher, isNewPokedexEntry, dexNo: dexMatch?.dexNo || null, pityTriggered, buffTriggered, state });
     }
 
     // -------------------------------------------------------------------------
@@ -1142,6 +1352,13 @@ exports.handler = async (event) => {
         return jsonRes(400, { ok: false, error: "獎池暫時冇啟用中嘅獎品，先聯絡思思喺後台加獎呀！" });
       }
       const highPool = activePrizes.filter((p) => p.rarity === "epic" || p.rarity === "legendary");
+      const rarePlusPool = activePrizes.filter((p) => p.rarity !== "common");
+      const curScratchBal = {
+        cards: preState.scratch?.cards || 0,
+        buffs: [...(preState.scratch?.buffs || [])],
+        pityBonus: preState.scratch?.pityBonus || 0,
+      };
+      let balChanged = false;
 
       // Track pre-existing titles so we know which ones are brand-new Pokédex discoveries!
       const knownTitles = new Set((preState.vouchers || []).map((v) => v.title));
@@ -1153,16 +1370,30 @@ exports.handler = async (event) => {
       for (let i = 0; i < 10; i++) {
         let chosen = null;
         let pityTriggered = false;
+        let buffTriggered = false;
 
         if (runningPity >= 9 && highPool.length > 0) {
           chosen = pickWeightedPrize(highPool);
           pityTriggered = true;
+        } else if (curScratchBal.buffs.includes("rare_plus") && rarePlusPool.length > 0) {
+          const bIdx = curScratchBal.buffs.indexOf("rare_plus");
+          curScratchBal.buffs.splice(bIdx, 1);
+          balChanged = true;
+          buffTriggered = true;
+          chosen = pickWeightedPrize(rarePlusPool);
         } else {
           chosen = pickWeightedPrize(activePrizes);
         }
 
-        if (chosen.rarity === "epic" || chosen.rarity === "legendary") runningPity = 0;
-        else runningPity += 1;
+        if (chosen.rarity === "epic" || chosen.rarity === "legendary") {
+          runningPity = 0;
+          if (curScratchBal.pityBonus > 0) {
+            curScratchBal.pityBonus = 0;
+            balChanged = true;
+          }
+        } else {
+          runningPity += 1;
+        }
 
         const isNewDex = !knownTitles.has(chosen.title);
         knownTitles.add(chosen.title);
@@ -1174,11 +1405,16 @@ exports.handler = async (event) => {
           emoji: chosen.emoji || "🎁",
           rarity: chosen.rarity || "common",
           description: chosen.description || "",
-          note: userNote,
+          note: buffTriggered
+            ? (userNote ? `${userNote}｜⚡ 觸發刮刮卡升級 Buff！` : "⚡ 觸發刮刮卡升級 Buff！")
+            : userNote,
           drawn_by: actor,
           _pityTriggered: pityTriggered,
           _isNewDex: isNewDex,
         });
+      }
+      if (balChanged) {
+        await upsertSetting(sb, "gacha_scratch_balance", curScratchBal);
       }
 
       const legCnt = planned.filter((x) => x.rarity === "legendary").length;
@@ -1350,33 +1586,43 @@ exports.handler = async (event) => {
       const redeemNote = String(pickCI(body, ["redeemNote", "redeem_note"]) || "").trim().slice(0, 120);
 
       const isRedeem = action === "redeem_voucher";
+      const { data: existingV, error: exErr } = await sb
+        .from("hr_gacha_vouchers")
+        .select("id, note, redeemed_at, redeemed_by")
+        .eq("id", id)
+        .maybeSingle();
+      if (exErr) throw exErr;
+      if (!existingV) return jsonRes(404, { ok: false, error: "搵唔到呢張兌換券" });
+      if (!isRedeem && existingV.redeemed_by === "♻️ 3合1進化合成") {
+        return jsonRes(400, { ok: false, error: "已用於 3 合 1 進化合成嘅券唔可以復原呀！" });
+      }
+      if (isRedeem && existingV.redeemed_at) {
+        const state = await fetchFullState(sb, now);
+        return jsonRes(200, { ok: true, voucher: existingV, message: "呢張兌換券已經蓋過章啦 ✓", state });
+      }
       const patch = {
         redeemed_at: isRedeem ? now.toISOString() : null,
         redeemed_by: isRedeem ? actor : null,
         stamp_style: isRedeem ? stampStyle : null,
       };
       if (isRedeem && redeemNote) {
-        const { data: existingV } = await sb.from("hr_gacha_vouchers").select("note").eq("id", id).maybeSingle();
-        const prevNote = String(existingV?.note || "").trim();
+        const prevNote = String(existingV.note || "").trim();
         patch.note = prevNote ? `${prevNote}｜💌 兌換要求：${redeemNote}` : `💌 兌換要求：${redeemNote}`;
       }
-      let { data: voucher, error } = await sb
-        .from("hr_gacha_vouchers")
-        .update(patch)
-        .eq("id", id)
-        .select("*")
-        .single();
+      let qUpd = sb.from("hr_gacha_vouchers").update(patch).eq("id", id);
+      if (isRedeem) qUpd = qUpd.is("redeemed_at", null);
+      let { data: voucher, error } = await qUpd.select("*").maybeSingle();
       // Graceful fallback if stamp_style column hasn't been migrated yet
       if (error && String(error.message || "").includes("stamp_style")) {
         delete patch.stamp_style;
-        ({ data: voucher, error } = await sb
-          .from("hr_gacha_vouchers")
-          .update(patch)
-          .eq("id", id)
-          .select("*")
-          .single());
+        let qUpd2 = sb.from("hr_gacha_vouchers").update(patch).eq("id", id);
+        if (isRedeem) qUpd2 = qUpd2.is("redeemed_at", null);
+        ({ data: voucher, error } = await qUpd2.select("*").maybeSingle());
       }
       if (error) throw error;
+      if (isRedeem && !voucher) {
+        return jsonRes(409, { ok: false, error: "呢張券剛剛已經兌換咗啦，請重新整理！" });
+      }
 
       if (isRedeem && voucher) {
         await sendGentlePush(
@@ -1397,6 +1643,431 @@ exports.handler = async (event) => {
       });
     }
 
+    // -------------------------------------------------------------------------
+    // 6. 思思特別懸賞：俊俊交功課 & 集滿 3 印領取獎勵（🥚 扭蛋 或 🃏 刮刮卡）
+    // -------------------------------------------------------------------------
+    if (action === "submit_quest") {
+      const id = Number(pickCI(body, ["id", "questId"]));
+      if (!Number.isFinite(id)) return jsonRes(400, { ok: false, error: "無效懸賞編號" });
+      const actor = String(pickCI(body, ["actor"]) || "俊俊").trim().slice(0, 24) || "俊俊";
+      const note = String(pickCI(body, ["note", "submissionNote"]) || "").trim().slice(0, 220);
+
+      const { data: q, error: qErr } = await sb.from("hr_gacha_quests").select("*").eq("id", id).maybeSingle();
+      if (qErr) throw qErr;
+      if (!q) return jsonRes(404, { ok: false, error: "搵唔到呢個特別懸賞" });
+      if (!["open", "rejected"].includes(q.status)) {
+        return jsonRes(400, { ok: false, error: "呢個懸賞目前唔係待完成狀態呀！" });
+      }
+      if (q.expires_at && Date.parse(q.expires_at) <= now.getTime()) {
+        await sb.from("hr_gacha_quests").update({ status: "expired" }).eq("id", id);
+        return jsonRes(400, { ok: false, error: "呢個限時懸賞已經過咗截止時間啦 ⏳" });
+      }
+
+      const { error: uErr } = await sb
+        .from("hr_gacha_quests")
+        .update({
+          status: "submitted",
+          submission_note: note || "已完成任務，請思思驗收！",
+          submitted_at: now.toISOString(),
+        })
+        .eq("id", id);
+      if (uErr) throw uErr;
+
+      await sendGentlePush(
+        sb,
+        `🎯 ${actor} 交咗特別懸賞功課！`,
+        `「${q.emoji} ${q.title}」— ${note || "快去思思後台驗收啦！"}`,
+        "/admin.html",
+        "思思"
+      );
+
+      const state = await fetchFullState(sb, now);
+      return jsonRes(200, { ok: true, message: "📨 已交功課並推播通知思思驗收！", state });
+    }
+
+    if (action === "claim_quest_reward") {
+      const actor = String(pickCI(body, ["actor"]) || "俊俊").trim().slice(0, 24) || "俊俊";
+      const reqChoice = String(pickCI(body, ["choice"]) || "egg").trim().toLowerCase();
+      const { data: qmRow, error: qmErr } = await sb.from("hr_app_settings").select("value").eq("key", "gacha_quest_meta").maybeSingle();
+      if (qmErr) throw qmErr;
+      const meta = parseQuestMeta(qmRow?.value);
+      if (meta.stamps < 3) {
+        return jsonRes(400, { ok: false, error: `目前集咗 ${meta.stamps}/3 個懸賞印章，仲差 ${3 - meta.stamps} 個先可以領獎呀！` });
+      }
+
+      const finalChoice = meta.rewardMode === "egg"
+        ? "egg"
+        : meta.rewardMode === "scratch"
+        ? "scratch"
+        : (reqChoice === "scratch" ? "scratch" : "egg");
+
+      meta.stamps = Math.max(0, meta.stamps - 3);
+      await upsertSetting(sb, "gacha_quest_meta", meta);
+
+      let msg = "";
+      if (finalChoice === "scratch") {
+        const { data: sbRow, error: sbErr } = await sb.from("hr_app_settings").select("value").eq("key", "gacha_scratch_balance").maybeSingle();
+        if (sbErr) throw sbErr;
+        const bal = parseScratchBalance(sbRow?.value);
+        bal.cards += 1;
+        await upsertSetting(sb, "gacha_scratch_balance", bal);
+        msg = "🃏 集滿 3 個懸賞！已領取 +1 張幸運刮刮卡！";
+      } else {
+        const { error: cErr } = await sb.from("hr_gacha_coin_ledger").insert({
+          delta: 1,
+          reason: "🎯 集滿 3 個思思特別懸賞獎勵！",
+          source_type: "bonus",
+          source_ref: `quest_3_${now.getTime()}`,
+          actor,
+        });
+        if (cErr) throw cErr;
+        msg = "🥚 集滿 3 個懸賞！已領取 +1 粒扭蛋！";
+      }
+
+      await sendGentlePush(
+        sb,
+        `🎁 ${actor} 集滿 3 個特別懸賞領獎啦！`,
+        msg,
+        "/gacha.html?tab=gacha",
+        "思思"
+      );
+
+      const state = await fetchFullState(sb, now);
+      return jsonRes(200, { ok: true, choice: finalChoice, message: msg, state });
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. 思思幸運刮刮卡：抽卡防吞卡（先落庫再刮）& 揭曉完成
+    // -------------------------------------------------------------------------
+    if (action === "draw_scratch") {
+      const actor = String(pickCI(body, ["actor"]) || "俊俊").trim().slice(0, 24) || "俊俊";
+
+      // Anti-card-loss: if an unrevealed scratch card exists, resume it without charging again!
+      const { data: existingUnrev } = await sb
+        .from("hr_gacha_scratch_logs")
+        .select("*")
+        .is("revealed_at", null)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (existingUnrev) {
+        const state = await fetchFullState(sb, now);
+        return jsonRes(200, { ok: true, resumed: true, log: existingUnrev, state });
+      }
+
+      const preState = await fetchFullState(sb, now, { includePrizes: true, includeScratchPool: true });
+      const bal = {
+        cards: preState.scratch?.cards || 0,
+        buffs: [...(preState.scratch?.buffs || [])],
+        pityBonus: preState.scratch?.pityBonus || 0,
+      };
+      if (bal.cards < 1) {
+        return jsonRes(400, { ok: false, error: "目前未有刮刮卡呀～完成 3 個思思特別懸賞就可以換取！" });
+      }
+
+      const activeGachaHigh = (preState.prizes || []).filter((p) => p.active && (p.rarity === "epic" || p.rarity === "legendary"));
+      let activePool = (preState.scratchPool || []).filter((p) => p.active);
+      if (!activeGachaHigh.length) {
+        activePool = activePool.filter((p) => p.reward_type !== "mystery_high");
+      }
+      if (!activePool.length) {
+        return jsonRes(400, { ok: false, error: "刮刮卡內容庫暫時未有啟用獎項，先聯絡思思喺後台加返！" });
+      }
+      const chosen = pickWeightedPrize(activePool);
+
+      let rewardTitle = String(chosen.title || "神秘驚喜").slice(0, 80);
+      let rewardEmoji = chosen.emoji || "🎁";
+      let rewardDesc = chosen.description || "";
+      let effectiveType = chosen.reward_type;
+      let effectiveVal = Number(chosen.reward_value) || 0;
+      let pickedHighPrize = null;
+
+      if (effectiveType === "mystery_high") {
+        const epicPool = activeGachaHigh.filter((p) => p.rarity === "epic");
+        const legPool = activeGachaHigh.filter((p) => p.rarity === "legendary");
+        const hitGold = crypto.randomInt(0, 100) < 15;
+        let tPool = hitGold ? legPool : epicPool;
+        if (!tPool.length) tPool = hitGold ? epicPool : legPool;
+        pickedHighPrize = tPool.length ? pickWeightedPrize(tPool) : null;
+        if (pickedHighPrize) {
+          rewardTitle = `${pickedHighPrize.rarity === "legendary" ? "👑 " : "🟣 "}${pickedHighPrize.title}`.slice(0, 80);
+          rewardEmoji = pickedHighPrize.emoji || "👑";
+          rewardDesc = "神秘高階盲盒開出！已放入 🎟️ 兌換券包！";
+        } else {
+          effectiveType = "egg";
+          effectiveVal = 2;
+          rewardTitle = "幸運補發 +2 粒 🥚 扭蛋";
+          rewardEmoji = "🥚";
+          rewardDesc = "神秘盲盒化作 +2 粒扭蛋直接入帳！";
+        }
+      }
+
+      // Acquire atomic single-unrevealed lock FIRST via partial unique index (prevents double-click race!)
+      const { data: logRow, error: lErr } = await sb
+        .from("hr_gacha_scratch_logs")
+        .insert({
+          pool_id: chosen.id,
+          emoji: rewardEmoji,
+          title: rewardTitle,
+          description: rewardDesc,
+          reward_type: effectiveType,
+          reward_value: effectiveVal,
+          voucher_id: null,
+          revealed_at: null,
+          actor,
+        })
+        .select("*")
+        .single();
+      if (lErr) {
+        if (lErr.code === "23505") {
+          const { data: concurrentUnrev } = await sb
+            .from("hr_gacha_scratch_logs")
+            .select("*")
+            .is("revealed_at", null)
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          const state = await fetchFullState(sb, now);
+          return jsonRes(200, { ok: true, resumed: true, log: concurrentUnrev, state });
+        }
+        throw lErr;
+      }
+
+      bal.cards -= 1;
+      let createdVoucherId = null;
+
+      if (effectiveType === "buff_rare_plus") {
+        bal.buffs.push("rare_plus");
+      } else if (effectiveType === "buff_pity_2") {
+        bal.pityBonus = Math.min(9, bal.pityBonus + Math.max(1, effectiveVal || 2));
+      } else if (effectiveType === "voucher") {
+        const code = makeVoucherCode(preState.brush.todayHk, "SCR");
+        const { data: vRow, error: vErr } = await sb
+          .from("hr_gacha_vouchers")
+          .insert({
+            code,
+            prize_id: null,
+            title: rewardTitle,
+            emoji: rewardEmoji,
+            rarity: "rare",
+            description: rewardDesc || "思思幸運刮刮卡專屬小券！",
+            note: "🃏 思思幸運刮刮卡刮中！",
+            drawn_by: actor,
+          })
+          .select("*")
+          .single();
+        if (vErr) throw vErr;
+        createdVoucherId = vRow.id;
+      } else if (effectiveType === "mystery_high" && pickedHighPrize) {
+        const code = makeVoucherCode(preState.brush.todayHk, "SCR");
+        const { data: vRow, error: vErr } = await sb
+          .from("hr_gacha_vouchers")
+          .insert({
+            code,
+            prize_id: pickedHighPrize.id,
+            title: pickedHighPrize.title,
+            emoji: pickedHighPrize.emoji || "👑",
+            rarity: pickedHighPrize.rarity || "epic",
+            description: pickedHighPrize.description || "",
+            note: "👑 刮刮卡神秘高階盲盒開出！",
+            drawn_by: actor,
+          })
+          .select("*")
+          .single();
+        if (vErr) throw vErr;
+        createdVoucherId = vRow.id;
+      } else if (effectiveType === "egg") {
+        const addEggs = clampInt(effectiveVal, 1, 10, 1);
+        const { error: cErr } = await sb.from("hr_gacha_coin_ledger").insert({
+          delta: addEggs,
+          reason: `🃏 刮刮卡刮中「${rewardEmoji} ${rewardTitle}」`,
+          source_type: "bonus",
+          source_ref: `scratch_${logRow.id}`,
+          actor,
+        });
+        if (cErr) throw cErr;
+      }
+
+      if (createdVoucherId) {
+        await sb.from("hr_gacha_scratch_logs").update({ voucher_id: createdVoucherId }).eq("id", logRow.id);
+        logRow.voucher_id = createdVoucherId;
+      }
+
+      await upsertSetting(sb, "gacha_scratch_balance", bal);
+
+      const state = await fetchFullState(sb, now);
+      return jsonRes(200, { ok: true, resumed: false, log: logRow, state });
+    }
+
+    if (action === "reveal_scratch") {
+      const id = Number(pickCI(body, ["id", "logId"]));
+      if (!Number.isFinite(id)) return jsonRes(400, { ok: false, error: "無效刮刮卡紀錄編號" });
+      const actor = String(pickCI(body, ["actor"]) || "俊俊").trim().slice(0, 24) || "俊俊";
+
+      const { data: updated, error: uErr } = await sb
+        .from("hr_gacha_scratch_logs")
+        .update({ revealed_at: now.toISOString() })
+        .eq("id", id)
+        .is("revealed_at", null)
+        .select("*")
+        .maybeSingle();
+      if (uErr) throw uErr;
+
+      if (updated) {
+        await sendGentlePush(
+          sb,
+          `🃏 ${actor} 刮開咗幸運刮刮卡！`,
+          `刮中「${updated.emoji} ${updated.title}」！`,
+          "/gacha.html?tab=gacha",
+          "思思"
+        );
+      }
+
+      const state = await fetchFullState(sb, now);
+      return jsonRes(200, { ok: true, log: updated, state });
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. 雙人做 Gym 打卡（支援補打過去日期＋雙向互相鼓勵推播＋撤銷＋領取特別大獎）
+    // -------------------------------------------------------------------------
+    if (action === "gym_checkin") {
+      const person = normalizePerson(pickCI(body, ["person", "who"]) || "俊俊");
+      const hk = getHkNow(now);
+      const rawDate = String(pickCI(body, ["date", "gymDate", "gym_date"]) || "").trim();
+      const gymDate = isValidDateStr(rawDate) ? rawDate : hk.dateStr;
+      if (diffDays(gymDate, hk.dateStr) < 0) {
+        return jsonRes(400, { ok: false, error: "唔可以預先打未來日子嘅 Gym 卡呀 😜" });
+      }
+      const workout = String(pickCI(body, ["workout"]) || "🏋️ 重訓").trim().slice(0, 40) || "🏋️ 重訓";
+      const note = String(pickCI(body, ["note"]) || "").trim().slice(0, 140);
+
+      const { data: gRow } = await sb.from("hr_app_settings").select("value").eq("key", "gacha_gym_state").maybeSingle();
+      const gymCfg = parseGymState(gRow?.value);
+
+      const { error: insErr } = await sb.from("hr_gym_logs").insert({
+        round_no: gymCfg.round,
+        person,
+        gym_date: gymDate,
+        workout,
+        note,
+      });
+      if (insErr) throw insErr;
+
+      const state = await fetchFullState(sb, now);
+      const g = state.gym;
+      const half = Math.max(1, Math.floor(g.totalTarget / 2));
+      const partner = person === "俊俊" ? "思思" : "俊俊";
+      const pushTarget = person === "俊俊" ? "思思" : "Harry";
+      const myCnt = person === "俊俊" ? g.harryCount : g.lunaCount;
+
+      if (g.unlocked && !g.claimedThisRound) {
+        await sendGentlePush(
+          sb,
+          "🏆 雙人做Gym成功特別大獎已解鎖！！",
+          `${person} 補上最後一格（合共 ${g.totalDone}/${g.totalTarget} 次）！快去領取「${g.prizeTitle}」！`,
+          "/gacha.html?tab=gym"
+        );
+      } else {
+        await sendGentlePush(
+          sb,
+          `🏋️ ${person} 今日做咗 Gym 啦！`,
+          `${workout}${note ? "（" + note + "）" : ""} — ${person} 已達 ${myCnt}/${half} 次，${partner} 一齊向「${g.prizeTitle}」進發 💪`,
+          "/gacha.html?tab=gym",
+          pushTarget
+        );
+      }
+
+      return jsonRes(200, {
+        ok: true,
+        message: g.unlocked && !g.claimedThisRound
+          ? `🎊 達標！雙人做Gym成功特別大獎「${g.prizeTitle}」已解鎖！`
+          : `🏋️ ${person} ${gymDate === hk.dateStr ? "今日" : gymDate.slice(5)}做 Gym +1！`,
+        state,
+      });
+    }
+
+    if (action === "gym_undo") {
+      const id = Number(pickCI(body, ["id"]));
+      if (!Number.isFinite(id)) return jsonRes(400, { ok: false, error: "無效紀錄編號" });
+      const [{ data: logRow, error: lrErr }, { data: gRow, error: grErr }] = await Promise.all([
+        sb.from("hr_gym_logs").select("id, round_no").eq("id", id).maybeSingle(),
+        sb.from("hr_app_settings").select("value").eq("key", "gacha_gym_state").maybeSingle(),
+      ]);
+      if (lrErr) throw lrErr;
+      if (grErr) throw grErr;
+      if (!logRow) return jsonRes(404, { ok: false, error: "搵唔到呢筆做 Gym 紀錄" });
+      const gymCfg = parseGymState(gRow?.value);
+      if (Number(logRow.round_no) <= gymCfg.claimedRound) {
+        return jsonRes(400, { ok: false, error: "呢一輪已經領取咗大獎，歷史做 Gym 紀錄唔可以撤銷呀！" });
+      }
+      const { error: delErr } = await sb.from("hr_gym_logs").delete().eq("id", id);
+      if (delErr) throw delErr;
+      const state = await fetchFullState(sb, now);
+      return jsonRes(200, { ok: true, message: "已撤銷該次做 Gym 紀錄", state });
+    }
+
+    if (action === "gym_claim_prize") {
+      const actor = String(pickCI(body, ["actor"]) || "俊俊").trim().slice(0, 24) || "俊俊";
+      const preState = await fetchFullState(sb, now);
+      const g = preState.gym;
+      if (!g.unlocked) {
+        return jsonRes(400, { ok: false, error: "仲未推到中間 🏆 大獎呀，一齊加把勁做 Gym！" });
+      }
+      if (g.claimedThisRound) {
+        return jsonRes(400, { ok: false, error: "今輪嘅雙人做Gym成功特別大獎已經領取咗啦！" });
+      }
+
+      // Deterministic unique code per round prevents concurrent double-claiming via DB unique constraint!
+      const code = `GYM-R${g.round}`;
+      const { data: voucher, error: vErr } = await sb
+        .from("hr_gacha_vouchers")
+        .insert({
+          code,
+          prize_id: null,
+          title: g.prizeTitle,
+          emoji: "🏆",
+          rarity: "legendary",
+          description: "💞 雙人做Gym成功特別大獎！兩個人一齊努力達成目標！",
+          note: `🏋️ 第 ${g.round} 輪雙人做Gym成功特別大獎（俊俊 ${g.harryCount} 次 × 思思 ${g.lunaCount} 次）`,
+          drawn_by: actor,
+        })
+        .select("*")
+        .single();
+      if (vErr) {
+        if (vErr.code === "23505") {
+          return jsonRes(409, { ok: false, error: "今輪嘅雙人做Gym成功特別大獎已經領取咗啦！" });
+        }
+        throw vErr;
+      }
+
+      const { data: gRow, error: gErr } = await sb.from("hr_app_settings").select("value").eq("key", "gacha_gym_state").maybeSingle();
+      if (gErr) throw gErr;
+      const gymCfg = parseGymState(gRow?.value);
+      gymCfg.claimedRound = gymCfg.round;
+      gymCfg.hall = [
+        {
+          round: gymCfg.round,
+          prizeTitle: gymCfg.prizeTitle,
+          harryCount: g.harryCount,
+          lunaCount: g.lunaCount,
+          claimedAt: preState.brush.todayHk,
+          voucherCode: code,
+        },
+        ...(gymCfg.hall || []),
+      ].slice(0, 30);
+      await upsertSetting(sb, "gacha_gym_state", gymCfg);
+
+      await sendGentlePush(
+        sb,
+        "🏆 已領取雙人做Gym成功特別大獎！",
+        `「${g.prizeTitle}」(${code}) 已放入電子兌換券包！慶功啦 🎉`,
+        "/gacha.html?tab=vouchers"
+      );
+
+      const state = await fetchFullState(sb, now);
+      return jsonRes(200, { ok: true, voucher, message: `🏆 已領取雙人做Gym成功特別大獎「${g.prizeTitle}」！`, state });
+    }
+
     return jsonRes(400, { ok: false, error: `未知操作：${action || "(空)"}` });
   } catch (err) {
     console.error("gacha-api error:", err);
@@ -1412,12 +2083,17 @@ exports._internals = {
   getHkNow,
   addDays,
   diffDays,
+  nextMonthStart,
   normalizePerson,
   resolveBrushTarget,
   computeBrushStats,
   pickWeightedPrize,
   fetchFullState,
   sendGentlePush,
+  parseQuestMeta,
+  parseScratchBalance,
+  parseGymState,
+  upsertSetting,
   DEFAULT_BRUSH_TIERS,
   normalizeBrushTiers,
   getBrushTierForPct,

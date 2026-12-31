@@ -15,56 +15,111 @@
     color: #1a1a1a;
     display: flex;
     justify-content: center;
-    padding: 24px 16px 64px;
+    padding: 20px 14px 68px;
   }
-  .wrap { max-width: 560px; width: 100%; }
-  h1 { font-size: 20px; text-align: center; margin: 0 0 16px; }
+  .wrap { max-width: 600px; width: 100%; }
+  .top-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 8px; }
+  h1 { font-size: 19px; margin: 0; }
+  .back-link { font-size: 13px; text-decoration: none; color: #E85D75; font-weight: 700; }
+
   .card {
     background: #fff;
-    border: 1px solid #eee;
+    border: 1px solid #ececec;
     border-radius: 16px;
-    padding: 18px;
-    margin-bottom: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
   }
-  .card-title { font-size: 15.5px; font-weight: 700; margin: 0 0 10px; }
-  label { display: block; font-size: 13px; color: #888; margin: 12px 0 6px; }
-  input, select {
+  .card-title { font-size: 15.5px; font-weight: 800; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  label { display: block; font-size: 12.5px; color: #777; margin: 10px 0 5px; font-weight: 600; }
+  input, select, textarea {
     width: 100%;
-    padding: 11px 12px;
+    padding: 10px 12px;
     border-radius: 10px;
     border: 1px solid #ddd;
-    font-size: 15px;
+    font-size: 14.5px;
     font-family: inherit;
     background: #fff;
     color: inherit;
   }
   button {
     width: 100%;
-    padding: 13px;
+    padding: 12px;
     border-radius: 12px;
     border: none;
-    font-size: 15.5px;
-    font-weight: 600;
+    font-size: 14.5px;
+    font-weight: 700;
     cursor: pointer;
-    margin-top: 14px;
+    margin-top: 12px;
     background: #E85D75;
     color: #fff;
+    font-family: inherit;
   }
   button:disabled { background: #ddd; color: #999; cursor: not-allowed; }
   button.secondary { background: #f0f0f0; color: #333; margin-top: 10px; }
+  button.mint { background: #249F92; color: #fff; }
+  button.lavender { background: #7C5CFA; color: #fff; }
+
   .status {
-    font-size: 14px;
+    font-size: 13.5px;
     padding: 10px 14px;
     border-radius: 10px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     display: none;
+    font-weight: 600;
   }
   .status.show { display: block; }
   .status.ok { background: #e6f7ed; color: #0a7a3d; }
   .status.err { background: #fdecea; color: #c0392b; }
-  .hint { font-size: 12.5px; color: #888; margin-top: 6px; line-height: 1.5; }
+  .hint { font-size: 12.5px; color: #777; margin-top: 4px; line-height: 1.5; }
   .pw-row { display: flex; gap: 8px; }
-  .pw-row button { width: auto; margin: 0; padding: 0 18px; font-size: 15px; white-space: nowrap; flex: none; }
+  .pw-row button { width: auto; margin: 0; padding: 0 18px; font-size: 14.5px; white-space: nowrap; flex: none; }
+
+  /* 4-Tab Bar */
+  .admin-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+    position: sticky;
+    top: 8px;
+    z-index: 20;
+    background: rgba(250,250,250,0.92);
+    backdrop-filter: blur(10px);
+    padding: 6px;
+    border-radius: 14px;
+    border: 1px solid #eaeaea;
+  }
+  .atab-btn {
+    margin: 0;
+    padding: 9px 4px;
+    border-radius: 10px;
+    background: transparent;
+    color: #666;
+    font-size: 12.5px;
+    font-weight: 800;
+    position: relative;
+    line-height: 1.2;
+  }
+  .atab-btn.active { background: #E85D75; color: #fff; }
+  .tab-badge {
+    margin-left: 3px;
+    min-width: 16px;
+    height: 16px;
+    border-radius: 99px;
+    background: #F5A623;
+    color: #2B1A00;
+    font-size: 10px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    vertical-align: middle;
+  }
+  .section-div { border-top: 1px solid #eee; margin-top: 14px; padding-top: 14px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
   .check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: inherit; margin: 0 0 10px; }
   .check input { width: auto; }
   [hidden] { display: none !important; }
@@ -77,8 +132,8 @@
   .food-item:last-child { border-bottom: none; }
   .food-item .fe { font-size: 24px; width: 32px; text-align: center; flex: none; }
   .food-item .fm { flex: 1; min-width: 0; }
-  .food-item .fn { font-weight: 600; font-size: 15px; }
-  .food-item .meta { font-size: 12.5px; color: #888; margin-top: 2px; }
+  .food-item .fn { font-weight: 700; font-size: 14.5px; }
+  .food-item .meta { font-size: 12.5px; color: #777; margin-top: 2px; }
 
   .row-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .row-actions button {
@@ -86,33 +141,78 @@
     margin: 0;
     padding: 6px 11px;
     font-size: 12.5px;
-    font-weight: 500;
+    font-weight: 600;
     border-radius: 8px;
     background: #f0f0f0;
     color: #333;
   }
+  .row-actions button.approve { background: #249F92; color: #fff; }
   .row-actions button.del { background: transparent; color: #c0392b; border: 1px solid #f0c4be; }
 
-  .empty { font-size: 14px; color: #999; text-align: center; padding: 14px 0; }
-  .editing-banner { background: #fff4e5; color: #a15c00; border-radius: 10px; padding: 10px 14px; font-size: 14px; margin-bottom: 10px; }
+  .tpl-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 6px; }
+  .tpl-chip {
+    width: auto;
+    margin: 0;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 99px;
+    background: #FFF0F3;
+    color: #CC3E58;
+    border: 1px solid #F7C2CE;
+  }
+
+  .pending-box {
+    border: 1.5px solid #F5A623;
+    background: #FFFBF0;
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .stat-cell {
+    background: #f6f8f7;
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .stat-cell b { display: block; font-size: 17px; }
+  .stat-cell span { font-size: 11.5px; color: #777; }
+
+  .empty { font-size: 13.5px; color: #888; text-align: center; padding: 14px 0; }
+  .editing-banner { background: #fff4e5; color: #a15c00; border-radius: 10px; padding: 10px 14px; font-size: 13.5px; margin-bottom: 10px; }
   .btn-row { display: flex; gap: 8px; }
-  .btn-row button { margin-top: 14px; }
+  .btn-row button { margin-top: 12px; }
   .btn-row button.secondary { flex: 0 0 36%; }
 
   @media (prefers-color-scheme: dark) {
     body { background: #121212; color: #f0f0f0; }
     .card { background: #1e1e1e; border-color: #333; }
-    input, select { background: #2a2a2a; color: #f0f0f0; border-color: #444; }
+    .admin-tabs { background: rgba(24,24,24,0.94); border-color: #333; }
+    .atab-btn { color: #aaa; }
+    input, select, textarea { background: #2a2a2a; color: #f0f0f0; border-color: #444; }
     button.secondary, .row-actions button { background: #2e2e2e; color: #ddd; }
     .row-actions button.del { background: transparent; color: #f08a7e; border-color: #5a2a25; }
     .food-item { border-color: #333; }
+    .section-div { border-top-color: #333; }
     .editing-banner { background: #3a2a10; color: #f5c16c; }
+    .pending-box { background: #2b2314; border-color: #b7791f; }
+    .stat-cell { background: #252525; }
+    .tpl-chip { background: #351d24; color: #ffb1bf; border-color: #6b3040; }
   }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>🌸 思思後台（俊俊獎勵管理）</h1>
+  <div class="top-head">
+    <h1>🌸 思思後台（俊俊獎勵管理）</h1>
+    <a class="back-link" href="/gacha.html">← 返回獎勵站</a>
+  </div>
   <div id="status" class="status"></div>
 
   <div class="card">
@@ -123,72 +223,236 @@
     </div>
   </div>
 
-  <div class="card">
-    <div class="card-title">🥚 思思愛心送扭蛋幣（自動推播俾俊俊）</div>
-    <div class="f-row">
-      <div style="flex:0 0 110px;">
-        <label style="margin-top:0">送幾粒</label>
-        <select id="gGiftDelta">
-          <option value="1">+1 粒</option>
-          <option value="2">+2 粒</option>
-          <option value="3">+3 粒</option>
-          <option value="5">+5 粒</option>
-        </select>
-      </div>
-      <div>
-        <label style="margin-top:0">送幣原因／鼓勵說話</label>
-        <input id="gGiftReason" type="text" placeholder="例如：俊俊今日返工辛苦啦，思思加碼！" />
-      </div>
-    </div>
-    <button id="gGiftBtn">🎁 送出扭蛋幣並通知俊俊</button>
+  <!-- 4 Clean Top Tabs -->
+  <div class="admin-tabs" id="adminTabs">
+    <button class="atab-btn active" data-atab="prizes">🥚 扭蛋獎池</button>
+    <button class="atab-btn" data-atab="quests">🎯 特別懸賞 <span class="tab-badge" id="qTabBadge" hidden>0</span></button>
+    <button class="atab-btn" data-atab="scratch">🃏 刮刮卡</button>
+    <button class="atab-btn" data-atab="gym">🏋️ 做 Gym</button>
   </div>
 
-  <div class="card">
-    <div class="card-title">🛡️ 俊俊刷牙保護盾管理（返還／加贈／重置）</div>
-    <div class="hint" style="margin-top:0;margin-bottom:10px;">萬一測試誤撳或者系統問題扣咗保護盾，可以喺度幫俊俊即刻返還 +1 個額度，或者清除本月保護盾標記！</div>
-    <div id="gShieldPanel" class="empty">打密碼撳「開啟」就會見到</div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">🎁 扭蛋獎池管理（僅思思可見＆修改）</div>
-    <div class="hint" style="margin-top:0;margin-bottom:8px;">
-      撳 🟢 / 🔵 / 🟣 / 👑 一鍵切換稀有度，撳 ⬆️ / ⬇️ 改獎池及圖鑑順序，或者撳「✏️ 編輯」修改獎品內容！
-    </div>
-    <label class="check">
-      <input id="gAutoWeight" type="checkbox" checked />
-      切換稀有度時自動套用預設權重（🟢16 / 🔵10 / 🟣6 / 👑3）
-    </label>
-
-    <div id="gPrizeList" class="empty">打密碼撳「開啟」就會見到獎池 ✨</div>
-
-    <div style="border-top:1px solid #eee;margin-top:14px;padding-top:14px;">
-      <div id="gPrizeEditBanner" class="editing-banner" hidden></div>
-      <div id="gPrizeFormHeading" style="font-weight:700;font-size:14.5px;margin-bottom:6px;">➕ 新增獎品</div>
+  <!-- ==================== TAB 1: 🥚 扭蛋獎池、送蛋、保護盾 ==================== -->
+  <div id="atab-prizes" class="tab-panel active">
+    <div class="card">
+      <div class="card-title">🥚 思思愛心送扭蛋（自動推播俾俊俊）</div>
       <div class="f-row">
-        <input id="gNewEmoji" class="f-emoji-in" type="text" value="🎁" />
-        <input id="gNewTitle" type="text" placeholder="獎品名稱" />
-      </div>
-      <div class="f-row">
-        <div>
-          <label>稀有度</label>
-          <select id="gNewRarity">
-            <option value="common">🟢 普通（綠）</option>
-            <option value="rare">🔵 稀有（藍）</option>
-            <option value="epic">🟣 史詩（紫）</option>
-            <option value="legendary">👑 傳說（金）</option>
+        <div style="flex:0 0 110px;">
+          <label style="margin-top:0">送幾粒</label>
+          <select id="gGiftDelta">
+            <option value="1">+1 粒 🥚</option>
+            <option value="2">+2 粒 🥚</option>
+            <option value="3">+3 粒 🥚</option>
+            <option value="5">+5 粒 🥚</option>
           </select>
         </div>
         <div>
-          <label>權重（越大越易中）</label>
-          <input id="gNewWeight" type="number" min="1" max="100" value="16" />
+          <label style="margin-top:0">鼓勵說話</label>
+          <input id="gGiftReason" type="text" placeholder="例如：俊俊今日返工辛苦啦，思思加碼！" />
         </div>
       </div>
-      <label>說明（可選）</label>
-      <input id="gNewDesc" type="text" placeholder="兌換細節或者想同俊俊講嘅說話～" />
-      <div class="btn-row">
-        <button id="gAddPrizeBtn">➕ 加入扭蛋獎池</button>
-        <button id="gCancelEditPrizeBtn" type="button" class="secondary" hidden>取消編輯</button>
+      <button id="gGiftBtn">🥚 送出扭蛋並通知俊俊</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🛡️ 俊俊刷牙保護盾管理</div>
+      <div id="gShieldPanel" class="empty">打密碼撳「開啟」就會見到</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎁 扭蛋獎池管理</div>
+      <label class="check">
+        <input id="gAutoWeight" type="checkbox" checked />
+        切換稀有度時自動套用預設權重（🟢16 / 🔵10 / 🟣6 / 👑3）
+      </label>
+
+      <div id="gPrizeList" class="empty">打密碼撳「開啟」就會見到獎池 ✨</div>
+
+      <div class="section-div">
+        <div id="gPrizeEditBanner" class="editing-banner" hidden></div>
+        <div id="gPrizeFormHeading" style="font-weight:800;font-size:14.5px;margin-bottom:6px;">➕ 新增獎品</div>
+        <div class="f-row">
+          <input id="gNewEmoji" class="f-emoji-in" type="text" value="🎁" />
+          <input id="gNewTitle" type="text" placeholder="獎品名稱" />
+        </div>
+        <div class="f-row">
+          <div>
+            <label>稀有度</label>
+            <select id="gNewRarity">
+              <option value="common">🟢 普通（綠）</option>
+              <option value="rare">🔵 稀有（藍）</option>
+              <option value="epic">🟣 史詩（紫）</option>
+              <option value="legendary">👑 傳說（金）</option>
+            </select>
+          </div>
+          <div>
+            <label>權重（越大越易中）</label>
+            <input id="gNewWeight" type="number" min="1" max="100" value="16" />
+          </div>
+        </div>
+        <label>說明（可選）</label>
+        <input id="gNewDesc" type="text" placeholder="兌換細節或者想同俊俊講嘅說話～" />
+        <div class="btn-row">
+          <button id="gAddPrizeBtn">➕ 加入扭蛋獎池</button>
+          <button id="gCancelEditPrizeBtn" type="button" class="secondary" hidden>取消編輯</button>
+        </div>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 2: 🎯 思思特別懸賞（發布＋驗收＋3換1） ==================== -->
+  <div id="atab-quests" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>📋 待思思驗收功課</span>
+        <span id="qStampMeta" style="font-size:12.5px;font-weight:700;color:#888;">集點 0/3</span>
+      </div>
+      <div id="qPendingList" class="empty">打密碼撳「開啟」就會見到</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🌟 發布新特別懸賞（彈出 Pop-up + 推播）</div>
+      <div class="hint" style="margin-top:0;">一鍵套用快捷範本，或者直接自己打：</div>
+      <div class="tpl-chips" id="qTplChips">
+        <button type="button" class="tpl-chip" data-tpl='{"e":"📸","t":"做完 Gym 影張靚仔自拍俾思思睇","d":"順便報下今日操咗邊個部位！","h":24}'>📸 Gym 完自拍</button>
+        <button type="button" class="tpl-chip" data-tpl='{"e":"🌙","t":"今晚 12:30 前乖乖上床瞓覺","d":"放低手機早啲休息，聽朝精神滿滿！","h":12}'>🌙 早瞓挑戰</button>
+        <button type="button" class="tpl-chip" data-tpl='{"e":"🍜","t":"幫思思搵 2 間週末想試嘅新餐廳","d":"寫低店名同想食咩交功課！","h":48}'>🍜 搵週末餐廳</button>
+        <button type="button" class="tpl-chip" data-tpl='{"e":"💧","t":"今日飲夠 6 大杯水","d":"返工太忙都記得飲水呀！","h":24}'>💧 飲夠水</button>
+        <button type="button" class="tpl-chip" data-tpl='{"e":"💌","t":"同思思講 1 件今日開心事＋1 句讚美","d":"每日少少甜蜜補充能量～","h":24}'>💌 每日一句甜言</button>
+        <button type="button" class="tpl-chip" data-tpl='{"e":"🧹","t":"幫手執靚書枱／清好雜物","d":"執完影張對比圖俾思思驗收！","h":48}'>🧹 執靚書枱</button>
+      </div>
+      <div class="f-row">
+        <input id="qEmoji" class="f-emoji-in" type="text" value="🌟" />
+        <input id="qTitle" type="text" placeholder="特別懸賞標題" />
+      </div>
+      <label>任務要求（可選）</label>
+      <textarea id="qDesc" rows="2" placeholder="寫低完成條件或搞怪小要求～"></textarea>
+      <div class="f-row">
+        <div>
+          <label>限時設定</label>
+          <select id="qLimitHours">
+            <option value="0">不限時</option>
+            <option value="6">限時 6 小時</option>
+            <option value="12">限時 12 小時</option>
+            <option value="24" selected>限時 24 小時</option>
+            <option value="48">限時 48 小時</option>
+            <option value="72">限時 3 日</option>
+          </select>
+        </div>
+        <div>
+          <label>集滿 3 個獎勵</label>
+          <select id="qRewardMode">
+            <option value="choice">由俊俊二選一（🥚／🃏）</option>
+            <option value="egg">固定送 +1 粒 🥚 扭蛋</option>
+            <option value="scratch">固定送 +1 張 🃏 刮刮卡</option>
+          </select>
+        </div>
+      </div>
+      <button id="qPublishBtn">🌟 立即發布特別懸賞並通知俊俊</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📜 進行中與歷史懸賞</div>
+      <div id="qAllList" class="empty">暫無懸賞紀錄</div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 3: 🃏 思思幸運刮刮卡內容庫 ==================== -->
+  <div id="atab-scratch" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>🃏 送刮刮卡俾俊俊</span>
+        <span id="scBalMeta" style="font-size:12.5px;font-weight:700;color:#7C5CFA;">現有 0 張</span>
+      </div>
+      <div class="f-row">
+        <div style="flex:0 0 110px;">
+          <label style="margin-top:0">送幾張</label>
+          <select id="scGiftDelta">
+            <option value="1">+1 張 🃏</option>
+            <option value="2">+2 張 🃏</option>
+            <option value="3">+3 張 🃏</option>
+          </select>
+        </div>
+        <div>
+          <label style="margin-top:0">備註</label>
+          <input id="scGiftReason" type="text" placeholder="例如：週末特別加碼刮刮卡！" />
+        </div>
+      </div>
+      <button id="scGiftBtn" class="lavender">🃏 送出刮刮卡並通知俊俊</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">✨ 刮刮卡內容庫管理</div>
+      <div id="scPoolList" class="empty">打密碼撳「開啟」就會見到刮刮卡庫</div>
+
+      <div class="section-div">
+        <div id="scEditBanner" class="editing-banner" hidden></div>
+        <div id="scFormHeading" style="font-weight:800;font-size:14.5px;margin-bottom:6px;">➕ 新增刮刮卡獎項</div>
+        <div class="f-row">
+          <input id="scEmoji" class="f-emoji-in" type="text" value="🎁" />
+          <input id="scTitle" type="text" placeholder="刮出獎品名稱" />
+        </div>
+        <label>刮出說明／思思紙條文字</label>
+        <input id="scDesc" type="text" placeholder="俊俊刮開時見到嘅說明或甜言蜜語" />
+        <div class="f-row">
+          <div>
+            <label>獎項類型</label>
+            <select id="scType">
+              <option value="voucher">🎟️ 兌換小券</option>
+              <option value="egg">🥚 送扭蛋</option>
+              <option value="buff_rare_plus">⚡ 下次扭蛋保底稀有+</option>
+              <option value="buff_pity_2">🔥 保底加速 +2</option>
+              <option value="note">💌 思思秘密紙條</option>
+              <option value="mystery_high">👑 神秘紫／金盲盒</option>
+            </select>
+          </div>
+          <div>
+            <label>數值（扭蛋粒數）</label>
+            <input id="scValue" type="number" min="0" max="10" value="1" />
+          </div>
+          <div>
+            <label>權重（1–100）</label>
+            <input id="scWeight" type="number" min="1" max="100" value="12" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="scSaveBtn" class="mint">➕ 加入刮刮卡池</button>
+          <button id="scCancelEditBtn" type="button" class="secondary" hidden>取消編輯</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 4: 🏋️ 雙人做 Gym 挑戰設定 ==================== -->
+  <div id="atab-gym" class="tab-panel">
+    <div class="card">
+      <div class="card-title">🏋️ 本輪雙人做 Gym 概況</div>
+      <div class="stat-strip">
+        <div class="stat-cell"><b id="admGymRound">第 1 輪</b><span>目前輪次</span></div>
+        <div class="stat-cell"><b id="admGymHarry" style="color:#249F92;">0 次</b><span>🦁 俊俊</span></div>
+        <div class="stat-cell"><b id="admGymLuna" style="color:#E85D75;">0 次</b><span>🌸 思思</span></div>
+      </div>
+      <label>中央「雙人做Gym成功特別大獎」名稱</label>
+      <input id="admGymPrize" type="text" placeholder="例如：🥩 雙人慶功燒肉大餐" />
+      <div class="f-row">
+        <div>
+          <label>總目標次數（偶數）</label>
+          <input id="admGymTotal" type="number" min="4" max="30" step="2" value="10" />
+        </div>
+        <div>
+          <label>達標匯合規則</label>
+          <select id="admGymMode">
+            <option value="split">各自做滿一半匯合（推薦）</option>
+            <option value="carry">總數達標制（可互相 Carry）</option>
+          </select>
+        </div>
+      </div>
+      <button id="admGymSaveBtn">💾 儲存做 Gym 挑戰設定</button>
+      <button id="admGymNewRoundBtn" class="mint">🔄 開啟新一輪做 Gym 挑戰（並推播）</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🏅 雙人做 Gym 達成紀念牆</div>
+      <div id="admGymHall" class="empty">完成第一輪後會記錄喺度！</div>
     </div>
   </div>
 </div>
@@ -199,8 +463,18 @@ const passwordEl = $("password");
 const statusEl = $("status");
 
 const DEFAULT_WEIGHTS_BY_RARITY = { common: 16, rare: 10, epic: 6, legendary: 3 };
+const SCRATCH_TYPE_LABELS = {
+  voucher: "🎟️ 兌換小券",
+  egg: "🥚 送扭蛋",
+  buff_rare_plus: "⚡ 扭蛋升級 Buff",
+  buff_pity_2: "🔥 保底加速",
+  note: "💌 思思紙條",
+  mystery_high: "👑 神秘高階盲盒",
+};
+
 let gachaData = null;
 let editingPrizeId = null;
+let editingScratchId = null;
 
 const savedPw = localStorage.getItem("harrygacha_admin_pw");
 if (savedPw) passwordEl.value = savedPw;
@@ -213,10 +487,22 @@ function setStatus(text, kind) {
 function clearStatus() { statusEl.className = "status"; }
 
 function escapeHtml(s) {
-  const div = document.createElement("div");
-  div.textContent = s == null ? "" : String(s);
-  return div.innerHTML;
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
+
+function switchAdminTab(tab) {
+  document.querySelectorAll("[data-atab]").forEach((b) => b.classList.toggle("active", b.dataset.atab === tab));
+  document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `atab-${tab}`));
+}
+$("adminTabs").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-atab]");
+  if (b) switchAdminTab(b.dataset.atab);
+});
 
 async function gachaAdmin(op, extra = {}) {
   const password = passwordEl.value.trim();
@@ -247,8 +533,12 @@ passwordEl.addEventListener("keydown", (e) => { if (e.key === "Enter") { clearSt
 function renderAll() {
   renderShieldPanel();
   renderPrizeList();
+  renderQuestsAdmin();
+  renderScratchAdmin();
+  renderGymAdmin();
 }
 
+/* ==================== TAB 1: PRIZES & SHIELDS ==================== */
 function renderShieldPanel() {
   const spEl = $("gShieldPanel");
   const st = gachaData?.brush?.byPerson?.["俊俊"]?.stats || {};
@@ -280,7 +570,7 @@ $("gShieldPanel").addEventListener("click", async (e) => {
       gachaData = await gachaAdmin("grantShield", { person, delta: 1 });
       setStatus(`🛡️ 已為 ${person} 返還／增加 +1 個本月保護盾！`, "ok");
     } else if (act === "clear") {
-      if (!confirm(`清除 ${person} 本月所有保護盾標記？（連勝會按實刷日重新計，額度即刻回復）`)) return;
+      if (!confirm(`清除 ${person} 本月所有保護盾標記？`)) return;
       gachaData = await gachaAdmin("clearMonthShields", { person });
       setStatus(`🧹 已清除 ${person} 本月保護盾標記並回復額度！`, "ok");
     }
@@ -298,7 +588,7 @@ $("gGiftBtn").addEventListener("click", async () => {
     gachaData = await gachaAdmin("giftCoins", { delta, reason });
     $("gGiftReason").value = "";
     renderAll();
-    setStatus(`🎁 已送出 +${delta} 粒扭蛋幣並推播通知俊俊（俊俊現有 ${gachaData.coins} 粒）`, "ok");
+    setStatus(`🥚 已送出 +${delta} 粒扭蛋並推播通知俊俊（俊俊現有 ${gachaData.coins} 粒）`, "ok");
   } catch (e) {
     setStatus("出錯：" + e.message, "err");
   } finally {
@@ -330,10 +620,10 @@ function renderPrizeList() {
             `).join("")}
           </div>
           <div class="row-actions">
-            ${idx > 0 ? '<button data-gact="moveUp" title="上移一位">⬆️</button>' : ""}
-            ${idx < prizes.length - 1 ? '<button data-gact="moveDown" title="下移一位">⬇️</button>' : ""}
+            ${idx > 0 ? '<button data-gact="moveUp" title="上移">⬆️</button>' : ""}
+            ${idx < prizes.length - 1 ? '<button data-gact="moveDown" title="下移">⬇️</button>' : ""}
             <button data-gact="editPrize">✏️ 編輯</button>
-            <button data-gact="togglePrize">${p.active ? "暫停" : "重新啟用"}</button>
+            <button data-gact="togglePrize">${p.active ? "暫停" : "啟用"}</button>
             <button data-gact="delPrize" class="del">刪除</button>
           </div>
         </div>
@@ -359,7 +649,6 @@ function resetPrizeForm() {
   $("gNewWeight").value = "16";
   $("gNewDesc").value = "";
 }
-
 $("gCancelEditPrizeBtn").addEventListener("click", resetPrizeForm);
 
 $("gAddPrizeBtn").addEventListener("click", async () => {
@@ -397,16 +686,8 @@ $("gPrizeList").addEventListener("click", async (e) => {
       const nextR = b.dataset.rarity;
       if (nextR === p.rarity) return;
       const nextW = $("gAutoWeight")?.checked ? (DEFAULT_WEIGHTS_BY_RARITY[nextR] || p.weight) : p.weight;
-      gachaData = await gachaAdmin("savePrize", {
-        id: p.id,
-        emoji: p.emoji,
-        title: p.title,
-        rarity: nextR,
-        weight: nextW,
-        description: p.description,
-      });
-      const rNames = { common: "🟢 普通", rare: "🔵 稀有", epic: "🟣 史詩", legendary: "👑 傳說" };
-      setStatus(`已將「${p.title}」改為 ${rNames[nextR] || nextR}（權重 ${nextW}）！`, "ok");
+      gachaData = await gachaAdmin("savePrize", { id: p.id, emoji: p.emoji, title: p.title, rarity: nextR, weight: nextW, description: p.description });
+      setStatus(`已更新「${p.title}」稀有度！`, "ok");
       renderAll();
     } else if (b.dataset.gact === "moveUp" || b.dataset.gact === "moveDown") {
       const list = [...(gachaData?.prizes || [])];
@@ -443,6 +724,304 @@ $("gPrizeList").addEventListener("click", async (e) => {
     }
   } catch (err) {
     setStatus("出錯：" + err.message, "err");
+  }
+});
+
+/* ==================== TAB 2: SPECIAL QUESTS ==================== */
+function renderQuestsAdmin() {
+  const qData = gachaData?.quests || { stamps: 0, rewardMode: "choice", items: [] };
+  const items = qData.items || [];
+  const pending = items.filter((q) => q.status === "submitted");
+
+  const badge = $("qTabBadge");
+  badge.textContent = pending.length;
+  badge.hidden = pending.length === 0;
+  $("qStampMeta").textContent = `俊俊目前集點 ${qData.stamps}/3`;
+  $("qRewardMode").value = qData.rewardMode || "choice";
+
+  const pEl = $("qPendingList");
+  pEl.className = pending.length ? "" : "empty";
+  pEl.innerHTML = pending.length
+    ? pending.map((q) => `
+      <div class="pending-box" data-qid="${q.id}">
+        <div class="fn">${escapeHtml(q.emoji)} ${escapeHtml(q.title)}</div>
+        <div class="meta" style="margin:6px 0;">🦁 俊俊交功課：${escapeHtml(q.submission_note || "已完成任務！")}</div>
+        <input type="text" class="q-rev-in" placeholder="寫句讚美或退回原因俾俊俊（可留空）" />
+        <div class="row-actions">
+          <button class="approve" data-qact="approve">✅ 驗收通過（集點 +1）</button>
+          <button class="del" data-qact="reject">😜 駁回重做</button>
+        </div>
+      </div>`).join("")
+    : "目前冇待驗收嘅特別懸賞功課 ✨";
+
+  const statusLbl = { open: "進行中", submitted: "⏳ 待驗收", approved: "✅ 已通過", rejected: "😜 已駁回", expired: "⌛ 已過期" };
+  const aEl = $("qAllList");
+  aEl.className = items.length ? "" : "empty";
+  aEl.innerHTML = items.length
+    ? items.map((q) => `
+      <div class="food-item" data-qid="${q.id}">
+        <div class="fe">${escapeHtml(q.emoji)}</div>
+        <div class="fm">
+          <div class="fn">${escapeHtml(q.title)} <span style="font-size:12px;color:#888;">${statusLbl[q.status] || q.status}</span></div>
+          ${q.description ? `<div class="meta">${escapeHtml(q.description)}</div>` : ""}
+          ${q.review_note ? `<div class="meta">🌸 思思評語：${escapeHtml(q.review_note)}</div>` : ""}
+          <div class="row-actions">
+            <button data-qact="del" class="del">刪除</button>
+          </div>
+        </div>
+      </div>`).join("")
+    : "暫時未發布過特別懸賞";
+}
+
+$("qTplChips").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-tpl]");
+  if (!b) return;
+  try {
+    const t = JSON.parse(b.dataset.tpl);
+    $("qEmoji").value = t.e || "🌟";
+    $("qTitle").value = t.t || "";
+    $("qDesc").value = t.d || "";
+    $("qLimitHours").value = String(t.h ?? 24);
+  } catch (_) {}
+});
+
+$("qRewardMode").addEventListener("change", async () => {
+  if (!gachaData) return;
+  try {
+    gachaData = await gachaAdmin("saveQuestRewardMode", { rewardMode: $("qRewardMode").value });
+    setStatus("✅ 已更新集滿 3 個懸賞嘅獎勵方式！", "ok");
+  } catch (e) {
+    setStatus("出錯：" + e.message, "err");
+  }
+});
+
+$("qPublishBtn").addEventListener("click", async () => {
+  const title = $("qTitle").value.trim();
+  if (!title) return setStatus("請填寫特別懸賞標題", "err");
+  $("qPublishBtn").disabled = true;
+  try {
+    gachaData = await gachaAdmin("createQuest", {
+      emoji: $("qEmoji").value.trim() || "🌟",
+      title,
+      description: $("qDesc").value.trim(),
+      limitHours: Number($("qLimitHours").value) || 0,
+      rewardMode: $("qRewardMode").value,
+    });
+    $("qTitle").value = "";
+    $("qDesc").value = "";
+    renderAll();
+    setStatus(`🌟 已發布特別懸賞「${title}」並推播通知俊俊！`, "ok");
+  } catch (e) {
+    setStatus("出錯：" + e.message, "err");
+  } finally {
+    $("qPublishBtn").disabled = false;
+  }
+});
+
+$("atab-quests").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-qact]");
+  if (!b) return;
+  const wrap = b.closest("[data-qid]");
+  const id = Number(wrap.dataset.qid);
+  const act = b.dataset.qact;
+  try {
+    if (act === "approve" || act === "reject") {
+      const reviewNote = (wrap.querySelector(".q-rev-in")?.value || "").trim();
+      gachaData = await gachaAdmin("reviewQuest", { id, decision: act, reviewNote });
+      renderAll();
+      setStatus(act === "approve" ? "✅ 已驗收通過並通知俊俊！" : "😜 已退回懸賞並通知俊俊", "ok");
+    } else if (act === "del") {
+      if (!confirm("確定刪除呢個特別懸賞？")) return;
+      gachaData = await gachaAdmin("deleteQuest", { id });
+      renderAll();
+      setStatus("已刪除懸賞", "ok");
+    }
+  } catch (err) {
+    setStatus("出錯：" + err.message, "err");
+  }
+});
+
+/* ==================== TAB 3: SCRATCH CARDS ==================== */
+function renderScratchAdmin() {
+  const sc = gachaData?.scratch || { cards: 0 };
+  $("scBalMeta").textContent = `俊俊現有 ${sc.cards || 0} 張`;
+
+  const pool = gachaData?.scratchPool || [];
+  const totW = pool.filter((p) => p.active).reduce((s, p) => s + (Number(p.weight) || 1), 0) || 1;
+  const el = $("scPoolList");
+  el.className = pool.length ? "" : "empty";
+  el.innerHTML = pool.length
+    ? pool.map((p) => {
+      const pct = p.active ? ((p.weight / totW) * 100).toFixed(1) + "%" : "已停用";
+      return `
+        <div class="food-item" data-scid="${p.id}" style="opacity:${p.active ? 1 : 0.48}">
+          <div class="fe">${escapeHtml(p.emoji)}</div>
+          <div class="fm">
+            <div class="fn">${escapeHtml(p.title)} <span style="font-size:12px;color:#888;">${SCRATCH_TYPE_LABELS[p.reward_type] || p.reward_type} · ${pct}</span></div>
+            <div class="meta">${escapeHtml(p.description || "")}</div>
+            <div class="row-actions">
+              <button data-scact="edit">✏️ 編輯</button>
+              <button data-scact="toggle">${p.active ? "停用" : "啟用"}</button>
+              <button data-scact="del" class="del">刪除</button>
+            </div>
+          </div>
+        </div>`;
+    }).join("")
+    : "刮刮卡內容庫暫時係空嘅";
+}
+
+$("scGiftBtn").addEventListener("click", async () => {
+  const delta = Number($("scGiftDelta").value) || 1;
+  const reason = $("scGiftReason").value.trim() || "🌸 思思送你幸運刮刮卡！";
+  $("scGiftBtn").disabled = true;
+  try {
+    gachaData = await gachaAdmin("giftScratchCard", { delta, reason });
+    $("scGiftReason").value = "";
+    renderAll();
+    setStatus(`🃏 已送出 +${delta} 張刮刮卡並推播通知俊俊！`, "ok");
+  } catch (e) {
+    setStatus("出錯：" + e.message, "err");
+  } finally {
+    $("scGiftBtn").disabled = false;
+  }
+});
+
+function resetScratchForm() {
+  editingScratchId = null;
+  $("scEditBanner").hidden = true;
+  $("scFormHeading").textContent = "➕ 新增刮刮卡獎項";
+  $("scSaveBtn").textContent = "➕ 加入刮刮卡池";
+  $("scCancelEditBtn").hidden = true;
+  $("scEmoji").value = "🎁";
+  $("scTitle").value = "";
+  $("scDesc").value = "";
+  $("scType").value = "voucher";
+  $("scValue").value = "1";
+  $("scWeight").value = "12";
+}
+$("scCancelEditBtn").addEventListener("click", resetScratchForm);
+
+$("scType").addEventListener("change", () => {
+  if (editingScratchId) return;
+  const v = $("scType").value;
+  $("scValue").value = v === "buff_pity_2" ? "2" : v === "note" ? "0" : "1";
+});
+
+$("scSaveBtn").addEventListener("click", async () => {
+  const title = $("scTitle").value.trim();
+  if (!title) return setStatus("請填寫刮出名稱", "err");
+  $("scSaveBtn").disabled = true;
+  try {
+    const isEdit = Boolean(editingScratchId);
+    gachaData = await gachaAdmin("saveScratchItem", {
+      id: editingScratchId,
+      emoji: $("scEmoji").value.trim() || "🎁",
+      title,
+      description: $("scDesc").value.trim(),
+      rewardType: $("scType").value,
+      rewardValue: Number($("scValue").value) || 0,
+      weight: Number($("scWeight").value) || 12,
+    });
+    resetScratchForm();
+    renderAll();
+    setStatus(isEdit ? `✅ 已更新刮刮卡獎項：${title}` : `✅ 已加入刮刮卡池：${title}`, "ok");
+  } catch (e) {
+    setStatus("出錯：" + e.message, "err");
+  } finally {
+    $("scSaveBtn").disabled = false;
+  }
+});
+
+$("scPoolList").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-scact]");
+  if (!b) return;
+  const id = Number(b.closest("[data-scid]").dataset.scid);
+  const p = (gachaData?.scratchPool || []).find((x) => x.id === id);
+  if (!p) return;
+  try {
+    if (b.dataset.scact === "edit") {
+      editingScratchId = p.id;
+      $("scEditBanner").textContent = `✏️ 編輯緊刮刮卡：${p.emoji} ${p.title}`;
+      $("scEditBanner").hidden = false;
+      $("scFormHeading").textContent = "✏️ 修改刮刮卡獎項";
+      $("scSaveBtn").textContent = "💾 儲存修改";
+      $("scCancelEditBtn").hidden = false;
+      $("scEmoji").value = p.emoji || "🎁";
+      $("scTitle").value = p.title || "";
+      $("scDesc").value = p.description || "";
+      $("scType").value = p.reward_type || "voucher";
+      $("scValue").value = String(p.reward_value ?? 1);
+      $("scWeight").value = String(p.weight || 12);
+      $("scEditBanner").scrollIntoView({ behavior: "smooth", block: "center" });
+    } else if (b.dataset.scact === "toggle") {
+      gachaData = await gachaAdmin("toggleScratchItem", { id, active: !p.active });
+      renderAll();
+      setStatus(p.active ? "已停用該刮刮卡獎項" : "已啟用該刮刮卡獎項", "ok");
+    } else if (b.dataset.scact === "del") {
+      if (!confirm(`從刮刮卡池刪除「${p.title}」？`)) return;
+      gachaData = await gachaAdmin("deleteScratchItem", { id });
+      if (editingScratchId === id) resetScratchForm();
+      renderAll();
+      setStatus("已移除刮刮卡獎項", "ok");
+    }
+  } catch (err) {
+    setStatus("出錯：" + err.message, "err");
+  }
+});
+
+/* ==================== TAB 4: DUAL GYM ==================== */
+function renderGymAdmin() {
+  const g = gachaData?.gym || { round: 1, prizeTitle: "🥩 雙人慶功燒肉大餐", totalTarget: 10, mode: "split", harryCount: 0, lunaCount: 0, hall: [] };
+  $("admGymRound").textContent = `第 ${g.round} 輪`;
+  $("admGymHarry").textContent = `${g.harryCount || 0} 次`;
+  $("admGymLuna").textContent = `${g.lunaCount || 0} 次`;
+  $("admGymPrize").value = g.prizeTitle || "";
+  $("admGymTotal").value = String(g.totalTarget || 10);
+  $("admGymMode").value = g.mode || "split";
+
+  const hall = g.hall || [];
+  const hEl = $("admGymHall");
+  hEl.className = hall.length ? "" : "empty";
+  hEl.innerHTML = hall.length
+    ? hall.map((h) => `
+      <div class="food-item">
+        <div class="fe">🏆</div>
+        <div class="fm">
+          <div class="fn">第 ${h.round} 輪 · ${escapeHtml(h.prizeTitle)}</div>
+          <div class="meta">🦁 俊俊 ${h.harryCount} 次 × 🌸 思思 ${h.lunaCount} 次 · ${escapeHtml(h.claimedAt || "")}</div>
+        </div>
+      </div>`).join("")
+    : "完成第一輪雙人做 Gym 後就會留低紀念紀錄 🏅";
+}
+
+$("admGymSaveBtn").addEventListener("click", async () => {
+  $("admGymSaveBtn").disabled = true;
+  try {
+    gachaData = await gachaAdmin("saveGymConfig", {
+      prizeTitle: $("admGymPrize").value.trim(),
+      totalTarget: Number($("admGymTotal").value) || 10,
+      mode: $("admGymMode").value,
+    });
+    renderAll();
+    setStatus("💾 已更新雙人做 Gym 挑戰設定！", "ok");
+  } catch (e) {
+    setStatus("出錯：" + e.message, "err");
+  } finally {
+    $("admGymSaveBtn").disabled = false;
+  }
+});
+
+$("admGymNewRoundBtn").addEventListener("click", async () => {
+  if (!confirm("確定開啟新一輪雙人做 Gym 挑戰？（本輪進度會歸零並推播通知）")) return;
+  $("admGymNewRoundBtn").disabled = true;
+  try {
+    gachaData = await gachaAdmin("startNewGymRound", { prizeTitle: $("admGymPrize").value.trim() });
+    renderAll();
+    setStatus(`🏋️ 已開啟第 ${gachaData.gym.round} 輪雙人做 Gym 挑戰並通知大家！`, "ok");
+  } catch (e) {
+    setStatus("出錯：" + e.message, "err");
+  } finally {
+    $("admGymNewRoundBtn").disabled = false;
   }
 });
 
