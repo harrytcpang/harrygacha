@@ -147,7 +147,29 @@
     color: #333;
   }
   .row-actions button.approve { background: #249F92; color: #fff; }
+  .row-actions button.butter { background: #F5A623; color: #2B1A00; }
+  .row-actions button.lav { background: #7C5CFA; color: #fff; }
+  .row-actions button.berry { background: #E85D75; color: #fff; }
   .row-actions button.del { background: transparent; color: #c0392b; border: 1px solid #f0c4be; }
+
+  .rig-box {
+    border: 1.5px dashed #E85D75;
+    background: #FFF7F9;
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 14px;
+  }
+  .rig-box.lav { border-color: #7C5CFA; background: #F6F3FF; }
+  .rig-row { display: flex; gap: 6px; margin-top: 8px; }
+  .rig-row select { flex: 1; min-width: 0; }
+  .rig-row button { width: auto; margin: 0; padding: 0 14px; flex: none; font-size: 13px; }
+  .pill-mini {
+    display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 99px;
+    font-size: 11.5px; font-weight: 800; background: #f0f0f0; color: #555;
+  }
+  .pill-mini.on { background: #E85D75; color: #fff; }
+  .pill-mini.on-lav { background: #7C5CFA; color: #fff; }
+  .pill-mini.on-mint { background: #249F92; color: #fff; }
 
   .tpl-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 6px; }
   .tpl-chip {
@@ -204,6 +226,9 @@
     .pending-box { background: #2b2314; border-color: #b7791f; }
     .stat-cell { background: #252525; }
     .tpl-chip { background: #351d24; color: #ffb1bf; border-color: #6b3040; }
+    .rig-box { background: #2b1a20; border-color: #a83c52; }
+    .rig-box.lav { background: #221d33; border-color: #6e55d4; }
+    .pill-mini { background: #2e2e2e; color: #bbb; }
   }
 </style>
 </head>
@@ -225,14 +250,35 @@
 
   <!-- 4 Clean Top Tabs -->
   <div class="admin-tabs" id="adminTabs">
-    <button class="atab-btn active" data-atab="prizes">🥚 扭蛋獎池</button>
+    <button class="atab-btn active" data-atab="prizes">🥚 扭蛋與心願</button>
     <button class="atab-btn" data-atab="quests">🎯 特別懸賞 <span class="tab-badge" id="qTabBadge" hidden>0</span></button>
     <button class="atab-btn" data-atab="scratch">🃏 刮刮卡</button>
-    <button class="atab-btn" data-atab="gym">🏋️ 做 Gym</button>
+    <button class="atab-btn" data-atab="gym">🏋️ Gym與彩蛋</button>
   </div>
 
-  <!-- ==================== TAB 1: 🥚 扭蛋獎池、送蛋、保護盾 ==================== -->
+  <!-- ==================== TAB 1: 🥚 扭蛋與心願、下次必中、送蛋、保護盾 ==================== -->
   <div id="atab-prizes" class="tab-panel active">
+    <div class="rig-box">
+      <div class="card-title" style="margin-bottom:2px;">
+        <span>🎯 悄悄指定：下次扭蛋必中</span>
+        <span class="pill-mini" id="rigGachaBadge">正常隨機</span>
+      </div>
+      <div class="hint" style="margin-top:0;">鎖定後俊俊下次單抽（或十連抽第 1 抽）100% 必中，抽完自動恢復隨機，前台完全睇唔到。</div>
+      <div class="rig-row">
+        <select id="rigGachaSelect"></select>
+        <button id="rigGachaLockBtn">🔒 鎖定</button>
+        <button id="rigGachaClearBtn" class="secondary" hidden>取消</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🔮 偷睇俊俊秘密心願許願箱</span>
+        <span class="pill-mini" id="admWishBadge">0 個心願</span>
+      </div>
+      <div class="hint" style="margin-top:0;margin-bottom:8px;">可一鍵悄悄轉成 Gym 神秘大獎、加入扭蛋池／刮刮卡池，或直接送券（俊俊前台唔會見到你嘅悄悄安排）。</div>
+      <div id="admWishList" class="empty">打密碼撳「開啟」就會見到</div>
+    </div>
     <div class="card">
       <div class="card-title">🥚 思思愛心送扭蛋（自動推播俾俊俊）</div>
       <div class="f-row">
@@ -356,8 +402,35 @@
     </div>
   </div>
 
-  <!-- ==================== TAB 3: 🃏 思思幸運刮刮卡內容庫 ==================== -->
+  <!-- ==================== TAB 3: 🃏 思思幸運刮刮卡內容庫 ＋ 下次必中 ＋ 秘密紙條句子庫 ==================== -->
   <div id="atab-scratch" class="tab-panel">
+    <div class="rig-box lav">
+      <div class="card-title" style="margin-bottom:2px;">
+        <span>🎯 悄悄指定：下次刮刮卡必中</span>
+        <span class="pill-mini" id="rigScratchBadge">正常隨機</span>
+      </div>
+      <div class="hint" style="margin-top:0;">鎖定後俊俊下次新開刮刮卡 100% 刮中該項，刮完自動還原隨機（唔會影響未刮完舊卡）。</div>
+      <div class="rig-row">
+        <select id="rigScratchSelect"></select>
+        <button id="rigScratchLockBtn" class="lavender">🔒 鎖定</button>
+        <button id="rigScratchClearBtn" class="secondary" hidden>取消</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>💌 思思秘密打氣紙條句子庫</span>
+        <span class="pill-mini on" id="admNotesCount">0 句</span>
+      </div>
+      <div class="hint" style="margin-top:0;margin-bottom:8px;">每次刮中「💌 思思秘密打氣紙條」時自動隨機抽一句（不連抽重複），加幾多句都唔影響其他刮刮卡機率！</div>
+      <div id="notePreviewBox" class="pending-box" hidden style="font-size:13.5px;font-weight:700;"></div>
+      <div class="pw-row" style="margin-bottom:8px;">
+        <input id="newNoteInput" type="text" maxlength="140" placeholder="寫一句新打氣／搞笑說話俾俊俊…" />
+        <button id="addNoteBtn">➕ 新增</button>
+      </div>
+      <button id="previewNoteBtn" type="button" class="secondary" style="margin-top:0;margin-bottom:10px;padding:8px;">🎲 隨機試抽一句預覽</button>
+      <div id="admNotesList" class="empty">打密碼撳「開啟」就會見到句子庫</div>
+    </div>
     <div class="card">
       <div class="card-title">
         <span>🃏 送刮刮卡俾俊俊</span>
@@ -431,7 +504,7 @@
         <div class="stat-cell"><b id="admGymHarry" style="color:#249F92;">0 次</b><span>🦁 俊俊</span></div>
         <div class="stat-cell"><b id="admGymLuna" style="color:#E85D75;">0 次</b><span>🌸 思思</span></div>
       </div>
-      <label>中央「雙人做Gym成功特別大獎」名稱</label>
+      <label>中央「雙人做Gym成功特別大獎」真正內容（達標前對外保密，只顯示「🎁 神秘大獎」）</label>
       <input id="admGymPrize" type="text" placeholder="例如：🥩 雙人慶功燒肉大餐" />
       <div class="f-row">
         <div>
@@ -448,6 +521,61 @@
       </div>
       <button id="admGymSaveBtn">💾 儲存做 Gym 挑戰設定</button>
       <button id="admGymNewRoundBtn" class="mint">🔄 開啟新一輪做 Gym 挑戰（並推播）</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🎂 節日限定主題版面（方案 B）</span>
+        <button id="festToggleBtn" type="button" style="width:auto;margin:0;padding:6px 12px;font-size:12.5px;">⏸️ 已關閉</button>
+      </div>
+      <div class="hint" style="margin-top:0;">開啟後全站即時換裝，期間內抽出嘅新券永久收藏該節日限定卡面，舊券同日常券各自獨立不受影響。</div>
+      <div class="tpl-chips" id="festPresetChips">
+        <button type="button" class="tpl-chip" data-fp="🎂 生日限定" data-ft="rose">🕯️ 生日蠟燭</button>
+        <button type="button" class="tpl-chip" data-fp="💘 情人節限定" data-ft="gold">💘 像素粉愛心</button>
+        <button type="button" class="tpl-chip" data-fp="💍 紀念日限定" data-ft="gold">💍 紀念日愛心</button>
+        <button type="button" class="tpl-chip" data-fp="❄️ 冬日限定" data-ft="ice">❄️ 冬日初雪</button>
+        <button type="button" class="tpl-chip" data-fp="🎄 聖誕限定" data-ft="xmas">🎄 聖誕紅格仔</button>
+      </div>
+      <div class="f-row">
+        <div>
+          <label>主題名稱標籤</label>
+          <input id="admFestLabel" type="text" maxlength="24" value="🎂 生日限定" />
+        </div>
+        <div>
+          <label>全站視覺主題</label>
+          <select id="admFestTheme">
+            <option value="rose">🕯️ 生日手繪粉彩蠟燭</option>
+            <option value="gold">💘 像素粉紅愛心</option>
+            <option value="ice">❄️ 冬日初雪貓貓</option>
+            <option value="xmas">🎄 聖誕紅格仔絲絨蕾絲</option>
+          </select>
+        </div>
+      </div>
+      <button id="admFestSaveBtn" class="mint">💾 儲存並套用主題設定</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>😜 蓋章兌換・思思隨機搞怪通關</span>
+        <button id="gateToggleBtn" type="button" style="width:auto;margin:0;padding:6px 12px;font-size:12.5px;">✅ 開啟中</button>
+      </div>
+      <div class="f-row">
+        <div>
+          <label style="margin-top:0">觸發機率</label>
+          <select id="admGateRate">
+            <option value="100">100% 每次蓋章都觸發</option>
+            <option value="50">50% 隨機突襲（推薦）</option>
+            <option value="30">30% 偶爾驚喜</option>
+            <option value="0">0% 暫不觸發</option>
+          </select>
+        </div>
+      </div>
+      <label>新增搞笑小挑戰</label>
+      <div class="pw-row" style="margin-bottom:8px;">
+        <input id="newGateInput" type="text" maxlength="120" placeholder="例如：用撒嬌語氣讚思思 2 個優點先俾蓋章 💛" />
+        <button id="addGateBtn">➕ 新增</button>
+      </div>
+      <div id="admGateList" class="empty">打密碼撳「開啟」就會見到通關題庫</div>
     </div>
 
     <div class="card">
@@ -475,6 +603,16 @@ const SCRATCH_TYPE_LABELS = {
 let gachaData = null;
 let editingPrizeId = null;
 let editingScratchId = null;
+let editingNoteIdx = -1;
+let adminBusy = false;
+
+function requireLoadedData() {
+  if (!gachaData) {
+    setStatus("請先喺上面輸入密碼並按「開啟」載入資料", "err");
+    return false;
+  }
+  return true;
+}
 
 const savedPw = localStorage.getItem("harrygacha_admin_pw");
 if (savedPw) passwordEl.value = savedPw;
@@ -531,12 +669,381 @@ $("unlockBtn").addEventListener("click", () => { clearStatus(); loadAll(); });
 passwordEl.addEventListener("keydown", (e) => { if (e.key === "Enter") { clearStatus(); loadAll(); } });
 
 function renderAll() {
+  renderRigControls();
+  renderWishesAdmin();
   renderShieldPanel();
   renderPrizeList();
   renderQuestsAdmin();
   renderScratchAdmin();
+  renderNotesAdmin();
   renderGymAdmin();
+  renderFestivalAdmin();
+  renderStampGateAdmin();
 }
+
+/* ==================== RIG NEXT DRAW CONTROLS ==================== */
+function renderRigControls() {
+  const rig = gachaData?.rigNext || { gachaPrizeId: null, scratchPoolId: null };
+  const activePrizes = (gachaData?.prizes || []).filter((p) => p.active);
+  const rIco = { common: "🟢", rare: "🔵", epic: "🟣", legendary: "👑" };
+  const gSel = $("rigGachaSelect");
+  gSel.innerHTML = activePrizes.length
+    ? activePrizes.map((p) => `<option value="${p.id}">${rIco[p.rarity] || "🎁"} ${escapeHtml(p.emoji)} ${escapeHtml(p.title)}</option>`).join("")
+    : '<option value="">暫無啟用中獎品</option>';
+  const curG = activePrizes.find((p) => Number(p.id) === Number(rig.gachaPrizeId));
+  if (curG) gSel.value = String(curG.id);
+  $("rigGachaBadge").textContent = curG ? `🔒 已鎖定：${curG.title.slice(0, 10)}${curG.title.length > 10 ? "…" : ""}` : "正常隨機";
+  $("rigGachaBadge").className = `pill-mini ${curG ? "on" : ""}`;
+  $("rigGachaClearBtn").hidden = !curG;
+
+  const activeScratch = (gachaData?.scratchPool || []).filter((p) => p.active);
+  const sSel = $("rigScratchSelect");
+  sSel.innerHTML = activeScratch.length
+    ? activeScratch.map((p) => `<option value="${p.id}">${escapeHtml(p.emoji)} ${escapeHtml(p.title)}</option>`).join("")
+    : '<option value="">暫無啟用中刮刮卡</option>';
+  const curS = activeScratch.find((p) => Number(p.id) === Number(rig.scratchPoolId));
+  if (curS) sSel.value = String(curS.id);
+  $("rigScratchBadge").textContent = curS ? `🔒 已鎖定：${curS.title.slice(0, 10)}${curS.title.length > 10 ? "…" : ""}` : "正常隨機";
+  $("rigScratchBadge").className = `pill-mini ${curS ? "on-lav" : ""}`;
+  $("rigScratchClearBtn").hidden = !curS;
+}
+
+$("rigGachaLockBtn").addEventListener("click", async () => {
+  if (adminBusy || !requireLoadedData()) return;
+  const id = Number($("rigGachaSelect").value);
+  if (!id) return;
+  adminBusy = true;
+  try {
+    gachaData = await gachaAdmin("setRigNext", { target: "gacha", id });
+    renderAll();
+    setStatus("🔒 已悄悄鎖定下次扭蛋必中！（俊俊抽完一次會自動還原隨機）", "ok");
+  } catch (e) { setStatus("出錯：" + e.message, "err"); }
+  finally { adminBusy = false; }
+});
+$("rigGachaClearBtn").addEventListener("click", async () => {
+  if (adminBusy || !requireLoadedData()) return;
+  adminBusy = true;
+  try {
+    gachaData = await gachaAdmin("setRigNext", { target: "gacha", id: null });
+    renderAll();
+    setStatus("已取消扭蛋必中指定，恢復正常隨機", "ok");
+  } catch (e) { setStatus("出錯：" + e.message, "err"); }
+  finally { adminBusy = false; }
+});
+$("rigScratchLockBtn").addEventListener("click", async () => {
+  if (adminBusy || !requireLoadedData()) return;
+  const id = Number($("rigScratchSelect").value);
+  if (!id) return;
+  adminBusy = true;
+  try {
+    gachaData = await gachaAdmin("setRigNext", { target: "scratch", id });
+    renderAll();
+    setStatus("🔒 已悄悄鎖定下次刮刮卡必中！（刮完自動還原隨機）", "ok");
+  } catch (e) { setStatus("出錯：" + e.message, "err"); }
+  finally { adminBusy = false; }
+});
+$("rigScratchClearBtn").addEventListener("click", async () => {
+  if (adminBusy || !requireLoadedData()) return;
+  adminBusy = true;
+  try {
+    gachaData = await gachaAdmin("setRigNext", { target: "scratch", id: null });
+    renderAll();
+    setStatus("已取消刮刮卡必中指定，恢復正常隨機", "ok");
+  } catch (e) { setStatus("出錯：" + e.message, "err"); }
+  finally { adminBusy = false; }
+});
+
+/* ==================== WISHLIST ADMIN ==================== */
+function renderWishesAdmin() {
+  const wishes = gachaData?.wishes || [];
+  const activeCnt = wishes.filter((w) => !w.done).length;
+  $("admWishBadge").textContent = `${activeCnt} 個進行中`;
+  const el = $("admWishList");
+  el.className = wishes.length ? "" : "empty";
+  el.innerHTML = wishes.length
+    ? wishes.map((w) => {
+      const doneTargets = Array.isArray(w.adopted_targets) ? w.adopted_targets : [];
+      return `
+        <div class="food-item" data-wid="${w.id}" style="opacity:${w.done ? 0.62 : 1};">
+          <div class="fe">${w.done ? "✅" : "🔮"}</div>
+          <div class="fm">
+            <div class="fn">${escapeHtml(w.text)}</div>
+            ${w.adopted_note ? `<div class="meta" style="color:#249F92;font-weight:700;">🤫 ${escapeHtml(w.adopted_note)}</div>` : ""}
+            <div class="row-actions">
+              <button class="approve" data-wact="gym">${doneTargets.includes("gym") ? "🏋️ Gym ✓" : "🏋️ Gym 大獎"}</button>
+              <button class="butter" data-wact="gacha">${doneTargets.includes("gacha") ? "🥚 扭蛋池 ✓" : "🥚 加去扭蛋池"}</button>
+              <button class="lav" data-wact="scratch">${doneTargets.includes("scratch") ? "🃏 刮刮卡 ✓" : "🃏 加去刮刮卡"}</button>
+              <button class="berry" data-wact="voucher">${doneTargets.includes("voucher") ? "🎟️ 已送券 ✓" : "🎟️ 直接送券"}</button>
+              <button data-wact="done">${w.done ? "重開" : "✅ 已實現"}</button>
+              <button data-wact="del" class="del">刪除</button>
+            </div>
+          </div>
+        </div>`;
+    }).join("")
+    : "俊俊暫時未投入心願落許願箱 ✨";
+}
+
+$("admWishList").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-wact]");
+  if (!b || adminBusy || !requireLoadedData()) return;
+  const id = Number(b.closest("[data-wid]").dataset.wid);
+  const act = b.dataset.wact;
+  const w = (gachaData?.wishes || []).find((x) => x.id === id);
+  if (!w) return;
+  adminBusy = true;
+  b.disabled = true;
+  try {
+    if (act === "done") {
+      gachaData = await gachaAdmin("toggleWishDone", { id, done: !w.done });
+      renderAll();
+      setStatus(w.done ? "已重開心願" : "✅ 已標記心願實現！", "ok");
+    } else if (act === "del") {
+      if (!confirm(`刪除心願「${w.text}」？`)) return;
+      gachaData = await gachaAdmin("deleteWish", { id });
+      renderAll();
+      setStatus("已刪除心願", "ok");
+    } else if (["gym", "gacha", "scratch", "voucher"].includes(act)) {
+      const doneTargets = Array.isArray(w.adopted_targets) ? w.adopted_targets : [];
+      let force = false;
+      if (doneTargets.includes(act)) {
+        if (!confirm("呢個心願之前已經轉過落呢個項目啦，確定要再新增多一次？")) return;
+        force = true;
+      }
+      if (act === "voucher" && !confirm(`直接送出「${w.text}」兌換券入俊俊錢包並推播通知？`)) return;
+      gachaData = await gachaAdmin("convertWish", { id, mode: act, force });
+      renderAll();
+      const labels = {
+        gym: "🏋️ 已悄悄設為本輪做 Gym 神秘大獎！",
+        gacha: "🥚 已悄悄加入扭蛋獎池（可於上方鎖定下次必中）！",
+        scratch: "🃏 已悄悄加入刮刮卡池（可於「🃏 刮刮卡」鎖定下次必中）！",
+        voucher: "🎟️ 已直接送出心願兌換券並通知俊俊！",
+      };
+      setStatus(labels[act], "ok");
+    }
+  } catch (err) {
+    setStatus("出錯：" + err.message, "err");
+  } finally {
+    adminBusy = false;
+    b.disabled = false;
+  }
+});
+
+/* ==================== SECRET NOTES CRUD ==================== */
+function renderNotesAdmin() {
+  const notes = gachaData?.secretNotes?.notes || [];
+  $("admNotesCount").textContent = `共 ${notes.length} 句`;
+  const el = $("admNotesList");
+  el.className = notes.length ? "" : "empty";
+  el.innerHTML = notes.length
+    ? notes.map((txt, idx) => {
+      if (editingNoteIdx === idx) {
+        return `
+          <div class="food-item" data-nidx="${idx}">
+            <div class="fm">
+              <input id="editNoteIn-${idx}" type="text" maxlength="140" value="${escapeHtml(txt)}" />
+              <div class="row-actions">
+                <button class="approve" data-nact="save">💾 儲存</button>
+                <button data-nact="cancel">取消</button>
+              </div>
+            </div>
+          </div>`;
+      }
+      return `
+        <div class="food-item" data-nidx="${idx}">
+          <div class="fm">
+            <div class="fn" style="font-weight:600;line-height:1.45;"><span style="color:#888;font-size:12px;margin-right:6px;">#${idx + 1}</span>${escapeHtml(txt)}</div>
+            <div class="row-actions">
+              <button data-nact="edit">✏️ 編輯</button>
+              <button data-nact="del" class="del">刪除</button>
+            </div>
+          </div>
+        </div>`;
+    }).join("")
+    : "句子庫未有句子";
+}
+
+$("addNoteBtn").addEventListener("click", async () => {
+  if (adminBusy || !requireLoadedData()) return;
+  const txt = $("newNoteInput").value.trim();
+  if (!txt) return setStatus("請先輸入一句打氣說話呀～", "err");
+  const next = [txt, ...(gachaData?.secretNotes?.notes || [])];
+  adminBusy = true;
+  $("addNoteBtn").disabled = true;
+  try {
+    gachaData = await gachaAdmin("saveSecretNotes", { notes: next });
+    $("newNoteInput").value = "";
+    editingNoteIdx = -1;
+    renderAll();
+    setStatus("💌 已新增秘密打氣紙條句子！", "ok");
+  } catch (e) { setStatus("出錯：" + e.message, "err"); }
+  finally { adminBusy = false; $("addNoteBtn").disabled = false; }
+});
+
+$("previewNoteBtn").addEventListener("click", () => {
+  if (!requireLoadedData()) return;
+  const list = gachaData?.secretNotes?.notes || [];
+  if (!list.length) return;
+  const pick = list[Math.floor(Math.random() * list.length)];
+  const box = $("notePreviewBox");
+  box.textContent = `💌 隨機試抽：「${pick}」`;
+  box.hidden = false;
+});
+
+$("admNotesList").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-nact]");
+  if (!b || !requireLoadedData()) return;
+  const idx = Number(b.closest("[data-nidx]").dataset.nidx);
+  const act = b.dataset.nact;
+  const notes = [...(gachaData?.secretNotes?.notes || [])];
+  if (act === "edit") { editingNoteIdx = idx; renderNotesAdmin(); return; }
+  if (act === "cancel") { editingNoteIdx = -1; renderNotesAdmin(); return; }
+  if (adminBusy) return;
+  adminBusy = true;
+  try {
+    if (act === "save") {
+      const val = ($(`editNoteIn-${idx}`)?.value || "").trim();
+      if (!val) return setStatus("句子唔可以留空呀～", "err");
+      notes[idx] = val;
+      gachaData = await gachaAdmin("saveSecretNotes", { notes });
+      editingNoteIdx = -1;
+      renderAll();
+      setStatus("💾 已更新該句秘密打氣紙條！", "ok");
+    } else if (act === "del") {
+      if (notes.length <= 1) return setStatus("最少保留 1 句打氣紙條呀～", "err");
+      if (!confirm("確定刪除呢句紙條？")) return;
+      notes.splice(idx, 1);
+      gachaData = await gachaAdmin("saveSecretNotes", { notes });
+      editingNoteIdx = -1;
+      renderAll();
+      setStatus("已刪除紙條句子", "ok");
+    }
+  } catch (err) { setStatus("出錯：" + err.message, "err"); }
+  finally { adminBusy = false; }
+});
+
+/* ==================== FESTIVAL THEME & STAMP GATE ADMIN ==================== */
+function renderFestivalAdmin() {
+  const f = gachaData?.festival || { active: false, label: "🎂 生日限定", theme: "rose" };
+  const btn = $("festToggleBtn");
+  btn.textContent = f.active ? "✅ 啟用中" : "⏸️ 已關閉";
+  btn.style.background = f.active ? "#249F92" : "#5A636E";
+  $("admFestLabel").value = f.label || "🎂 生日限定";
+  $("admFestTheme").value = f.theme || "rose";
+}
+
+$("festPresetChips").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-fp]");
+  if (!b) return;
+  $("admFestLabel").value = b.dataset.fp;
+  $("admFestTheme").value = b.dataset.ft;
+});
+
+$("festToggleBtn").addEventListener("click", async () => {
+  if (adminBusy || !requireLoadedData()) return;
+  const f = gachaData?.festival || { active: false, label: "🎂 生日限定", theme: "rose" };
+  adminBusy = true;
+  try {
+    gachaData = await gachaAdmin("saveFestivalTheme", {
+      active: !f.active,
+      label: $("admFestLabel").value.trim() || f.label,
+      theme: $("admFestTheme").value,
+    });
+    renderAll();
+    setStatus(gachaData.festival.active ? `🎂 已開啟「${gachaData.festival.label}」全站主題！` : "已關閉節日主題版面", "ok");
+  } catch (e) { setStatus("出錯：" + e.message, "err"); }
+  finally { adminBusy = false; }
+});
+
+$("admFestSaveBtn").addEventListener("click", async () => {
+  if (adminBusy || !requireLoadedData()) return;
+  adminBusy = true;
+  try {
+    gachaData = await gachaAdmin("saveFestivalTheme", {
+      active: true,
+      label: $("admFestLabel").value.trim() || "🎂 生日限定",
+      theme: $("admFestTheme").value,
+    });
+    renderAll();
+    setStatus(`🎂 已套用並開啟「${gachaData.festival.label}」全站主題！`, "ok");
+  } catch (e) { setStatus("出錯：" + e.message, "err"); }
+  finally { adminBusy = false; }
+});
+
+function renderStampGateAdmin() {
+  const sg = gachaData?.stampGate || { active: true, rate: 50, challenges: [] };
+  const btn = $("gateToggleBtn");
+  btn.textContent = sg.active ? "✅ 開啟中" : "⏸️ 已關閉";
+  btn.style.background = sg.active ? "#E85D75" : "#5A636E";
+  $("admGateRate").value = String(sg.rate ?? 50);
+  const list = sg.challenges || [];
+  const el = $("admGateList");
+  el.className = list.length ? "" : "empty";
+  el.innerHTML = list.length
+    ? list.map((txt, idx) => `
+      <div class="food-item" data-gidx="${idx}">
+        <div class="fm">
+          <div class="fn" style="font-weight:600;">#${idx + 1} ${escapeHtml(txt)}</div>
+          <div class="row-actions"><button data-gdel="1" class="del">刪除</button></div>
+        </div>
+      </div>`).join("")
+    : "暫未設定搞笑通關題目";
+}
+
+$("gateToggleBtn").addEventListener("click", async () => {
+  if (adminBusy || !requireLoadedData()) return;
+  const sg = gachaData?.stampGate || { active: true, rate: 50, challenges: [] };
+  adminBusy = true;
+  try {
+    gachaData = await gachaAdmin("saveStampGate", { active: !sg.active, rate: Number($("admGateRate").value), challenges: sg.challenges });
+    renderAll();
+    setStatus(gachaData.stampGate.active ? "😜 已開啟蓋章搞怪通關！" : "已暫停蓋章搞怪通關", "ok");
+  } catch (e) { setStatus("出錯：" + e.message, "err"); }
+  finally { adminBusy = false; }
+});
+
+$("admGateRate").addEventListener("change", async () => {
+  if (adminBusy || !requireLoadedData()) return;
+  const sg = gachaData?.stampGate || { active: true, rate: 50, challenges: [] };
+  adminBusy = true;
+  try {
+    gachaData = await gachaAdmin("saveStampGate", { active: sg.active, rate: Number($("admGateRate").value), challenges: sg.challenges });
+    renderAll();
+    setStatus(`😜 已更新通關觸發機率為 ${gachaData.stampGate.rate}%`, "ok");
+  } catch (e) { setStatus("出錯：" + e.message, "err"); }
+  finally { adminBusy = false; }
+});
+
+$("addGateBtn").addEventListener("click", async () => {
+  if (adminBusy || !requireLoadedData()) return;
+  const txt = $("newGateInput").value.trim();
+  if (!txt) return setStatus("請輸入通關挑戰內容", "err");
+  const sg = gachaData?.stampGate || { active: true, rate: 50, challenges: [] };
+  adminBusy = true;
+  $("addGateBtn").disabled = true;
+  try {
+    gachaData = await gachaAdmin("saveStampGate", { active: sg.active, rate: Number($("admGateRate").value), challenges: [txt, ...(sg.challenges || [])] });
+    $("newGateInput").value = "";
+    renderAll();
+    setStatus("😜 已新增蓋章搞怪通關挑戰！", "ok");
+  } catch (e) { setStatus("出錯：" + e.message, "err"); }
+  finally { adminBusy = false; $("addGateBtn").disabled = false; }
+});
+
+$("admGateList").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-gdel]");
+  if (!b || adminBusy || !requireLoadedData()) return;
+  const idx = Number(b.closest("[data-gidx]").dataset.gidx);
+  const sg = gachaData?.stampGate || { active: true, rate: 50, challenges: [] };
+  const next = [...(sg.challenges || [])];
+  next.splice(idx, 1);
+  adminBusy = true;
+  try {
+    gachaData = await gachaAdmin("saveStampGate", { active: sg.active, rate: sg.rate, challenges: next });
+    renderAll();
+    setStatus("已移除該通關挑戰", "ok");
+  } catch (err) { setStatus("出錯：" + err.message, "err"); }
+  finally { adminBusy = false; }
+});
 
 /* ==================== TAB 1: PRIZES & SHIELDS ==================== */
 function renderShieldPanel() {

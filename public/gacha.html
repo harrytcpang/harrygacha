@@ -1510,6 +1510,218 @@
     background: linear-gradient(90deg, #249F92 0%, #E85D75 100%);
     color: #fff; border: 0; box-shadow: 0 2px 8px rgba(232, 93, 117, 0.3);
   }
+  .r-scratch-special {
+    background: linear-gradient(90deg, #7C5CFA 0%, #D99B26 100%);
+    color: #fff; border: 0;
+  }
+  .r-wish-special {
+    background: linear-gradient(90deg, #E85D75 0%, #F5A623 100%);
+    color: #fff; border: 0;
+  }
+
+  /* ==================== v3: Mood Bar, Wishlist, Wallet Source Tabs & Stamp Gate ==================== */
+  .mood-strip {
+    background: var(--paper); border: 1.5px solid var(--line); border-radius: 16px;
+    padding: 9px 12px; margin-bottom: 12px; box-shadow: var(--shadow-soft);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px;
+  }
+  .mood-partner { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; flex-wrap: wrap; }
+  .mood-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .mood-chip {
+    border: 1px solid var(--line); background: var(--sunken); color: var(--ink);
+    border-radius: 99px; padding: 6px 10px; font-size: 12px; font-weight: 800;
+    cursor: pointer; font-family: inherit; min-height: 36px; transition: all 0.14s ease;
+  }
+  .mood-chip.active { background: var(--berry); border-color: var(--berry); color: #fff; }
+  .hug-btn {
+    border: 1.5px solid var(--berry); background: var(--berry-soft); color: var(--berry-deep);
+    border-radius: 99px; padding: 5px 11px; font-size: 12px; font-weight: 900;
+    cursor: pointer; font-family: inherit; min-height: 34px;
+  }
+  .wish-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 11px; background: var(--sunken); border-radius: 12px;
+    margin-bottom: 6px; font-size: 13px;
+  }
+  .v-src-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .v-src-tab {
+    border: 1.5px solid var(--line); background: var(--sunken); color: var(--ink);
+    border-radius: 99px; padding: 5px 11px; font-size: 12px; font-weight: 800;
+    cursor: pointer; font-family: inherit; min-height: 34px;
+    display: inline-flex; align-items: center; gap: 4px; transition: all 0.14s ease;
+  }
+  .v-src-tab.active { background: var(--berry); border-color: var(--berry); color: #fff; }
+  .v-src-tab.src-scratch.active { background: var(--lavender); border-color: var(--lavender); }
+  .v-src-tab.src-gym.active { background: linear-gradient(90deg, #249F92 0%, #E85D75 100%); border-color: transparent; }
+
+  .ticket.scratch-special {
+    border: 1.5px solid #DFB763;
+    background-image: radial-gradient(rgba(223, 183, 99, 0.16) 1px, transparent 1px), linear-gradient(145deg, #FFFDF7 0%, #FFF4DB 58%, #F4EEFF 100%);
+    background-size: 14px 14px, 100% 100%;
+    box-shadow: 0 8px 20px rgba(223, 183, 99, 0.18);
+  }
+  .ticket.wish-special {
+    border: 1.5px solid #F08BA0;
+    background: linear-gradient(145deg, #FFFDF9 0%, #FFF0F4 62%, #FFF7E6 100%);
+    box-shadow: 0 8px 20px rgba(232, 93, 117, 0.15);
+  }
+  .ticket-emoji {
+    width: 46px; height: 46px; border-radius: 14px;
+    background: rgba(255, 255, 255, 0.88); border: 1.5px solid rgba(31, 41, 51, 0.08);
+    box-shadow: 0 3px 10px rgba(31, 41, 51, 0.07);
+    display: flex; align-items: center; justify-content: center; flex: none;
+  }
+
+  /* Independent Festival Collector Ticket Skins (ONLY applied to vouchers stamped at creation time!) */
+  .ticket.fest-rose {
+    border: 2px solid #EA6A8C !important;
+    background-color: #FFFDF7 !important;
+    background-image: radial-gradient(rgba(241, 190, 92, 0.18) 1.5px, transparent 1.5px), radial-gradient(rgba(83, 195, 211, 0.15) 1.5px, transparent 1.5px), linear-gradient(135deg, #FFFBF2 0%, #FFF7FA 60%, #F4FCFD 100%) !important;
+    background-size: 24px 24px, 24px 24px, 100% 100% !important;
+    background-position: 0 0, 12px 12px, 0 0 !important;
+    box-shadow: 0 8px 22px rgba(234, 106, 140, 0.18);
+  }
+  .ticket.fest-gold {
+    border: 2px solid #C95D67 !important;
+    background-color: #FFF2F5 !important;
+    background-image: radial-gradient(rgba(201, 93, 103, 0.12) 1.5px, transparent 1.5px) !important;
+    background-size: 16px 16px !important;
+    box-shadow: 0 8px 22px rgba(201, 93, 103, 0.18);
+  }
+  .ticket.fest-ice {
+    border: 2px solid #7FA6D6 !important;
+    background-color: #F4F9FE !important;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.92) 2px, transparent 2px), linear-gradient(135deg, #E2EEF9 0%, #F5FAFF 58%, #FFFFFF 100%) !important;
+    background-size: 20px 20px, 100% 100% !important;
+    box-shadow: 0 8px 22px rgba(127, 166, 214, 0.22);
+  }
+  .ticket.fest-xmas {
+    border: 2px solid #7B181A !important;
+    background-color: #FCF6F1 !important;
+    background-image: repeating-linear-gradient(90deg, rgba(123, 24, 26, 0.06) 0 18px, transparent 18px 36px), repeating-linear-gradient(0deg, rgba(28, 38, 30, 0.05) 0 18px, transparent 18px 36px), linear-gradient(135deg, rgba(253, 243, 240, 0.9) 0%, rgba(252, 248, 242, 0.94) 60%, rgba(246, 234, 230, 0.88) 100%) !important;
+    box-shadow: 0 8px 22px rgba(123, 24, 26, 0.18);
+  }
+  .fest-top-strip {
+    margin: 0;
+    padding: 6px 14px;
+    font-size: 11.5px; font-weight: 900; letter-spacing: 0.04em;
+    display: flex; align-items: center; justify-content: space-between;
+    color: #fff;
+    background: linear-gradient(90deg, #E66487 0%, #EB9A54 55%, #4DB7C9 100%);
+  }
+  .ticket.has-fest .ticket-seal-pos { top: 38px; }
+  .fest-top-strip.gold { background: linear-gradient(90deg, #C95D67, #E88B95); color: #FFF8FA; }
+  .fest-top-strip.ice { background: linear-gradient(90deg, #6E9AD0, #9EC1E8); color: #FFFFFF; }
+  .fest-top-strip.xmas {
+    background: repeating-linear-gradient(45deg, rgba(226, 198, 152, 0.16) 0 8px, transparent 8px 16px), linear-gradient(90deg, #7B181A, #2A2E27);
+    color: #FAF2E2;
+  }
+
+  /* ==================== 4 EDITORIAL REFERENCE-MATCHED FESTIVE THEMES ==================== */
+  body.fest-mode-rose {
+    background-color: #FFFBF2;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Crect width='220' height='220' fill='%23FFFBF2'/%3E%3Cg transform='translate(34,36) rotate(3)'%3E%3Cpath d='M0 -13 C3 -8 3.2 -3 0 -1 C-3.2 -3 -3 -8 0 -13Z' fill='%23FCE15E'/%3E%3Cline x1='0' y1='-2' x2='0' y2='2' stroke='%235A463B' stroke-width='1.1'/%3E%3Crect x='-5.5' y='2' width='11' height='36' rx='4.5' fill='%23F1BE5C'/%3E%3Cpath d='M-4 4 C-5 16 -4.5 28 -4 36' stroke='%235A463B' stroke-width='1' fill='none' opacity='0.55'/%3E%3C/g%3E%3Cg transform='translate(148,34) rotate(-32)'%3E%3Cpath d='M0 -13 C3 -8 3.2 -3 0 -1 C-3.2 -3 -3 -8 0 -13Z' fill='%23FCE15E'/%3E%3Cline x1='0' y1='-2' x2='0' y2='2' stroke='%235A463B' stroke-width='1.1'/%3E%3Crect x='-5.5' y='2' width='11' height='36' rx='4.5' fill='%23EA6A8C'/%3E%3Cpath d='M4 4 C4.8 16 4.4 28 3.8 36' stroke='%235A463B' stroke-width='1' fill='none' opacity='0.55'/%3E%3C/g%3E%3Cg transform='translate(96,68) rotate(16)'%3E%3Cpath d='M0 -13 C3 -8 3.2 -3 0 -1 C-3.2 -3 -3 -8 0 -13Z' fill='%23FCE15E'/%3E%3Cline x1='0' y1='-2' x2='0' y2='2' stroke='%235A463B' stroke-width='1.1'/%3E%3Crect x='-5.5' y='2' width='11' height='34' rx='4.5' fill='%23B6E0EC'/%3E%3Cpath d='M-4 4 C-4.8 15 -4.4 26 -3.8 34' stroke='%235A463B' stroke-width='1' fill='none' opacity='0.5'/%3E%3C/g%3E%3Cg transform='translate(28,136) rotate(-14)'%3E%3Cpath d='M0 -13 C3 -8 3.2 -3 0 -1 C-3.2 -3 -3 -8 0 -13Z' fill='%23FCE15E'/%3E%3Cline x1='0' y1='-2' x2='0' y2='2' stroke='%235A463B' stroke-width='1.1'/%3E%3Crect x='-5.5' y='2' width='11' height='35' rx='4.5' fill='%23F8CFD4'/%3E%3Cpath d='M4 4 C4.8 15 4.4 26 3.8 34' stroke='%235A463B' stroke-width='1' fill='none' opacity='0.5'/%3E%3C/g%3E%3Cg transform='translate(126,144) rotate(28)'%3E%3Cpath d='M0 -13 C3 -8 3.2 -3 0 -1 C-3.2 -3 -3 -8 0 -13Z' fill='%23FCE15E'/%3E%3Cline x1='0' y1='-2' x2='0' y2='2' stroke='%235A463B' stroke-width='1.1'/%3E%3Crect x='-5.5' y='2' width='11' height='36' rx='4.5' fill='%2353C3D3'/%3E%3Cpath d='M-4 4 C-4.8 15 -4.4 27 -3.8 35' stroke='%235A463B' stroke-width='1' fill='none' opacity='0.52'/%3E%3C/g%3E%3Cg transform='translate(192,132) rotate(-8)'%3E%3Cpath d='M0 -13 C3 -8 3.2 -3 0 -1 C-3.2 -3 -3 -8 0 -13Z' fill='%23FCE15E'/%3E%3Cline x1='0' y1='-2' x2='0' y2='2' stroke='%235A463B' stroke-width='1.1'/%3E%3Crect x='-5.5' y='2' width='11' height='35' rx='4.5' fill='%23F8CFD4'/%3E%3Cpath d='M-4 4 C-4.8 15 -4.4 26 -3.8 34' stroke='%235A463B' stroke-width='1' fill='none' opacity='0.5'/%3E%3C/g%3E%3Cg transform='translate(74,174) rotate(-4)'%3E%3Cpath d='M0 -13 C3 -8 3.2 -3 0 -1 C-3.2 -3 -3 -8 0 -13Z' fill='%23FCE15E'/%3E%3Cline x1='0' y1='-2' x2='0' y2='2' stroke='%235A463B' stroke-width='1.1'/%3E%3Crect x='-5.5' y='2' width='11' height='35' rx='4.5' fill='%23EA6A8C'/%3E%3Cpath d='M4 4 C4.8 15 4.4 26 3.8 34' stroke='%235A463B' stroke-width='1' fill='none' opacity='0.52'/%3E%3C/g%3E%3Cg fill='%23E8C188' stroke='%235A463B' stroke-width='0.9' stroke-linejoin='round'%3E%3Cpolygon points='76,22 77.6,25.5 81.4,25.8 78.5,28.3 79.4,32 76,30 72.6,32 73.5,28.3 70.6,25.8 74.4,25.5'/%3E%3Cpolygon points='196,46 197.4,49 200.6,49.3 198.2,51.4 198.9,54.5 196,52.8 193.1,54.5 193.8,51.4 191.4,49.3 194.6,49'/%3E%3Cpolygon points='54,106 55.6,109.5 59.4,109.8 56.5,112.3 57.4,116 54,114 50.6,116 51.5,112.3 48.6,109.8 52.4,109.5'/%3E%3Cpolygon points='156,102 157.4,105 160.6,105.3 158.2,107.4 158.9,110.5 156,108.8 153.1,110.5 153.8,107.4 151.4,105.3 154.6,105'/%3E%3Cpolygon points='16,200 17.4,203 20.6,203.3 18.2,205.4 18.9,208.5 16,206.8 13.1,208.5 13.8,205.4 11.4,203.3 14.6,203'/%3E%3Cpolygon points='172,196 173.6,199.5 177.4,199.8 174.5,202.3 175.4,206 172,204 168.6,206 169.5,202.3 166.6,199.8 170.4,199.5'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 210px 210px;
+  }
+  body.fest-mode-gold {
+    background-color: #FDE2E7;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 24 24' shape-rendering='crispEdges'%3E%3Crect width='24' height='24' fill='%23FDE2E7'/%3E%3Cg transform='translate(2,2)'%3E%3Cpath fill='%23C95D67' d='M2 0h2v1H2zm4 0h2v1H6zM1 1h1v1H1zm3 0h2v1H4zm4 0h1v1H8zM0 2h1v3H0zm9 0h1v3H9zM1 5h1v1H1zm7 0h1v1H8zM2 6h1v1H2zm5 0h1v1H7zM3 7h1v1H3zm3 0h1v1H6zM4 8h2v1H4z'/%3E%3Cpath fill='%23EAAAB2' d='M2 1h2v1H2zm4 1h2v3H6zM1 2h8v3H1zm1 3h6v1H2zm1 1h4v1H3zm1 1h2v1H4z'/%3E%3C/g%3E%3Cg transform='translate(14,13)'%3E%3Cpath fill='%23C95D67' d='M2 0h2v1H2zm4 0h2v1H6zM1 1h1v1H1zm3 0h2v1H4zm4 0h1v1H8zM0 2h1v3H0zm9 0h1v3H9zM1 5h1v1H1zm7 0h1v1H8zM2 6h1v1H2zm5 0h1v1H7zM3 7h1v1H3zm3 0h1v1H6zM4 8h2v1H4z'/%3E%3Cpath fill='%23EAAAB2' d='M2 1h2v1H2zm4 1h2v3H6zM1 2h8v3H1zm1 3h6v1H2zm1 1h4v1H3zm1 1h2v1H4z'/%3E%3C/g%3E%3Cpath fill='%23F7B8C3' d='M16 3h1v1h-1zm2 0h1v1h-1zm-3 1h5v1h-5zm1 1h3v1h-3zm1 1h1v1h-1zM4 15h1v1H4zm2 0h1v1H6zm-3 1h5v1H3zm1 1h3v1H4zm1 1h1v1H5z'/%3E%3C/svg%3E");
+    background-size: 112px 112px;
+  }
+  body.fest-mode-ice {
+    background-color: #DCE9F7;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='%23FFFFFF'%3E%3Ccircle cx='28' cy='24' r='4.2' opacity='0.88'/%3E%3Ccircle cx='88' cy='16' r='2.4' opacity='0.78'/%3E%3Ccircle cx='144' cy='38' r='5.4' opacity='0.85'/%3E%3Ccircle cx='196' cy='20' r='2.8' opacity='0.8'/%3E%3Ccircle cx='52' cy='76' r='2.6' opacity='0.75'/%3E%3Ccircle cx='116' cy='86' r='3.6' opacity='0.82'/%3E%3Ccircle cx='178' cy='92' r='2.2' opacity='0.76'/%3E%3Ccircle cx='24' cy='138' r='3.2' opacity='0.8'/%3E%3Ccircle cx='78' cy='148' r='5.8' opacity='0.86'/%3E%3Ccircle cx='148' cy='154' r='2.5' opacity='0.74'/%3E%3Ccircle cx='202' cy='168' r='3.8' opacity='0.84'/%3E%3Ccircle cx='44' cy='198' r='2.1' opacity='0.7'/%3E%3Ccircle cx='122' cy='204' r='3.1' opacity='0.76'/%3E%3C/g%3E%3C/svg%3E"),
+      linear-gradient(180deg, #95B6DC 0%, #B4CEE9 38%, #D4E4F5 66%, #EEF5FC 82%, #F9FBFF 100%);
+    background-size: 220px 220px, 100% 100%;
+    background-attachment: fixed, fixed;
+  }
+  body.fest-mode-xmas {
+    background-color: #5E1718;
+    background-image:
+      repeating-linear-gradient(90deg, transparent 0 44px, rgba(226, 198, 152, 0.42) 44px 46px, transparent 46px 52px, rgba(226, 198, 152, 0.38) 52px 54px, transparent 54px 104px),
+      repeating-linear-gradient(0deg, transparent 0 44px, rgba(226, 198, 152, 0.42) 44px 46px, transparent 46px 52px, rgba(226, 198, 152, 0.38) 52px 54px, transparent 54px 104px),
+      repeating-linear-gradient(90deg, rgba(138, 28, 30, 0.62) 0 38px, rgba(24, 34, 27, 0.68) 38px 62px, rgba(102, 20, 22, 0.56) 62px 92px, rgba(28, 38, 30, 0.62) 92px 104px),
+      repeating-linear-gradient(0deg, rgba(138, 28, 30, 0.58) 0 38px, rgba(24, 34, 27, 0.64) 38px 62px, rgba(102, 20, 22, 0.52) 62px 92px, rgba(28, 38, 30, 0.58) 92px 104px);
+    background-size: 104px 104px;
+  }
+  body.fest-mode-rose header.topbar { border-bottom: 2px solid #EA6A8C; }
+  body.fest-mode-gold header.topbar { border-bottom: 2px solid #C95D67; }
+  body.fest-mode-ice header.topbar { border-bottom: 2px solid #89B1DC; }
+  body.fest-mode-xmas header.topbar { border-bottom: 2px solid #7B181A; }
+
+  .fest-hero-banner {
+    position: relative; overflow: hidden; border-radius: 16px;
+    padding: 10px 15px; margin-bottom: 11px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    box-shadow: 0 8px 22px rgba(31, 41, 51, 0.12);
+  }
+  .fest-hero-banner.hidden { display: none !important; }
+  .fest-hero-banner.theme-rose {
+    background-color: #FFFBF2;
+    background-image: radial-gradient(rgba(234, 106, 140, 0.14) 1.5px, transparent 1.5px), radial-gradient(rgba(83, 195, 211, 0.14) 1.5px, transparent 1.5px);
+    background-size: 22px 22px; background-position: 0 0, 11px 11px;
+    border: 2px solid #EA6A8C; color: #4E2430;
+  }
+  .fest-hero-banner.theme-gold {
+    background-color: #FDE2E7;
+    background-image: radial-gradient(rgba(201, 93, 103, 0.15) 1.5px, transparent 1.5px);
+    background-size: 14px 14px; border: 2px solid #C95D67; color: #842934;
+  }
+  .fest-hero-banner.theme-ice {
+    background-color: #B4CFE9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='70' viewBox='0 0 140 70'%3E%3Cg fill='%23FFFFFF'%3E%3Ccircle cx='18' cy='16' r='3.2' opacity='0.9'/%3E%3Ccircle cx='66' cy='12' r='2.2' opacity='0.8'/%3E%3Ccircle cx='112' cy='26' r='4' opacity='0.88'/%3E%3Ccircle cx='42' cy='46' r='2.6' opacity='0.82'/%3E%3Ccircle cx='90' cy='52' r='3.2' opacity='0.85'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(135deg, #91B4DC 0%, #BAD3EC 52%, #EBF3FC 100%);
+    border: 2px solid #7FA6D6; color: #1D3557;
+  }
+  .fest-hero-banner.theme-xmas {
+    background-color: #5E1718;
+    background-image: repeating-linear-gradient(90deg, transparent 0 26px, rgba(226, 198, 152, 0.48) 26px 27.5px, transparent 27.5px 31px, rgba(226, 198, 152, 0.42) 31px 32.5px, transparent 32.5px 62px), repeating-linear-gradient(0deg, transparent 0 26px, rgba(226, 198, 152, 0.48) 26px 27.5px, transparent 27.5px 31px, rgba(226, 198, 152, 0.42) 31px 32.5px, transparent 32.5px 62px), repeating-linear-gradient(90deg, rgba(138, 28, 30, 0.72) 0 22px, rgba(24, 34, 27, 0.74) 22px 38px, rgba(102, 20, 22, 0.65) 38px 62px), repeating-linear-gradient(0deg, rgba(138, 28, 30, 0.68) 0 22px, rgba(24, 34, 27, 0.7) 22px 38px, rgba(102, 20, 22, 0.6) 38px 62px);
+    border: 2px solid #9D9A96; color: #FAF3E6;
+  }
+  .fest-hero-banner.theme-xmas::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 10px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='10' viewBox='0 0 28 10'%3E%3Cpath d='M0 0h28v4c-3.5 0-4.5 5-7 5s-3.5-5-7-5-4.5 5-7 5-3.5-5-7-5z' fill='%23B4B3B0' fill-opacity='0.78'/%3E%3Ccircle cx='7' cy='5.5' r='1' fill='%235E1718'/%3E%3Ccircle cx='21' cy='5.5' r='1' fill='%235E1718'/%3E%3C/svg%3E");
+    background-repeat: repeat-x; pointer-events: none;
+  }
+  .fest-hero-title { font-size: 15px; font-weight: 900; display: flex; align-items: center; gap: 6px; position: relative; z-index: 1; }
+  .fest-hero-ico { flex: none; position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; min-width: 52px; min-height: 40px; }
+
+  .fest-float-layer { position: fixed; top: 0; left: 0; right: 0; height: 220px; pointer-events: none; z-index: 0; overflow: hidden; }
+  .fest-sticker-layer { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+  main { position: relative; z-index: 2; }
+  .fest-flake { position: absolute; top: -24px; font-size: 16px; opacity: 0.32; animation: flakeFall linear infinite; }
+  @keyframes flakeFall {
+    0% { transform: translateY(-10px) rotate(0deg); opacity: 0; }
+    15% { opacity: 0.4; }
+    85% { opacity: 0.28; }
+    100% { transform: translateY(230px) rotate(140deg); opacity: 0; }
+  }
+  .fest-sticker { position: absolute; filter: drop-shadow(0 6px 14px rgba(31, 41, 51, 0.14)); opacity: 0.92; }
+  .fest-sticker.tl { top: 64px; left: 10px; }
+  .fest-sticker.tr { top: 68px; right: 14px; }
+  .fest-sticker.bl { bottom: 18px; left: 12px; }
+  .fest-sticker.br { bottom: 18px; right: 14px; }
+  .fest-lace-top {
+    position: absolute; top: 54px; left: 0; right: 0; height: 22px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='22' viewBox='0 0 48 22'%3E%3Cpath d='M0 0h48v9c-6 0-7 11-12 11s-6-11-12-11-7 11-12 11S6 9 0 9z' fill='%238D8E8C' fill-opacity='0.82' stroke='%232B1919' stroke-opacity='0.28' stroke-width='1'/%3E%3Ccircle cx='12' cy='11' r='2' fill='%233A1415' fill-opacity='0.65'/%3E%3Ccircle cx='36' cy='11' r='2' fill='%233A1415' fill-opacity='0.65'/%3E%3Ccircle cx='24' cy='5' r='1.3' fill='%233A1415' fill-opacity='0.5'/%3E%3C/svg%3E");
+    background-repeat: repeat-x; opacity: 0.88;
+  }
+  .fest-lace-bottom {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 22px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='22' viewBox='0 0 48 22'%3E%3Cpath d='M0 22h48v-9c-6 0-7-11-12-11s-6 11-12 11-7-11-12-11S6 13 0 13z' fill='%238D8E8C' fill-opacity='0.82' stroke='%232B1919' stroke-opacity='0.28' stroke-width='1'/%3E%3Ccircle cx='12' cy='11' r='2' fill='%233A1415' fill-opacity='0.65'/%3E%3Ccircle cx='36' cy='11' r='2' fill='%233A1415' fill-opacity='0.65'/%3E%3C/svg%3E");
+    background-repeat: repeat-x; opacity: 0.88;
+  }
+  @media (max-width: 768px) {
+    .fest-sticker, .fest-lace-top, .fest-lace-bottom { display: none !important; }
+  }
+
+  /* Stamp Gate Challenge Box inside Wooden Stamp Ceremony Modal */
+  .gate-challenge-box {
+    background: linear-gradient(145deg, var(--berry-soft), var(--butter-soft));
+    border: 2px dashed var(--berry); border-radius: 14px;
+    padding: 12px 13px; text-align: center; margin: 10px 0;
+  }
+  .desk-pad.gate-locked { opacity: 0.45; pointer-events: none; filter: grayscale(0.25); }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -1518,6 +1730,8 @@
 </head>
 <body>
 <canvas id="confettiCanvas"></canvas>
+<div class="fest-float-layer" id="festFloatLayer" aria-hidden="true"></div>
+<div class="fest-sticker-layer" id="festStickerLayer" aria-hidden="true"></div>
 
 <header class="topbar">
   <div class="top-inner">
@@ -1537,6 +1751,32 @@
 <main>
   <div id="offlineBanner" class="banner-offline">
     ⚠️ 目前係本機預覽模式（未連上雲端 API），操作會暫存喺呢部機；部署上 Netlify 並執行 SQL 後就會即時雙機同步！
+  </div>
+
+  <!-- 🎂 節日限定主題橫幅（開咗主題先出現，長字收納入 ⓘ） -->
+  <div class="fest-hero-banner hidden" id="festHeroBanner">
+    <div style="display:flex;align-items:center;gap:7px;position:relative;z-index:1;">
+      <div class="fest-hero-title" id="festHeroTitle">🎂 生日限定 主題</div>
+      <button class="info-btn" type="button" onclick="toggleInfoBox('infoFestBanner')" aria-label="節日限定說明" style="background:color-mix(in srgb, currentColor 14%, transparent);border-color:color-mix(in srgb, currentColor 48%, transparent);color:inherit;">i</button>
+    </div>
+    <div class="fest-hero-ico" id="festHeroIco"></div>
+  </div>
+  <div class="info-popover" id="infoFestBanner">
+    只有呢段期間抽出嘅新券會永久保留專屬節日卡面，舊券同日常券不受影響 ✨
+  </div>
+
+  <!-- 🔋 情侶今日電量＋遠端回傳抱抱 -->
+  <div class="mood-strip" id="moodStrip">
+    <div class="mood-partner">
+      <span id="partnerMoodText">🌸 思思剛剛話：🥺 掛住俊俊</span>
+      <button class="hug-btn" type="button" onclick="sendCoupleHug()">🫂 回傳抱抱</button>
+    </div>
+    <div class="mood-chips" id="myMoodChips">
+      <button class="mood-chip" type="button" data-mood="✨ 能量滿滿" onclick="setCoupleMood('✨ 能量滿滿')">✨ 能量滿滿</button>
+      <button class="mood-chip" type="button" data-mood="🔋 返工好攰" onclick="setCoupleMood('🔋 返工好攰')">🔋 返工好攰</button>
+      <button class="mood-chip" type="button" data-mood="💪 約做 Gym" onclick="setCoupleMood('💪 約做 Gym')">💪 約做 Gym</button>
+      <button class="mood-chip" id="moodMissBtn" type="button" data-mood="🥺 掛住思思" onclick="setCoupleMood(this.dataset.mood)">🥺 掛住思思</button>
+    </div>
   </div>
 
   <!-- ==================== TAB 1: 雙人刷牙仔 ==================== -->
@@ -1815,7 +2055,7 @@
         <span class="streak-goal-chip" id="scratchCountChip">剩餘 0 張</span>
       </div>
       <div class="info-popover" id="infoScratchBox">
-        點擊「✨ 抽一張開刮」會彈出放大刮刮卡，用手指直接刮開金色塗層！有機會中 🥚 扭蛋、扭蛋升級 Buff、甜蜜互動小券、思思紙條或神秘高階盲盒。完成 3 個特別懸賞或思思贈送即可獲得！
+        點擊「✨ 抽一張開刮」會彈出放大刮刮卡，用手指直接刮開金色塗層，揭曉思思準備嘅神秘驚喜 ✨ 完成 3 個特別懸賞或思思贈送即可獲得！
       </div>
       <div class="scratch-deck-box">
         <div style="font-size:36px;line-height:1;margin-bottom:6px;">🃏✨</div>
@@ -1823,6 +2063,19 @@
         <button class="btn btn-lavender" id="btnLaunchScratch" onclick="openScratchCardModal()">✨ 抽一張開刮</button>
       </div>
       <div id="scratchHistoryList"></div>
+    </div>
+
+    <!-- 🔮 俊俊秘密心願許願箱（不限數量、不劇透玩法） -->
+    <div class="card" id="secWishlist">
+      <div class="card-head">
+        <h2 class="card-title">🔮 俊俊秘密心願許願箱</h2>
+        <span class="streak-goal-chip" id="wishCountChip">0 個心願</span>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <input id="wishInput" maxlength="100" placeholder="寫低一個小願望（例：想食某間餐廳／想要某件小物）" onkeydown="if(event.key==='Enter') addWishItem()" />
+        <button class="btn btn-berry btn-sm" type="button" style="flex:none;" onclick="addWishItem()">✨ 許願</button>
+      </div>
+      <div id="frontWishList"></div>
     </div>
 
     <div class="card">
@@ -1881,6 +2134,12 @@
         <button class="pill-btn" data-vf="redeemed" onclick="setVoucherFilter('redeemed', this)">已兌換 (<span id="vfRedeemed">0</span>)</button>
         <button class="pill-btn" data-vf="all" onclick="setVoucherFilter('all', this)">全部</button>
       </div>
+      <div class="v-src-tabs" id="walletSourceTabs">
+        <button class="v-src-tab active" type="button" data-vsrc="all" onclick="setWalletSourceFilter('all')">全部 (<span id="vCntAll">0</span>)</button>
+        <button class="v-src-tab" type="button" data-vsrc="gacha" onclick="setWalletSourceFilter('gacha')">🥚 扭蛋券 (<span id="vCntGacha">0</span>)</button>
+        <button class="v-src-tab src-scratch" type="button" data-vsrc="scratch" onclick="setWalletSourceFilter('scratch')">🃏 刮刮卡券 (<span id="vCntScratch">0</span>)</button>
+        <button class="v-src-tab src-gym" type="button" data-vsrc="gym" onclick="setWalletSourceFilter('gym')">🏆 Gym 大獎 (<span id="vCntGym">0</span>)</button>
+      </div>
 
       <!-- ♻️ 4 級階梯 3 合 1 進化合成爐（綠→藍 / 藍→紫 / 紫→金） -->
       <div class="fuse-bar" id="fuseBar">
@@ -1922,7 +2181,7 @@
 
       <div class="gym-arena">
         <div class="gym-prize-head">
-          <div class="gym-prize-title" id="gymPrizeTitle">🥩 雙人慶功燒肉大餐</div>
+          <div class="gym-prize-title" id="gymPrizeTitle">🎁 神秘大獎</div>
           <span class="duo-tag ok" id="gymModePill">各 5 次匯合</span>
         </div>
 
@@ -2208,7 +2467,17 @@
     <h2 style="font-size:15.5px;font-weight:900;margin:0 0 3px;" id="stageHeading">🔴 準備為呢張券蓋章兌換</h2>
     <p class="muted-sm" style="margin:0;" id="stageHint">撳張券或者下面紅色掣，即刻「啪」一聲蓋印並通知思思！</p>
 
-    <div class="desk-pad" onclick="triggerStampSlam()">
+    <!-- 😜 蓋章兌換・思思隨機搞怪通關 -->
+    <div class="gate-challenge-box" id="stampGateBox" style="display:none;">
+      <div style="font-size:12px;font-weight:900;color:var(--berry-deep);margin-bottom:4px;">😜 思思突發搞怪通關！</div>
+      <div style="font-size:14.5px;font-weight:900;line-height:1.45;margin-bottom:10px;" id="stampGateText"></div>
+      <div style="display:flex;gap:8px;justify-content:center;">
+        <button class="btn btn-soft btn-sm" type="button" onclick="rerollStampGate()">🎲 換一題</button>
+        <button class="btn btn-berry btn-sm" type="button" onclick="passStampGate()">✅ 我做到啦！解鎖蓋章</button>
+      </div>
+    </div>
+
+    <div class="desk-pad" id="stampDeskPad" onclick="triggerStampSlam()">
       <svg class="rubber-stamper" id="rubberStamper" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
           <linearGradient id="woodKnob" x1="0" y1="0" x2="1" y2="1">
@@ -2402,6 +2671,7 @@ let activeBrushPerson = "俊俊"; // 俊俊獎勵站專屬俊俊打卡（思思�
 let viewYear = null;
 let viewMonth = null; // 1..12
 let voucherFilter = "unused";
+let walletSourceFilter = "all"; // all | gacha | scratch | gym
 let fuseMode = false;
 let fuseTier = "common"; // common | rare | epic
 let fuseSelectedIds = [];
@@ -2411,6 +2681,7 @@ let spinningGacha = false;
 let stampStyle = localStorage.getItem("gacha_stamp_style") || "round";
 let stampingVoucherId = null;
 let isStamping = false;
+let stampGatePassed = true;
 let devicePushEndpoint = null;
 let deviceFullPrefs = { food: true, brush_am: true, brush_pm: true, dates: {} };
 
@@ -3108,8 +3379,32 @@ function handleOfflineAction(p) {
     const half = Math.max(1, Math.floor((st.gym.totalTarget || 10) / 2));
     st.gym.unlocked = st.gym.mode === "split" ? (st.gym.harryCount >= half && st.gym.lunaCount >= half) : (st.gym.totalDone >= st.gym.totalTarget);
     recomputeDemoState(st);
-    const msg = p.action === "gym_undo" ? "已撤銷做 Gym 紀錄" : p.action === "gym_claim_prize" ? `🏆 已領取雙人做Gym成功特別大獎「${st.gym.prizeTitle}」！` : `🏋️ ${person} 做 Gym +1！`;
+    const msg = p.action === "gym_undo" ? "已撤銷做 Gym 紀錄" : p.action === "gym_claim_prize" ? `🏆 神秘大獎揭曉：「${st.gym.prizeTitle}」！` : `🏋️ ${person} 做 Gym +1！`;
     return { ok: true, message: msg, state: st };
+  }
+  if (p.action === "add_wish") {
+    if (!st.wishes) st.wishes = [];
+    st.wishes.unshift({ id: Date.now(), text: p.text, done: false, created_at: nowIso });
+    recomputeDemoState(st);
+    return { ok: true, message: "🔮 已投入心願許願箱 ✨", state: st };
+  }
+  if (p.action === "delete_wish") {
+    st.wishes = (st.wishes || []).filter((w) => w.id !== p.id);
+    recomputeDemoState(st);
+    return { ok: true, message: "已移除心願", state: st };
+  }
+  if (p.action === "set_mood") {
+    if (!st.mood) st.mood = { harry: { mood: "✨ 能量滿滿" }, luna: { mood: "🥺 掛住俊俊" }, hugCount: 0 };
+    const k = person === "思思" ? "luna" : "harry";
+    st.mood[k] = { mood: p.mood, updatedAt: nowIso };
+    recomputeDemoState(st);
+    return { ok: true, message: `📡 已更新狀態：「${p.mood}」`, state: st };
+  }
+  if (p.action === "send_hug") {
+    if (!st.mood) st.mood = { harry: { mood: "✨ 能量滿滿" }, luna: { mood: "🥺 掛住俊俊" }, hugCount: 0 };
+    st.mood.hugCount = (st.mood.hugCount || 0) + 1;
+    recomputeDemoState(st);
+    return { ok: true, message: "🫂 已回傳遠端抱抱！", state: st };
   }
   return { ok: true, state: st };
 }
@@ -3174,12 +3469,186 @@ function renderAll() {
     gBadge.classList.toggle("show", gachaAlerts > 0);
   }
 
+  applyFestivalThemeUI();
+  renderMoodAndWishes();
   renderBrushTab();
   renderGymTab();
   renderGachaTab();
   renderQuestsAndScratch();
   renderVouchersTab();
   maybeShowUnseenQuestPopup();
+}
+
+const FEST_SVGS = {
+  candleTrio: `<svg width="74" height="52" viewBox="0 0 80 58" fill="none" xmlns="http://www.w3.org/2000/svg"><g transform="translate(18,22) rotate(-18)"><path d="M0 -13 C3 -8 3.2 -3 0 -1 C-3.2 -3 -3 -8 0 -13Z" fill="#FCE15E"/><line x1="0" y1="-2" x2="0" y2="2" stroke="#5A463B" stroke-width="1.2"/><rect x="-5.5" y="2" width="11" height="32" rx="4.5" fill="#F1BE5C"/><path d="M-3.8 4 C-4.4 14 -4.2 24 -3.6 31" stroke="#5A463B" stroke-width="1" fill="none" opacity="0.55"/></g><g transform="translate(40,18) rotate(2)"><path d="M0 -14 C3.2 -8.5 3.4 -3 0 -1 C-3.4 -3 -3.2 -8.5 0 -14Z" fill="#FCE15E"/><line x1="0" y1="-2" x2="0" y2="2" stroke="#5A463B" stroke-width="1.2"/><rect x="-6" y="2" width="12" height="36" rx="5" fill="#EA6A8C"/><path d="M4.2 4 C4.8 15 4.4 26 3.8 34" stroke="#5A463B" stroke-width="1" fill="none" opacity="0.55"/></g><g transform="translate(61,23) rotate(18)"><path d="M0 -13 C3 -8 3.2 -3 0 -1 C-3.2 -3 -3 -8 0 -13Z" fill="#FCE15E"/><line x1="0" y1="-2" x2="0" y2="2" stroke="#5A463B" stroke-width="1.2"/><rect x="-5.5" y="2" width="11" height="32" rx="4.5" fill="#53C3D3"/><path d="M-3.8 4 C-4.4 14 -4.2 24 -3.6 31" stroke="#5A463B" stroke-width="1" fill="none" opacity="0.52"/></g><polygon points="9,12 10.6,15.5 14.4,15.8 11.5,18.3 12.4,22 9,20 5.6,22 6.5,18.3 3.6,15.8 7.4,15.5" fill="#E8C188" stroke="#5A463B" stroke-width="0.9"/><polygon points="71,10 72.3,12.8 75.3,13.1 73,15.1 73.7,18 71,16.4 68.3,18 69,15.1 66.7,13.1 69.7,12.8" fill="#E8C188" stroke="#5A463B" stroke-width="0.9"/></svg>`,
+  birthdayCake: `<svg width="108" height="98" viewBox="0 0 126 114" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 48 L14 90 Q63 112 112 90 L112 48 Z" fill="#EBDCD0"/><g stroke="#EA6A8C" stroke-width="5" opacity="0.82"><line x1="22" y1="56" x2="22" y2="94"/><line x1="34" y1="62" x2="34" y2="100"/><line x1="46" y1="66" x2="46" y2="103"/><line x1="58" y1="68" x2="58" y2="105"/><line x1="70" y1="68" x2="70" y2="105"/><line x1="82" y1="66" x2="82" y2="103"/><line x1="94" y1="62" x2="94" y2="99"/><line x1="106" y1="55" x2="106" y2="92"/></g><path d="M63 72 C40 62 14 55 14 38 C14 25 27 18 40 20 C51 22 58 28 63 34 C68 28 75 22 86 20 C99 18 112 25 112 38 C112 55 86 62 63 72 Z" fill="#FFF7EB" stroke="#EA6A8C" stroke-width="4.5" stroke-linejoin="round"/><text x="63" y="45" text-anchor="middle" fill="#4E2430" font-size="10.5" font-weight="900" font-family="sans-serif">HAPPY</text><text x="63" y="57" text-anchor="middle" fill="#4E2430" font-size="9.5" font-weight="900" font-family="sans-serif">BIRTHDAY</text><g><rect x="33" y="10" width="4.5" height="16" rx="2" fill="#F1BE5C"/><path d="M35.2 2 C37.2 6.5 37.2 9.5 35.2 10.5 C33.2 9.5 33.2 6.5 35.2 2 Z" fill="#FCE15E"/><rect x="52" y="14" width="4.5" height="16" rx="2" fill="#EA6A8C"/><path d="M54.2 6 C56.2 10.5 56.2 13.5 54.2 14.5 C52.2 13.5 52.2 10.5 54.2 6 Z" fill="#FCE15E"/><rect x="72" y="14" width="4.5" height="16" rx="2" fill="#53C3D3"/><path d="M74.2 6 C76.2 10.5 76.2 13.5 74.2 14.5 C72.2 13.5 72.2 10.5 74.2 6 Z" fill="#FCE15E"/><rect x="90" y="10" width="4.5" height="16" rx="2" fill="#F8CFD4"/><path d="M92.2 2 C94.2 6.5 94.2 9.5 92.2 10.5 C90.2 9.5 90.2 6.5 92.2 2 Z" fill="#FCE15E"/></g></svg>`,
+  velvetBow(uid, w = 92, h = 68) {
+    return `<svg width="${w}" height="${h}" viewBox="0 0 96 72" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="vbG_${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6E121F"/><stop offset="50%" stop-color="#480912"/><stop offset="100%" stop-color="#2D0409"/></linearGradient></defs><path d="M46 28 L20 62 L32 64 L49 34 Z" fill="url(#vbG_${uid})"/><path d="M50 28 L76 62 L64 64 L47 34 Z" fill="url(#vbG_${uid})"/><path d="M47 26 C32 10 10 12 10 26 C10 38 30 38 47 30 Z" fill="url(#vbG_${uid})" stroke="#8F2232" stroke-width="1.2"/><path d="M49 26 C64 10 86 12 86 26 C86 38 66 38 49 30 Z" fill="url(#vbG_${uid})" stroke="#8F2232" stroke-width="1.2"/><rect x="42" y="21" width="12" height="13" rx="4" fill="#5D0D18" stroke="#8F2232" stroke-width="1.2"/></svg>`;
+  },
+  cutoutStar: `<svg width="54" height="54" viewBox="0 0 58 58" fill="none" xmlns="http://www.w3.org/2000/svg"><polygon points="29,4 36,20 54,21 40,32 45,50 29,40 13,50 18,32 4,21 22,20" fill="#92908A" opacity="0.88"/></svg>`,
+  snowCat: `<svg width="112" height="86" viewBox="0 0 118 92" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="58" cy="78" rx="44" ry="10" fill="#C9DBF0" opacity="0.72"/><path d="M84 62 C98 54 104 32 95 16 C91 10 83 12 84 20 C85 32 82 46 72 54 Z" fill="#C8B098" stroke="#B2967D" stroke-width="1.5"/><path d="M26 70 C24 54 38 44 58 46 C76 48 84 58 82 70 C80 76 68 78 52 78 C36 78 27 76 26 70 Z" fill="#F8F3EC"/><path d="M52 47 C62 46 74 52 78 62 C70 64 62 60 54 55 Z" fill="#C7AC92" opacity="0.85"/><path d="M24 72 C24 68 34 68 36 72 C36 75 24 75 24 72 Z" fill="#FFFDF9"/><circle cx="38" cy="52" r="15" fill="#FAF5EE"/><polygon points="26,44 28,32 37,40" fill="#D4BCA5"/><polygon points="48,40 53,31 54,44" fill="#D4BCA5"/><path d="M31 52 Q34 49 37 52" stroke="#5A4638" stroke-width="1.8" stroke-linecap="round"/><path d="M41 52 Q44 49 47 52" stroke="#5A4638" stroke-width="1.8" stroke-linecap="round"/><circle cx="39" cy="55.5" r="1.6" fill="#E39AA4"/><path d="M36 58 Q39 60 42 58" stroke="#7A6152" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+  pixelHeartBadge: `<svg width="50" height="44" viewBox="0 0 24 22" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><g transform="translate(2,2)"><path fill="#C95D67" d="M4 0h4v2H4zm8 0h4v2h-4zM2 2h2v2H2zm6 0h4v2H8zm8 0h2v2h-2zM0 4h2v6H0zm18 0h2v6h-2zM2 10h2v2H2zm14 0h2v2h-2zM4 12h2v2H4zm10 0h2v2h-2zM6 14h2v2H6zm6 0h2v2h-2zM8 16h4v2H8z"/><path fill="#EAAAB2" d="M4 2h4v2H4zm8 0h4v2h-4zM2 4h16v6H2zm2 6h12v2H4zm2 2h8v2H6zm2 2h4v2H8z"/></g></svg>`,
+};
+
+function applyFestivalThemeUI() {
+  const f = appState?.festival;
+  document.body.classList.remove("fest-mode-rose", "fest-mode-gold", "fest-mode-ice", "fest-mode-xmas");
+  const banner = document.getElementById("festHeroBanner");
+  const floatLayer = document.getElementById("festFloatLayer");
+  const stickerLayer = document.getElementById("festStickerLayer");
+  if (!f || !f.active) {
+    if (banner) banner.classList.add("hidden");
+    const infoBox = document.getElementById("infoFestBanner");
+    if (infoBox) infoBox.classList.remove("open");
+    if (floatLayer) floatLayer.innerHTML = "";
+    if (stickerLayer) stickerLayer.innerHTML = "";
+    return;
+  }
+  const theme = ["rose", "gold", "ice", "xmas"].includes(f.theme) ? f.theme : "rose";
+  document.body.classList.add(`fest-mode-${theme}`);
+  if (banner) {
+    banner.className = `fest-hero-banner theme-${theme}`;
+    document.getElementById("festHeroTitle").textContent = `${f.label || "🎂 節日限定"} 主題`;
+    const heroArt = {
+      rose: FEST_SVGS.candleTrio,
+      gold: FEST_SVGS.pixelHeartBadge,
+      ice: FEST_SVGS.snowCat.replace('width="112" height="86"', 'width="64" height="50"'),
+      xmas: FEST_SVGS.velvetBow("hero", 58, 43),
+    };
+    document.getElementById("festHeroIco").innerHTML = heroArt[theme] || "🎂";
+  }
+  if (stickerLayer) {
+    if (theme === "rose") {
+      stickerLayer.innerHTML = `<div class="fest-sticker bl">${FEST_SVGS.birthdayCake}</div>`;
+    } else if (theme === "xmas") {
+      stickerLayer.innerHTML = `
+        <div class="fest-lace-top"></div>
+        <div class="fest-lace-bottom"></div>
+        <div class="fest-sticker tl" style="top:84px;left:18px;">${FEST_SVGS.cutoutStar}</div>
+        <div class="fest-sticker tr" style="top:54px;right:18px;">${FEST_SVGS.velvetBow("tr", 92, 68)}</div>
+        <div class="fest-sticker bl" style="bottom:8px;left:18px;">${FEST_SVGS.velvetBow("bl", 92, 68)}</div>
+        <div class="fest-sticker br" style="bottom:36px;right:24px;">${FEST_SVGS.cutoutStar}</div>`;
+    } else if (theme === "ice") {
+      stickerLayer.innerHTML = `<div class="fest-sticker br">${FEST_SVGS.snowCat}</div>`;
+    } else if (theme === "gold") {
+      stickerLayer.innerHTML = `
+        <div class="fest-sticker tl" style="top:76px;left:14px;opacity:0.7;">${FEST_SVGS.pixelHeartBadge}</div>
+        <div class="fest-sticker br" style="bottom:20px;right:18px;opacity:0.7;">${FEST_SVGS.pixelHeartBadge}</div>`;
+    } else {
+      stickerLayer.innerHTML = "";
+    }
+  }
+  if (floatLayer) {
+    const icons = { rose: ["🎂", "🎉", "✨", "🕯️"], gold: ["💘", "💗", "✨", "🎀"], ice: ["❄️", "🤍", "❄️", "✨"], xmas: ["🎀", "⭐", "✨", "🎄"] }[theme] || ["✨"];
+    floatLayer.innerHTML = Array.from({ length: 7 }, (_, i) => {
+      const left = 6 + i * 14;
+      const dur = (6.4 + (i % 4) * 1.6).toFixed(1);
+      const delay = (i * 0.8).toFixed(1);
+      return `<span class="fest-flake" style="left:${left}%;animation-duration:${dur}s;animation-delay:-${delay}s;">${icons[i % icons.length]}</span>`;
+    }).join("");
+  }
+}
+
+function renderMoodAndWishes() {
+  const m = appState?.mood || { harry: { mood: "✨ 能量滿滿" }, luna: { mood: "🥺 掛住俊俊" }, hugCount: 0 };
+  const isLuna = currentActor === "思思";
+  const partnerLabel = isLuna ? "🦁 俊俊剛剛話：" : "🌸 思思剛剛話：";
+  const partnerMood = isLuna ? (m.harry?.mood || "✨ 能量滿滿") : (m.luna?.mood || "🥺 掛住俊俊");
+  const myMood = isLuna ? (m.luna?.mood || "") : (m.harry?.mood || "");
+  const pEl = document.getElementById("partnerMoodText");
+  if (pEl) pEl.textContent = `${partnerLabel}${partnerMood}${m.hugCount > 0 ? `（互抱 ×${m.hugCount}）` : ""}`;
+  const missBtn = document.getElementById("moodMissBtn");
+  if (missBtn) {
+    const missLabel = isLuna ? "🥺 掛住俊俊" : "🥺 掛住思思";
+    missBtn.dataset.mood = missLabel;
+    missBtn.textContent = missLabel;
+  }
+  document.querySelectorAll("#myMoodChips .mood-chip").forEach((b) => {
+    b.classList.toggle("active", b.dataset.mood === myMood);
+  });
+
+  const wishes = appState?.wishes || [];
+  const activeCnt = wishes.filter((w) => !w.done).length;
+  const chip = document.getElementById("wishCountChip");
+  if (chip) chip.textContent = `${activeCnt} 個心願`;
+  const wList = document.getElementById("frontWishList");
+  if (wList) {
+    wList.innerHTML = wishes.length
+      ? wishes.map((w) => `
+        <div class="wish-row" style="opacity:${w.done ? 0.6 : 1};">
+          <span>${w.done ? "✅ " : "🌟 "}${esc(w.text)}</span>
+          <button class="gym-undo-btn" type="button" onclick="deleteWishItem(${w.id})" title="移除">✕</button>
+        </div>`).join("")
+      : '<div class="muted-sm" style="text-align:center;padding:6px 0;">未有心願，寫低你最近想要嘅嘢啦 ✨</div>';
+  }
+}
+
+async function setCoupleMood(mood) {
+  if (busyAction) return;
+  busyAction = true;
+  try {
+    const res = await apiPost({ action: "set_mood", person: currentActor, mood });
+    appState = res.state;
+    renderMoodAndWishes();
+    playPopSound();
+    showToast(res.message);
+  } catch (err) {
+    showToast("⚠️ " + err.message);
+  } finally {
+    busyAction = false;
+  }
+}
+
+async function sendCoupleHug() {
+  if (busyAction) return;
+  busyAction = true;
+  try {
+    const res = await apiPost({ action: "send_hug", person: currentActor });
+    appState = res.state;
+    renderMoodAndWishes();
+    playWinSound();
+    launchConfetti();
+    showToast(res.message);
+  } catch (err) {
+    showToast("⚠️ " + err.message);
+  } finally {
+    busyAction = false;
+  }
+}
+
+async function addWishItem() {
+  if (busyAction) return;
+  const inp = document.getElementById("wishInput");
+  const text = (inp?.value || "").trim();
+  if (!text) { showToast("寫低一個小願望先呀～"); return; }
+  busyAction = true;
+  try {
+    const res = await apiPost({ action: "add_wish", text });
+    if (inp) inp.value = "";
+    appState = res.state;
+    renderMoodAndWishes();
+    playPopSound();
+    showToast(res.message);
+  } catch (err) {
+    showToast("⚠️ " + err.message);
+  } finally {
+    busyAction = false;
+  }
+}
+
+async function deleteWishItem(id) {
+  if (busyAction) return;
+  busyAction = true;
+  try {
+    const res = await apiPost({ action: "delete_wish", id });
+    appState = res.state;
+    renderMoodAndWishes();
+    showToast(res.message);
+  } catch (err) {
+    showToast("⚠️ " + err.message);
+  } finally {
+    busyAction = false;
+  }
 }
 
 function getPersonBrush(person) {
@@ -4294,9 +4763,31 @@ function setStampStyle(style) {
 
 function setVoucherFilter(f, btn) {
   voucherFilter = f;
+  if (f === "redeemed") { fuseMode = false; fuseSelectedIds = []; }
   document.querySelectorAll("[data-vf]").forEach((b) => b.classList.remove("active"));
   if (btn) btn.classList.add("active");
   renderVouchersTab();
+}
+
+function setWalletSourceFilter(src) {
+  walletSourceFilter = ["all", "gacha", "scratch", "gym"].includes(src) ? src : "all";
+  if (walletSourceFilter === "scratch" || walletSourceFilter === "gym") {
+    fuseMode = false;
+    fuseSelectedIds = [];
+  }
+  renderVouchersTab();
+}
+
+function getVoucherSourceType(v) {
+  const c = String(v?.code || "");
+  if (c.startsWith("GYM-")) return "gym";
+  if (c.startsWith("SCR-")) return "scratch";
+  return "gacha";
+}
+
+function isProtectedVoucher(v) {
+  const c = String(v?.code || "");
+  return c.startsWith("GYM-") || c.startsWith("SCR-") || c.startsWith("WSH-") || Boolean(String(v?.fest_tag || "").trim());
 }
 
 function setFuseTier(tier) {
@@ -4356,14 +4847,25 @@ function renderVouchersTab() {
   const all = appState.vouchers || [];
   const unused = all.filter((v) => !v.redeemed_at);
   const redeemed = all.filter((v) => Boolean(v.redeemed_at));
-  const isGymVoucher = (v) => String(v.code || "").startsWith("GYM-");
   const countsByTier = {
-    common: unused.filter((v) => v.rarity === "common" && !isGymVoucher(v)),
-    rare: unused.filter((v) => v.rarity === "rare" && !isGymVoucher(v)),
-    epic: unused.filter((v) => v.rarity === "epic" && !isGymVoucher(v)),
+    common: unused.filter((v) => v.rarity === "common" && !isProtectedVoucher(v)),
+    rare: unused.filter((v) => v.rarity === "rare" && !isProtectedVoucher(v)),
+    epic: unused.filter((v) => v.rarity === "epic" && !isProtectedVoucher(v)),
   };
   document.getElementById("vfUnused").textContent = unused.length;
   document.getElementById("vfRedeemed").textContent = redeemed.length;
+
+  const statusFiltered = voucherFilter === "unused" ? unused : voucherFilter === "redeemed" ? redeemed : all;
+  const cntGacha = statusFiltered.filter((v) => getVoucherSourceType(v) === "gacha").length;
+  const cntScratch = statusFiltered.filter((v) => getVoucherSourceType(v) === "scratch").length;
+  const cntGym = statusFiltered.filter((v) => getVoucherSourceType(v) === "gym").length;
+  document.getElementById("vCntAll").textContent = statusFiltered.length;
+  document.getElementById("vCntGacha").textContent = cntGacha;
+  document.getElementById("vCntScratch").textContent = cntScratch;
+  document.getElementById("vCntGym").textContent = cntGym;
+  document.querySelectorAll("#walletSourceTabs .v-src-tab").forEach((b) => {
+    b.classList.toggle("active", b.dataset.vsrc === walletSourceFilter);
+  });
 
   // Render 4-Tier Ladder Fusion Bar
   const critPct = appState.fuseLegendaryPct ?? 5;
@@ -4372,7 +4874,6 @@ function renderVouchersTab() {
     rare: { name: "🔵 稀有", next: "🟣 史詩", crit: `${critPct}% 暴擊跳 👑 傳說` },
     epic: { name: "🟣 史詩", next: "👑 傳說大獎", crit: "100% 必中傳說！" },
   };
-  // Auto-select an available tier if current tier has < 3 unused vouchers
   if ((countsByTier[fuseTier] || []).length < 3) {
     const avail = ["common", "rare", "epic"].find((t) => (countsByTier[t] || []).length >= 3);
     if (avail) fuseTier = avail;
@@ -4383,7 +4884,7 @@ function renderVouchersTab() {
   const fuseBar = document.getElementById("fuseBar");
   const toggleBtn = document.getElementById("toggleFuseBtn");
   const panelBody = document.getElementById("fusePanelBody");
-  fuseBar.style.display = voucherFilter === "redeemed" ? "none" : "block";
+  fuseBar.style.display = (voucherFilter === "redeemed" || walletSourceFilter === "scratch" || walletSourceFilter === "gym") ? "none" : "block";
 
   document.querySelectorAll("#fuseTierTabs .fuse-tier-btn").forEach((b) => {
     const t = b.dataset.ft;
@@ -4399,7 +4900,7 @@ function renderVouchersTab() {
   toggleBtn.disabled = !fuseMode && poolForTier.length < 3;
   document.getElementById("fuseHint").textContent = poolForTier.length >= 3
     ? `你有 ${poolForTier.length} 張${tm.name}券！揀 3 張進化 → ${tm.next}（${tm.crit}）`
-    : `目前有 ${poolForTier.length}/3 張未使用${tm.name}券，儲夠 3 張即可進化做 ${tm.next}（${tm.crit}）`;
+    : `目前有 ${poolForTier.length}/3 張可用${tm.name}券（刮刮卡／Gym／限定收藏券受保護不入爐）`;
 
   panelBody.style.display = fuseMode ? "block" : "none";
   if (fuseMode) {
@@ -4419,25 +4920,45 @@ function renderVouchersTab() {
       : `仲差 ${3 - fuseSelectedIds.length} 張${tm.name}券…`;
   }
 
-  const shown = voucherFilter === "unused" ? unused : voucherFilter === "redeemed" ? redeemed : all;
+  const shown = walletSourceFilter === "all"
+    ? statusFiltered
+    : statusFiltered.filter((v) => getVoucherSourceType(v) === walletSourceFilter);
   const wrap = document.getElementById("voucherList");
 
   if (!shown.length) {
-    wrap.innerHTML = `<div class="empty-state">${voucherFilter === "unused" ? "暫時未有未使用嘅兌換券，去「🥚 扭蛋機」抽一張啦！" : "呢個分類暫時未有兌換券～"}</div>`;
+    wrap.innerHTML = `<div class="empty-state">${voucherFilter === "unused" ? "呢個分類暫時未有未使用嘅兌換券～" : "呢個分類暫時未有兌換券～"}</div>`;
     return;
   }
 
   wrap.innerHTML = shown.map((v) => {
-    const isGym = isGymVoucher(v);
+    const codeStr = String(v.code || "");
+    const isGym = codeStr.startsWith("GYM-");
+    const isScratch = codeStr.startsWith("SCR-");
+    const isWish = codeStr.startsWith("WSH-");
+    const festTag = String(v.fest_tag || "").trim();
+    const festTheme = ["rose", "gold", "ice", "xmas"].includes(v.fest_theme) ? v.fest_theme : "rose";
     const rm = isGym
       ? { label: "💞 雙人做Gym成功特別大獎", cls: "r-gym-special" }
+      : isScratch
+      ? { label: "🃏 刮刮卡專屬", cls: "r-scratch-special" }
+      : isWish
+      ? { label: "🔮 思思心願贈券", cls: "r-wish-special" }
       : (RARITY_MAP[v.rarity] || RARITY_MAP.common);
     const isUsed = Boolean(v.redeemed_at);
     const isFusedOut = isUsed && v.redeemed_by === "♻️ 3合1進化合成";
-    const pickable = fuseMode && !isUsed && !isGym && v.rarity === fuseTier;
+    const protectedV = isProtectedVoucher(v);
+    const pickable = fuseMode && !isUsed && !protectedV && v.rarity === fuseTier;
     const picked = fuseSelectedIds.includes(v.id);
+    const baseStyleCls = isGym ? "gym-special" : isScratch ? "scratch-special" : isWish ? "wish-special" : esc(v.rarity);
+    const festCls = festTag && !isGym ? ` fest-${festTheme} has-fest` : "";
+    const festMatch = festTag.match(/^\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/u);
+    const festIco = festMatch ? festMatch[0] : "✨";
+    const festStrip = festTag && !isGym
+      ? `<div class="fest-top-strip ${festTheme}"><span>✨ ${esc(festTag)} 特別收藏版</span><span>${esc(festIco)}</span></div>`
+      : "";
     return `
-      <div class="ticket ${isGym ? "gym-special" : esc(v.rarity)} ${isUsed ? "redeemed" : ""} ${pickable ? "fuse-pickable" : ""} ${picked ? "fuse-selected" : ""}" ${pickable ? `onclick="toggleFusePick(${v.id})"` : ""}>
+      <div class="ticket ${baseStyleCls}${festCls} ${isUsed ? "redeemed" : ""} ${pickable ? "fuse-pickable" : ""} ${picked ? "fuse-selected" : ""}" ${pickable ? `onclick="toggleFusePick(${v.id})"` : ""}>
+        ${festStrip}
         ${isUsed && !isFusedOut ? `<div class="ticket-seal-pos">${buildSealHtml(v.stamp_style || stampStyle, fmtDotDate(v.redeemed_at))}</div>` : ""}
         ${isFusedOut ? `<div class="ticket-seal-pos"><div class="seal seal-rect" style="color:#6D28D9;border-color:#6D28D9;"><div class="s-main" style="font-size:13px;">♻️ 已合成</div><div class="s-sub" style="border-color:#6D28D9;">${fmtDotDate(v.redeemed_at)}</div></div></div>` : ""}
         <div class="ticket-top">
@@ -4452,7 +4973,7 @@ function renderVouchersTab() {
         <div class="ticket-foot">
           <div class="ticket-meta">
             <span class="rarity-badge ${rm.cls}" style="margin-left:0;margin-right:4px;">${rm.label}</span>
-            #${esc(v.code)} · ${fmtHkShortDate(v.drawn_at)}
+            #${esc(v.code)} · ${fmtHkShortDate(v.drawn_at)}${protectedV && !isUsed ? " · 🔒" : ""}
           </div>
           ${pickable
             ? `<button class="btn ${picked ? "btn-lavender" : "btn-soft"} btn-sm" onclick="event.stopPropagation();toggleFusePick(${v.id})">${picked ? "✓ 已揀" : "＋ 揀入合成"}</button>`
@@ -4464,6 +4985,25 @@ function renderVouchersTab() {
         </div>
       </div>`;
   }).join("");
+}
+
+function rerollStampGate() {
+  const list = appState?.stampGate?.challenges || [];
+  if (!list.length) return;
+  const cur = document.getElementById("stampGateText").textContent;
+  const pool = list.length > 1 ? list.filter((x) => x !== cur) : list;
+  document.getElementById("stampGateText").textContent = pool[Math.floor(Math.random() * pool.length)];
+  playPopSound();
+}
+
+function passStampGate() {
+  stampGatePassed = true;
+  document.getElementById("stampGateBox").style.display = "none";
+  document.getElementById("stampDeskPad").classList.remove("gate-locked");
+  document.getElementById("slamBtn").disabled = false;
+  document.getElementById("stageHeading").textContent = "🎉 通關成功！撳落去蓋章啦";
+  document.getElementById("stageHint").textContent = "撳張券或者下面紅色掣，即刻「啪」一聲蓋印並通知思思！";
+  playPopSound();
 }
 
 function openStampModal(id) {
@@ -4489,14 +5029,31 @@ function openStampModal(id) {
   document.getElementById("inkRing").classList.remove("burst");
   document.getElementById("sparkleLayer").innerHTML = "";
 
-  document.getElementById("stageHeading").textContent = "🔴 準備為呢張券蓋章兌換";
-  document.getElementById("stageHint").textContent = "撳張券或者下面紅色掣，即刻「啪」一聲蓋印並通知思思！";
+  const sg = appState?.stampGate;
+  const gateChallenges = Array.isArray(sg?.challenges) ? sg.challenges : [];
+  const hitGate = Boolean(sg?.active && gateChallenges.length > 0 && Math.random() * 100 < (Number(sg.rate) || 0));
+  stampGatePassed = !hitGate;
+  const gateBox = document.getElementById("stampGateBox");
+  const deskPad = document.getElementById("stampDeskPad");
+  if (hitGate) {
+    document.getElementById("stampGateText").textContent = gateChallenges[Math.floor(Math.random() * gateChallenges.length)];
+    gateBox.style.display = "block";
+    deskPad.classList.add("gate-locked");
+    document.getElementById("stageHeading").textContent = "😜 完成小關卡即可蓋章！";
+    document.getElementById("stageHint").textContent = "完成思思指定小挑戰後，撳「解鎖蓋章」就可以正式蓋印～";
+  } else {
+    gateBox.style.display = "none";
+    deskPad.classList.remove("gate-locked");
+    document.getElementById("stageHeading").textContent = "🔴 準備為呢張券蓋章兌換";
+    document.getElementById("stageHint").textContent = "撳張券或者下面紅色掣，即刻「啪」一聲蓋印並通知思思！";
+  }
+
   document.getElementById("stageStatus").textContent = "";
   const noteIn = document.getElementById("stampRedeemNote");
   if (noteIn) noteIn.value = "";
   document.getElementById("stampNoteWrap").style.display = "block";
   document.getElementById("stageActions").style.visibility = "visible";
-  document.getElementById("slamBtn").disabled = false;
+  document.getElementById("slamBtn").disabled = !stampGatePassed;
   document.getElementById("stampModal").classList.add("open");
 }
 
@@ -4526,7 +5083,7 @@ function spawnStampSparkles() {
 }
 
 async function triggerStampSlam() {
-  if (isStamping || stampingVoucherId == null) return;
+  if (isStamping || stampingVoucherId == null || !stampGatePassed) return;
   const targetId = stampingVoucherId;
   isStamping = true;
   document.getElementById("slamBtn").disabled = true;
@@ -4733,11 +5290,11 @@ function renderGymCalendar() {
 }
 
 function renderGymTab() {
-  const g = appState?.gym || { round: 1, prizeTitle: "🥩 雙人慶功燒肉大餐", totalTarget: 10, mode: "split", claimedThisRound: false, hall: [], harryCount: 0, lunaCount: 0, totalDone: 0, unlocked: false, logs: [] };
+  const g = appState?.gym || { round: 1, prizeTitle: "🎁 神秘大獎", totalTarget: 10, mode: "split", claimedThisRound: false, hall: [], harryCount: 0, lunaCount: 0, totalDone: 0, unlocked: false, logs: [] };
   const half = Math.max(1, Math.floor((g.totalTarget || 10) / 2));
 
   document.getElementById("gymRoundBadge").textContent = `第 ${g.round} 輪`;
-  document.getElementById("gymPrizeTitle").textContent = g.prizeTitle;
+  document.getElementById("gymPrizeTitle").textContent = g.claimedThisRound ? g.prizeTitle : "🎁 神秘大獎";
   document.getElementById("gymModePill").textContent = g.mode === "split" ? `各 ${half} 次匯合` : `合計 ${g.totalTarget} 次`;
   document.getElementById("infoGymModeText").textContent = g.mode === "split"
     ? `各自做滿 ${half} 次向中間匯合（合共 ${g.totalTarget} 次）`
@@ -4985,10 +5542,13 @@ function renderQuestsAndScratch() {
 
   const hist = sc.history || [];
   document.getElementById("scratchHistoryList").innerHTML = hist.length
-    ? hist.slice(0, 5).map((h) => `
-      <div class="gym-log-item">
-        <span><b>${esc(h.emoji)} ${esc(h.title)}</b></span>
-        <span class="muted-sm">${fmtHkShortDate(h.revealed_at || h.created_at)}</span>
+    ? hist.slice(0, 6).map((h) => `
+      <div class="gym-log-item" style="flex-direction:column;align-items:stretch;gap:3px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span><b>${esc(h.emoji)} ${esc(h.title)}</b></span>
+          <span class="muted-sm">${fmtHkShortDate(h.revealed_at || h.created_at)}</span>
+        </div>
+        ${h.reward_type === "note" && h.description ? `<div class="muted-sm" style="color:var(--berry-deep);font-weight:700;">${esc(h.description)}</div>` : ""}
       </div>`).join("")
     : "";
 }
